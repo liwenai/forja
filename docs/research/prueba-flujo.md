@@ -55,3 +55,23 @@ forja-guard: physics-dev no puede escribir src/levels/nivel2.js; permitido: src/
 ## Hallazgo: confianza de la carpeta
 
 En una carpeta sin confianza, Claude Code avisa «Ignoring 18 permissions.allow entries from .claude/settings.json: this workspace has not been trusted» e ignora `enabledMcpjsonServers` (los servidores quedan «Pending approval» en `claude mcp list`). El hook `PreToolUse` y las reglas `deny`/`ask` **sí** se aplican. Consecuencia: la barrera no depende de la confianza; la comodidad (allow y MCP pre-aprobados) sí. `forja adopt` lo indica al terminar y `docs/framework/tools.md` lo explica.
+
+## Skill `/forja` (T-27)
+
+`forja skill install --project` en una copia limpia del juego. Después, `claude -p '/forja adopt Respuestas: …'` con las mismas respuestas que `juego-ans.json`. Como `-p` no tiene diálogo, la aprobación de la persona se simuló con `--allowedTools "Bash(forja adopt *)"`.
+
+Secuencia que siguió Claude:
+
+1. `forja --version` y `forja diagnose . --json`.
+2. Leyó el esquema de respuestas.
+3. Escribió `answers.json` en un temporal fuera del repo (`mktemp`).
+4. Ejecutó `forja adopt --answers … --approve <hash>` y después `forja doctor`.
+
+Coste: 0,29 USD.
+
+Comparación:
+
+- `forja.json` coincidía con el de la CLI en comandos, roles, stack y runtime. Solo cambiaba el nombre del proyecto: el modo `--answers` usaba el nombre de la carpeta en vez del de `package.json`. Se corrigió para que ambos modos lo deriven igual.
+- Tras la corrección, el `answers.json` que produjo la skill, reproducido con la CLI, genera un árbol **idéntico byte a byte** (`diff -r`) al de `juego-ans.json`.
+
+La skill solo pre-autoriza `forja diagnose`, `forja doctor` y `forja --version`. `forja adopt`/`init` y la escritura de archivos pasan siempre por el diálogo de permisos de Claude Code: esa es la aprobación de la persona.

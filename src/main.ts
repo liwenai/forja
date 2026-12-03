@@ -1,6 +1,7 @@
 import { Command, CommanderError } from "commander";
 import { runAdopt } from "./commands/adopt.js";
 import { formatDiagnostico } from "./commands/diagnose.js";
+import { installSkill } from "./commands/skill.js";
 import { ExitCode } from "./core/exit-codes.js";
 import { Output, shouldUseColor } from "./core/output.js";
 import { redact } from "./core/redact.js";
@@ -141,6 +142,32 @@ export function createProgram(io: Io = defaultIo): Command {
       }
       actionCode = report.ok ? ExitCode.Ok : ExitCode.Findings;
     });
+
+  program
+    .command("skill")
+    .description("instala la skill /forja para Claude Code")
+    .argument("<accion>", "install")
+    .option(
+      "--project",
+      "en .claude/skills/ de este proyecto en vez de en tu usuario",
+    )
+    .option("--force", "reemplaza una versión distinta")
+    .action(
+      async (accion: string, opts: { project?: boolean; force?: boolean }) => {
+        if (accion !== "install") {
+          io.err(`forja skill: acción desconocida «${accion}» (usa install)\n`);
+          actionCode = ExitCode.Usage;
+          return;
+        }
+        actionCode = await installSkill({
+          project: Boolean(opts.project),
+          force: Boolean(opts.force),
+          cwd: process.cwd(),
+          out: io.out,
+          err: io.err,
+        });
+      },
+    );
 
   wizardOptions(program, true).action(wizard(null, "."));
 

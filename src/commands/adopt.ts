@@ -136,6 +136,17 @@ async function makePlan(
   return buildPlan(root, generated, state);
 }
 
+/** Nombre del proyecto: `package.json` (sin scope) o, si no hay, el nombre del directorio. */
+async function defaultProjectName(
+  root: string,
+  files: string[],
+): Promise<string> {
+  const pkg = files.includes("package.json")
+    ? await readJson<{ name?: string }>(root, "package.json")
+    : null;
+  return pkg?.name?.replace(/^@[^/]+\//, "") || path.basename(root);
+}
+
 /**
  * `forja`, `forja init` y `forja adopt` (SPEC §7.0–7.2). Nada se escribe en el repo antes de la
  * aprobación; diagnóstico, respuestas y plan viven en un temporal fuera del repo.
@@ -231,6 +242,7 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
       answers = await loadAnswersFile(o.answers);
       if (o.runtime) answers.runtime = o.runtime as Answers["runtime"];
       answers.mode = mode;
+      answers.projectName ??= await defaultProjectName(root, files);
     } else if (!o.interactive || !p) {
       throw new UsageError(
         `sin terminal interactiva: usa --answers <archivo>. Campos obligatorios: ${REQUIRED_ANSWERS.join(", ")}`,
@@ -239,15 +251,12 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
       const previous = o.resume
         ? ((await readJson<Answers>(session, "answers.json")) ?? undefined)
         : undefined;
-      const pkg = files.includes("package.json")
-        ? await readJson<{ name?: string }>(root, "package.json")
-        : null;
       const readmeFile = files.find((f) => /^readme(\.md)?$/i.test(f));
       answers = await runInterview(p, {
         mode,
         diag,
         files,
-        projectName: pkg?.name?.replace(/^@[^/]+\//, "") ?? path.basename(root),
+        projectName: await defaultProjectName(root, files),
         readme: readmeFile ? await readText(root, readmeFile) : null,
         ...(previous ? { previous } : {}),
         ...(runtime ? { runtime } : {}),
