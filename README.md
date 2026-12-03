@@ -32,7 +32,7 @@ You: add a double jump to the character
 
 Every requirement is traceable end to end: requirement → task → feature → acceptance criterion → test → commit. Any red gate sends the work back to Build.
 
-## Context7, CodeGraph and MemPalace, wired in for you
+## Context7, CodeGraph, MemPalace and RTK, wired in for you
 
 Forja doesn't just generate agents: it connects them to the tools that make them better, with the right permissions for each role.
 
@@ -41,8 +41,9 @@ Forja doesn't just generate agents: it connects them to the tools that make them
 | **[Context7](https://context7.com)** | Up-to-date, version-specific library docs instead of guesses from training data. | Registers the MCP server, pre-approves it and adds a `/docs` skill; `architect`, `security-auditor` and the specialists can use it. |
 | **[CodeGraph](https://github.com/colbymchenry/codegraph)** | A map of your codebase: symbols, callers and dependencies, without reading file after file. | Registers `codegraph serve --mcp` as a read-only tool for every subagent, including `qa-reviewer`. |
 | **[MemPalace](https://github.com/MemPalace/mempalace)** | Long-term project memory: past decisions and context that survive between sessions. | Registers `mempalace-mcp`; searching is allowed, saving always asks you first. |
+| **[RTK](https://github.com/rtk-ai/rtk)** | Compact command output (tests, errors, git), so fewer tokens go to noise and more to the task. | Allows the `rtk` variants of your allowed commands (`rtk test`, `rtk err`, `rtk git …`). `forja-guard` checks the real command behind it: `rtk git push` is denied like `git push`. |
 
-Pick them in the wizard (installed tools are preselected). `forja doctor` checks they stay configured, and every tool has a documented manual alternative, so none is required. Memory and docs are treated as data: they never change scope or permissions.
+Context7, CodeGraph and MemPalace are MCP servers; RTK is a shell proxy. Pick them in the wizard (installed tools are preselected). `forja doctor` checks they stay configured, and every tool has a documented manual alternative, so none is required. Memory and docs are treated as data: they never change scope or permissions.
 
 ## Supported agents
 
