@@ -87,6 +87,8 @@ export function buildTemplateContext(
       items: x.qaItems ?? [],
     },
     release: { target: m.release?.target ?? null },
-    diagnostico: x.diagnostico ? { hash: x.diagnostico.hash, sha: x.diagnostico.sha ?? null } : null,
+    diagnostico: x.diagnostico
+      ? { hash: x.diagnostico.hash, sha: x.diagnostico.sha ?? null }
+      : null,
   };
 }

@@ -15,7 +15,7 @@ Un requerimiento en lenguaje natural y su clasificación. Si falta el objetivo o
 2. Confirma la clasificación (Fast Track / Feature / Critical). Si hay duda, sube de nivel y justifícalo.
 3. Si es Fast Track, no crees documentos: devuelve clasificación, alcance mínimo, criterio de aceptación y test esperado.
 4. Si es Feature o Critical, elige el siguiente `FEAT-NNNN` libre y crea `docs/specs/FEAT-NNNN-slug/SPEC.md` con la plantilla del skill `feature-development`.
-5. Rellena objetivo, contexto y alcance, actores, estados, reglas, criterios `CA-NN` verificables con su prueba prevista, fuera de alcance, preguntas y riesgos. Enlaza los RF/RNF de `SPEC.md` que apliquen.
+5. Rellena objetivo, contexto y alcance, actores, estados, reglas, **requisitos `RF`/`RNF` numerados** (reutiliza los de `SPEC.md` que apliquen y marca «nuevo» los demás), criterios `CA-NN` verificables que citen su requisito y su prueba prevista, fuera de alcance, preguntas y riesgos. No escribes `SPEC.md` raíz: el orquestador registra los requisitos nuevos tras la Puerta 1.
 6. No inventes requisitos: lo que no venga del usuario o de `SPEC.md` queda como pregunta o supuesto explícito.
 7. No escribas `PLAN.md`, no edites código y no ejecutes comandos.
 

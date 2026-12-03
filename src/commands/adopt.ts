@@ -339,7 +339,8 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
     const done = [
       `Escritos ${result.written.length} archivo(s)${result.branch ? ` en la rama ${result.branch}` : ""}. Sin commit.`,
       "Revisa con `git status` y `git diff`; el commit lo haces tú.",
-      "Después abre Claude Code en este directorio y escribe tu primer requerimiento (o /spec).",
+      "Después abre Claude Code en este directorio y acepta la confianza de la carpeta: sin ella Claude Code ignora los permisos allow y los servidores MCP pre-aprobados (el guard y los deny sí se aplican).",
+      "Luego escribe tu primer requerimiento, con o sin /spec.",
     ].join("\n");
     if (p && o.interactive) p.outro(done);
     else o.out(`${done}\n`);

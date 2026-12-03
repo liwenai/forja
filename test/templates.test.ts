@@ -114,7 +114,9 @@ describe("motor de plantillas", () => {
 
 describe("contexto: diagnóstico sin sha", () => {
   it("TASKS.md se genera aunque el repo no tenga commits", async () => {
-    const { buildTemplateContext } = await import("../src/templates/context.js");
+    const { buildTemplateContext } = await import(
+      "../src/templates/context.js"
+    );
     const { readCoreTemplate } = await import("../src/core-content/index.js");
     const { render } = await import("../src/templates/engine.js");
     const ctx = buildTemplateContext(
