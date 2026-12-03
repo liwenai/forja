@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forja.dev/schema/diagnostico.schema.json",
+  "title": "diagnostico.json",
+  "description": "Resultado del diagnóstico en solo lectura de forja adopt (SPEC §7.2 ①). Nunca contiene valores de secretos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagnosticoVersion",
+    "forjaVersion",
+    "treeHash",
+    "stack",
+    "commands",
+    "ci",
+    "git",
+    "agentConfig",
+    "docs",
+    "secrets"
+  ],
+  "properties": {
+    "diagnosticoVersion": { "const": 1 },
+    "forjaVersion": { "type": "string" },
+    "treeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["languages", "frameworks", "monorepo"],
+      "properties": {
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "packageManager": { "type": "string" },
+        "frameworks": { "type": "array", "items": { "type": "string" } },
+        "monorepo": { "type": "boolean" }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test": { "$ref": "#/definitions/detected" },
+        "build": { "$ref": "#/definitions/detected" },
+        "lint": { "$ref": "#/definitions/detected" }
+      }
+    },
+    "ci": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "file"],
+        "properties": {
+          "provider": { "enum": ["github-actions", "gitlab-ci", "other"] },
+          "file": { "type": "string" }
+        }
+      }
+    },
+    "releaseHints": { "type": "array", "items": { "type": "string" } },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isRepo"],
+      "properties": {
+        "isRepo": { "type": "boolean" },
+        "branch": { "type": "string" },
+        "dirty": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "agentConfig": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "path"],
+        "properties": {
+          "kind": {
+            "enum": [
+              "agents-md",
+              "claude-md",
+              "dot-claude",
+              "opencode",
+              "opencode-json",
+              "cursor"
+            ]
+          },
+          "path": { "type": "string" }
+        }
+      }
+    },
+    "docs": { "type": "array", "items": { "type": "string" } },
+    "secrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "line", "kind"],
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer", "minimum": 1 },
+          "kind": { "type": "string" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "detected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command", "source", "confidence"],
+      "properties": {
+        "command": { "type": "string" },
+        "source": { "type": "string" },
+        "confidence": { "enum": ["high", "low"] }
+      }
+    }
+  }
+}

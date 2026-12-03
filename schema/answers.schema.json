@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forja.dev/schema/answers.schema.json",
+  "title": "answers.json",
+  "description": "Respuestas de la entrevista (asistente CLI, skill /forja o --answers). SPEC §7.0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answersVersion", "runtime", "mode", "domain"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "answersVersion": { "const": 1 },
+    "runtime": { "enum": ["claude-code", "opencode"] },
+    "mode": { "enum": ["init", "adopt"] },
+    "projectName": { "type": "string", "minLength": 1, "maxLength": 214 },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test": { "$ref": "#/definitions/commandOrNone" },
+        "build": { "$ref": "#/definitions/commandOrNone" },
+        "lint": { "$ref": "#/definitions/commandOrNone" }
+      }
+    },
+    "domain": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "users": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 200 }
+    },
+    "priorities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "P0": { "$ref": "#/definitions/textList" },
+        "P1": { "$ref": "#/definitions/textList" },
+        "P2": { "$ref": "#/definitions/textList" },
+        "P3": { "$ref": "#/definitions/textList" }
+      }
+    },
+    "specialists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "description", "write"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "maxLength": 64
+          },
+          "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "write": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "bash": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "criticalRules": { "$ref": "#/definitions/textList" },
+    "qaChecklist": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "releaseTarget": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "optionalTools": {
+      "type": "array",
+      "items": { "enum": ["context7", "codegraph", "mempalace", "rtk"] },
+      "uniqueItems": true
+    },
+    "existingInstructions": { "enum": ["keep-as-legacy"] },
+    "dirtyTree": { "enum": ["cancel", "allow-untouched"] }
+  },
+  "definitions": {
+    "commandOrNone": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 500 },
+        { "type": "null" }
+      ]
+    },
+    "textList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 500 }
+    }
+  }
+}

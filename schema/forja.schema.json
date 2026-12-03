@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://forja.dev/schema/forja.schema.json",
+  "title": "forja.json",
+  "description": "Manifiesto de Forja: fuente de verdad del marco en un proyecto (SPEC §6.1).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "framework",
+    "project",
+    "stack",
+    "commands",
+    "roles",
+    "runtimes"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "framework": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "language"],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+        },
+        "language": { "enum": ["es"] }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "domain"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 214 },
+        "domain": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["languages"],
+      "properties": {
+        "languages": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "packageManager": { "type": "string", "minLength": 1 },
+        "frameworks": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test": { "$ref": "#/definitions/command" },
+        "build": { "$ref": "#/definitions/command" },
+        "lint": { "$ref": "#/definitions/command" },
+        "check": { "$ref": "#/definitions/command" }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/role" }
+    },
+    "qaChecklists": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/id" },
+      "uniqueItems": true
+    },
+    "runtimes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/runtime" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target"],
+      "properties": {
+        "target": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "optional": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/optionalTool" },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "command": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "runtime": { "enum": ["claude-code", "opencode"] },
+    "optionalTool": { "enum": ["context7", "codegraph", "mempalace", "rtk"] },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "description", "permissions"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "kind": { "enum": ["core", "specialist"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["write", "bash"],
+          "properties": {
+            "write": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
+            "bash": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    }
+  }
+}
