@@ -1,227 +1,231 @@
 # TASKS — Forja · MVP-1 (Claude Code)
 
-> **Fuente:** `SPEC.md` v0.3 · **Alcance:** MVP-1 (§13): `init`, `adopt` y `doctor` interactivos para Claude Code; subagentes; flujo prompt → spec → puertas.
-> **Fuera de este backlog:** MVP-2 (adaptador OpenCode, RF-09), P1–P3.
+> **Source:** `SPEC.md` v0.3 · **Scope:** MVP-1 (§13): interactive `init`, `adopt` and `doctor` for Claude Code; subagents; prompt → spec → gates flow.
+> **Outside this backlog:** MVP-2 (OpenCode adapter, RF-09), P1–P3.
 
-## Convenciones
+## Conventions
 
-- Formato: `- [ ] T-NN Título (RF/RNF) · prioridad · dep: T-NN`.
-- **Hecho cuando** = criterio de aceptación de la tarea.
-- Una tarea solo se marca `[x]` con al menos una línea de evidencia (SPEC §6.3):
-  `- Evidencia: \`<comando>\` → exit 0 · AAAA-MM-DD · sha <7+>`
-- Un solo escritor por archivo: dos tareas en paralelo no tocan el mismo módulo.
+- Format: `- [ ] T-NN Title (RF/RNF) · priority · dep: T-NN`.
+- **Done when** = the task's acceptance criterion.
+- A task is only marked `[x]` with at least one evidence line (SPEC §6.3):
+  `- Evidence: \`<command>\` → exit 0 · YYYY-MM-DD · sha <7+>`
+- One writer per file: two tasks in parallel do not touch the same module.
 
-## Hitos
+## Milestones
 
-| Hito             | Tareas      | Resultado visible                                                                  |
-| ---------------- | ----------- | ---------------------------------------------------------------------------------- |
-| H0 · Desbloqueo  | T-00, T-01  | Formatos de Claude Code verificados; núcleo de origen inventariado                 |
-| H1 · Cimientos   | T-02 … T-04 | Repo con CLI vacía, esquemas y utilidades probadas                                 |
-| H2 · Diagnóstico | T-05 … T-09 | `forja adopt` muestra el bloque "Detectado" sin escribir nada                      |
-| H3 · Generación  | T-10 … T-17 | Plan, diff y escritura en rama `forja/adopt` para Claude Code                      |
-| H4 · Asistente   | T-18 … T-22 | `npx forjacli` completo, interactivo y con `--answers`                                |
-| H5 · Doctor      | T-23 … T-25 | `forja doctor` verde/rojo con DOC-01…DOC-13                                        |
-| H6 · Validación  | T-26 … T-30 | Golden files, flujo prompt → spec probado, aceptación sobre _reference project_ |
+| Milestone        | Tasks       | Visible result                                                                      |
+| ---------------- | ----------- | ----------------------------------------------------------------------------------- |
+| H0 · Unblock     | T-00, T-01  | Claude Code formats verified; source core inventoried                               |
+| H1 · Foundations | T-02 … T-04 | Repo with empty CLI, schemas and tested utilities                                   |
+| H2 · Diagnosis   | T-05 … T-09 | `forja adopt` shows the "Detected" block without writing anything                   |
+| H3 · Generation  | T-10 … T-17 | Plan, diff and write on the `forja/adopt` branch for Claude Code                    |
+| H4 · Wizard      | T-18 … T-22 | `npx forjacli` complete, interactive and with `--answers`                           |
+| H5 · Doctor      | T-23 … T-25 | `forja doctor` green/red with DOC-01…DOC-13                                         |
+| H6 · Validation  | T-26 … T-30 | Golden files, prompt → spec flow tested, acceptance on _reference project_       |
 
-Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
+Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ---
 
-## H0 · Desbloqueo
+## H0 · Unblock
 
-- [x] T-00 Verificar formatos vigentes de Claude Code (RF-21) · P0 · dep: —
-  - Frontmatter de subagentes (`name`, `description`, `tools`, `model`), `.claude/commands/`, `.claude/skills/<n>/SKILL.md`, sintaxis de `permissions.allow/deny` en `settings.json`, entrada/salida de hooks `PreToolUse`, importación `@AGENTS.md` en `CLAUDE.md`, y confirmar que un subagente no puede lanzar subagentes.
-  - Hecho cuando: `docs/research/claude-code-formats.md` con ejemplo mínimo de cada formato, enlace a la documentación oficial y fecha de consulta. Diferencias con SPEC §7.6 anotadas como cambios propuestos al SPEC.
-  - Evidencia: `docs/research/claude-code-formats.md` · fuentes code.claude.com consultadas, cambios aplicados en SPEC v0.4 · 2026-12-02 · sha 3cb7dc6
+- [x] T-00 Verify current Claude Code formats (RF-21) · P0 · dep: —
+  - Subagent frontmatter (`name`, `description`, `tools`, `model`), `.claude/commands/`, `.claude/skills/<n>/SKILL.md`, `permissions.allow/deny` syntax in `settings.json`, `PreToolUse` hook input/output, `@AGENTS.md` import in `CLAUDE.md`, and confirm that a subagent cannot launch subagents.
+  - Done when: `docs/research/claude-code-formats.md` with a minimal example of each format, a link to the official docs and the date consulted. Differences with SPEC §7.6 noted as proposed SPEC changes.
+  - Evidence: `docs/research/claude-code-formats.md` · code.claude.com sources consulted, changes applied in SPEC v0.4 · 2026-12-02 · sha 3cb7dc6
 
-- [x] T-01 Inventariar el marco de _reference project_ como fuente del núcleo v0.1.0 (RF-11) · P0 · dep: —
-  - Hecho cuando: `docs/research/reference-inventario.md` lista cada archivo de origen (AGENTS.md, agentes, comandos, skill, 4 plantillas, checklist J01–J08) y lo clasifica como núcleo ◆, específico del dominio ◇ o descartado, con motivo.
-  - Evidencia: `docs/research/reference-inventario.md` · lectura de AGENTS.md, 8 agentes, 6 comandos, 5 skills y 4 plantillas · 2026-12-02 · sha 0489124
+- [x] T-01 Inventory the _reference project_ framework as the source of core v0.1.0 (RF-11) · P0 · dep: —
+  - Done when: `docs/research/reference-inventory.md` lists each source file (AGENTS.md, agents, commands, skill, 4 templates, checklist J01–J08) and classifies it as core ◆, domain-specific ◇ or dropped, with a reason.
+  - Evidence: `docs/research/reference-inventory.md` · read AGENTS.md, 8 agents, 6 commands, 5 skills and 4 templates · 2026-12-02 · sha 0489124
 
-## H1 · Cimientos
+## H1 · Foundations
 
-- [x] T-02 Scaffold del repo (RNF-10) · P0 · dep: —
-  - TypeScript, ESM, Node ≥ 20, vitest, linter, `bin: forja`, `@clack/prompts` (S-8), CI con Linux/macOS/Windows.
-  - Hecho cuando: `npx forjacli --version` y `npm test` pasan en CI en los 3 sistemas.
-  - Evidencia: CI run 47036187543 (ubuntu, macos, windows × Node 20, 22) → success · 2026-12-02 · sha d4000bd
+- [x] T-02 Repo scaffold (RNF-10) · P0 · dep: —
+  - TypeScript, ESM, Node ≥ 20, vitest, linter, `bin: forja`, `@clack/prompts` (S-8), CI on Linux/macOS/Windows.
+  - Done when: `npx forjacli --version` and `npm test` pass in CI on all 3 systems.
+  - Evidence: CI run 47036187543 (ubuntu, macos, windows × Node 20, 22) → success · 2026-12-02 · sha d4000bd
 
-- [x] T-03 Esquemas JSON y validación (RF-04, §6.1) · P0 · dep: T-02
-  - `forja.schema.json`, `answers.schema.json`, `diagnostico.schema.json`. Reglas de §6.1: roles core solo restringibles; `write` sin `**` raíz, `.git/**`, `forja.json`, `.forja/**`; `bash` sin commit/push/deploy ni `*`.
-  - Hecho cuando: tests con casos válidos e inválidos por regla; mensajes de error con ruta del campo.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
+- [x] T-03 JSON schemas and validation (RF-04, §6.1) · P0 · dep: T-02
+  - `forja.schema.json`, `answers.schema.json`, `diagnosis.schema.json`. §6.1 rules: core roles can only be restricted; `write` without root `**`, `.git/**`, `forja.json`, `.forja/**`; `bash` without commit/push/deploy or `*`.
+  - Done when: tests with valid and invalid cases per rule; error messages with the field path.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
 
-- [x] T-04 Utilidades base (RNF-01, RNF-02, RNF-07, RNF-12) · P0 · dep: T-02
-  - Capa de escritura única (toda escritura pasa por un `Writer` que exige plan aprobado), normalización de rutas, hash del árbol de trabajo, directorio temporal fuera del repo, códigos de salida 0/1/2, salida con `NO_COLOR`, redacción de secretos en logs.
-  - Hecho cuando: test que demuestra que sin plan aprobado el `Writer` lanza error; hash estable entre SO.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
+- [x] T-04 Base utilities (RNF-01, RNF-02, RNF-07, RNF-12) · P0 · dep: T-02
+  - Single write layer (every write goes through a `Writer` that requires an approved plan), path normalization, working tree hash, temp directory outside the repo, exit codes 0/1/2, `NO_COLOR` output, secret redaction in logs.
+  - Done when: a test shows that without an approved plan the `Writer` throws; hash stable across OSes.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
 
-## H2 · Diagnóstico (solo lectura)
+## H2 · Diagnosis (read-only)
 
-- [x] T-05 Detectar stack (RF-03) · P0 · dep: T-03, T-04
-  - Lenguajes, gestor de paquetes, frameworks (Node, Python como mínimo) y monorepos.
-  - Hecho cuando: fixtures `node-simple/`, `python-simple/`, `monorepo/` detectados correctamente.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
+- [x] T-05 Detect the stack (RF-03) · P0 · dep: T-03, T-04
+  - Languages, package manager, frameworks (Node and Python at minimum) and monorepos.
+  - Done when: fixtures `node-simple/`, `python-simple/`, `monorepo/` detected correctly.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [x] T-06 Detectar comandos, tests y CI (RF-03, DOC-07) · P0 · dep: T-05
-  - Scripts de `package.json`, `Makefile`, `pyproject.toml`; comando de test/build/lint; workflows de GitHub Actions y GitLab CI; destino de release probable (Q-11).
-  - Hecho cuando: cada fixture produce los comandos esperados en `diagnostico.json`.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
+- [x] T-06 Detect commands, tests and CI (RF-03, DOC-07) · P0 · dep: T-05
+  - `package.json` scripts, `Makefile`, `pyproject.toml`; test/build/lint command; GitHub Actions and GitLab CI workflows; likely release target (Q-11).
+  - Done when: each fixture produces the expected commands in `diagnosis.json`.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [x] T-07 Detectar git, configuración de agentes y docs (RF-03, Q-13, Q-14) · P0 · dep: T-04
-  - Rama, cambios sin commit, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/`, `.cursor/`, docs existentes.
-  - Hecho cuando: fixtures `con-agents-md/`, `con-claude-md/`, `con-dot-claude/` reportados con sus rutas.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
+- [x] T-07 Detect git, agent configuration and docs (RF-03, Q-13, Q-14) · P0 · dep: T-04
+  - Branch, uncommitted changes, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/`, `.cursor/`, existing docs.
+  - Done when: fixtures `with-agents-md/`, `with-claude-md/`, `with-dot-claude/` reported with their paths.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [x] T-08 Detectar posibles secretos sin exponer valores (RF-03, RNF-07, DOC-12) · P0 · dep: T-04
-  - Patrones de claves comunes y `.env` versionados. Solo ruta, línea y tipo.
-  - Hecho cuando: fixture `secreto-versionado/` detectado y test que busca el valor del secreto en toda la salida (stdout, JSON, temporal) y no lo encuentra.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
+- [x] T-08 Detect possible secrets without exposing values (RF-03, RNF-07, DOC-12) · P0 · dep: T-04
+  - Common key patterns and committed `.env` files. Only path, line and kind.
+  - Done when: fixture `committed-secret/` detected, and a test that searches for the secret value in all output (stdout, JSON, temp) does not find it.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [x] T-09 Ensamblar `diagnostico.json` e invariante de solo lectura (RF-02, RNF-02) · P0 · dep: T-05 … T-08
-  - Hecho cuando: test que compara el hash del árbol antes y después del diagnóstico en todos los fixtures; `diagnostico.json` valida contra esquema y vive solo en el temporal.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
+- [x] T-09 Assemble `diagnosis.json` and read-only invariant (RF-02, RNF-02) · P0 · dep: T-05 … T-08
+  - Done when: a test compares the tree hash before and after the diagnosis on every fixture; `diagnosis.json` validates against the schema and lives only in the temp folder.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-## H3 · Generación para Claude Code
+## H3 · Generation for Claude Code
 
-- [x] T-10 Motor de plantillas determinista (RNF-01, §12) · P0 · dep: T-03
-  - Sustitución con escape obligatorio de valores del usuario; sin evaluación de código; orden estable; finales de línea normalizados.
-  - Hecho cuando: misma entrada → mismos bytes en 100 ejecuciones; test de inyección (valores con `{{`, `<!--`, backticks, `$()`) se escribe literal.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
+- [x] T-10 Deterministic template engine (RNF-01, §12) · P0 · dep: T-03
+  - Substitution with mandatory escaping of user values; no code evaluation; stable order; normalized line endings.
+  - Done when: same input → same bytes in 100 runs; injection test (values with `{{`, `<!--`, backticks, `$()`) is written literally.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
 
-- [x] T-11 Bloques marcados y fusión (RF-07, §6.4, DOC-09) · P0 · dep: T-10
-  - Parser y validador de `forja:core` / `forja:user`; decisiones crear / fusionar / respetar; contenido previo de `AGENTS.md`/`CLAUDE.md` en bloque `forja:user id=legado`.
-  - Hecho cuando: fixtures de fusión preservan byte a byte todo lo que está fuera de bloques ◆; marcadores desbalanceados → error claro.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
+- [x] T-11 Marked blocks and merge (RF-07, §6.4, DOC-09) · P0 · dep: T-10
+  - Parser and validator for `forja:core` / `forja:user`; create / merge / keep decisions; previous content of `AGENTS.md`/`CLAUDE.md` in a `forja:user id=legacy` block.
+  - Done when: merge fixtures preserve byte for byte everything outside ◆ blocks; unbalanced markers → clear error.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
 
-- [x] T-12 Contenido del núcleo v0.1.0, neutral al runtime (RF-11, RF-12, RF-13, RF-26, RF-27) · P0 · dep: T-01
-  - `AGENTS.md` (ciclo, seguridad, DoD, protocolo §9 incluido §9.0 "todo prompt de cambio entra al flujo"), `docs/framework/{delegation,release-gate,tools}.md`, `docs/specs/README.md`, 4 plantillas FEAT (SPEC, PLAN, TASKS, VERIFICATION), comandos `/spec /feature /qa /check /review-diff /docs`, skill `feature-development`, definiciones de los 4 subagentes base, plantillas de `SPEC.md` y `TASKS.md` del proyecto.
-  - Incluye el script de chequeo de seguridad de la Puerta 2 (secretos en el diff + auditoría de dependencias si cambiaron), sin dependencias. Ruta: `.forja/bin/check-security.mjs` (SPEC §5).
-  - Hecho cuando: revisión humana del contenido aprobada (Puerta 1 de esta tarea) y todas las referencias internas resuelven.
-  - Avance: plantillas en `templates/core/`, 41 tests (render completo/mínimo, marcadores, referencias, privilegios, script de Puerta 2) · sha 6f9180c.
-  - Evidencia: revisión humana aprobada (Puerta 1) · 2026-12-02 · sha 6f9180c
+- [x] T-12 Core content v0.1.0, runtime-neutral (RF-11, RF-12, RF-13, RF-26, RF-27) · P0 · dep: T-01
+  - `AGENTS.md` (cycle, security, DoD, §9 protocol including §9.0 "every change prompt enters the flow"), `docs/framework/{delegation,release-gate,tools}.md`, `docs/specs/README.md`, 4 FEAT templates (SPEC, PLAN, TASKS, VERIFICATION), commands `/spec /feature /qa /check /review-diff /docs`, `feature-development` skill, definitions of the 4 base subagents, project `SPEC.md` and `TASKS.md` templates.
+  - Includes the Gate 2 security check script (secrets in the diff + dependency audit if they changed), with no dependencies. Path: `.forja/bin/check-security.mjs` (SPEC §5).
+  - Done when: human review of the content approved (Gate 1 of this task) and every internal reference resolves.
+  - Progress: templates in `templates/core/`, 41 tests (full/minimal render, markers, references, privileges, Gate 2 script) · sha 6f9180c.
+  - Evidence: human review approved (Gate 1) · 2026-12-02 · sha 6f9180c
 
-- [x] T-13 Adaptador Claude Code: instrucciones, subagentes, comandos y skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
-  - `CLAUDE.md` (orquestador = sesión principal, importa `@AGENTS.md`), `.claude/agents/` (4 base + especialistas de `forja.json`, `tools` mínimos; `qa-reviewer` y `security-auditor` sin Edit/Write), `.claude/skills/` (incluye `/spec` … como skills invocables). Ningún subagente con `Agent` en `tools`.
-  - Hecho cuando: golden files del fixture `vacio/`; Claude Code lista los subagentes y comandos sin errores (evidencia: captura o salida).
-  - Evidencia: `claude -p` en repo generado → exit 0 · carga 6 subagentes, 7 skills y 3 MCP (docs/research/prueba-flujo.md) · 2026-12-03 · sha 14854a1
+- [x] T-13 Claude Code adapter: instructions, subagents, commands and skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
+  - `CLAUDE.md` (orchestrator = main session, imports `@AGENTS.md`), `.claude/agents/` (4 base + specialists from `forja.json`, minimal `tools`; `qa-reviewer` and `security-auditor` without Edit/Write), `.claude/skills/` (including `/spec` … as invocable skills). No subagent with `Agent` in `tools`.
+  - Done when: golden files of the `empty/` fixture; Claude Code lists the subagents and commands without errors (evidence: screenshot or output).
+  - Evidence: `claude -p` in the generated repo → exit 0 · loads 6 subagents, 7 skills and 3 MCP (docs/research/flow-test.md) · 2026-12-03 · sha 14854a1
 
-- [x] T-14 Adaptador Claude Code: permisos en `settings.json` (RF-21, DOC-05) · P0 · dep: T-13
-  - `allow` desde `forja.json.commands` y permisos de roles; `ask` para `git commit` (Puerta 5, S-9); `deny` fijo para push y deploy.
-  - Hecho cuando: test de traducción 1:1 por rol; `git commit` en `ask`; `git push` siempre en `deny`.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
+- [x] T-14 Claude Code adapter: permissions in `settings.json` (RF-21, DOC-05) · P0 · dep: T-13
+  - `allow` from `forja.json.commands` and role permissions; `ask` for `git commit` (Gate 5, S-9); fixed `deny` for push and deploy.
+  - Done when: 1:1 translation test per role; `git commit` in `ask`; `git push` always in `deny`.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
 
-- [x] T-15 Hook `forja-guard.mjs` (RF-21, §12) · P0 · dep: T-00, T-14
-  - Lee `forja.json`; rol por `agent_type` (sin él = orquestador); bloquea `Edit`/`Write`/`NotebookEdit` fuera de los patrones del rol push/deploy en `Bash` en cualquier forma (`git -C . push`); commit bloqueado en subagentes y forzado a `ask` en el orquestador; falla cerrado; sin dependencias.
-  - Hecho cuando: tests con entradas simuladas del hook: escritura permitida pasa, fuera de patrón se bloquea, `forja.json` ilegible bloquea.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
+- [x] T-15 `forja-guard.mjs` hook (RF-21, §12) · P0 · dep: T-00, T-14
+  - Reads `forja.json`; role from `agent_type` (none = orchestrator); blocks `Edit`/`Write`/`NotebookEdit` outside the role's patterns and push/deploy in `Bash` in any form (`git -C . push`); commit blocked in subagents and forced to `ask` in the orchestrator; fails closed; no dependencies.
+  - Done when: tests with simulated hook inputs: an allowed write passes, one outside the pattern is blocked, an unreadable `forja.json` blocks.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
 
-- [x] T-16 Plan y diff (RF-05, RF-06) · P0 · dep: T-11, T-13, T-14
-  - Calcula crear / fusionar / respetar por archivo, conflictos y referencias rotas; genera `forja-plan.md`, diff completo y hash del plan.
-  - Hecho cuando: cada archivo del diff aparece clasificado; el hash cambia si cambia cualquier byte del plan.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
+- [x] T-16 Plan and diff (RF-05, RF-06) · P0 · dep: T-11, T-13, T-14
+  - Computes create / merge / keep per file, conflicts and broken references; generates `forja-plan.md`, the full diff and the plan hash.
+  - Done when: every file in the diff appears classified; the hash changes if any byte of the plan changes.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
 
-- [x] T-17 Escritura en rama propia (RF-07, RF-08, RNF-03, RNF-04) · P0 · dep: T-16
-  - Exige repo git y plan aprobado (hash); aborta si hay cambios sin commit en archivos afectados (`--allow-dirty` acotado); crea `forja/adopt` (o `--branch`); escribe; guarda `.forja/base/` y `.forja/diagnostico.json`; `TASKS.md` del proyecto con T-00 Diagnóstico cerrada y evidencia. Nunca hace commit.
-  - Hecho cuando: test de idempotencia (segunda ejecución sin cambios); test que confirma que no hay commits nuevos; rama existente → código 2.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
+- [x] T-17 Write on its own branch (RF-07, RF-08, RNF-03, RNF-04) · P0 · dep: T-16
+  - Requires a git repo and an approved plan (hash); aborts if affected files have uncommitted changes (scoped `--allow-dirty`); creates `forja/adopt` (or `--branch`); writes; saves `.forja/base/` and `.forja/diagnosis.json`; project `TASKS.md` with T-00 Diagnosis closed with evidence. Never commits.
+  - Done when: idempotency test (second run changes nothing); test confirming there are no new commits; existing branch → code 2.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
 
-## H4 · Asistente interactivo
+## H4 · Interactive wizard
 
-- [x] T-18 Marco del asistente (RF-22, RNF-14) · P0 · dep: T-02, T-04
-  - Flujo con `@clack/prompts`; ayuda con `?`; cancelación en cualquier paso sin escribir; respuestas en el temporal; `--resume`; ofrecer guardar `answers.json` al final.
-  - Hecho cuando: test con stdin scriptado que cancela en cada paso y verifica repo intacto.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
+- [x] T-18 Wizard framework (RF-22, RNF-14) · P0 · dep: T-02, T-04
+  - Flow with `@clack/prompts`; help with `?`; cancel at any step without writing; answers in the temp folder; `--resume`; offer to save `answers.json` at the end.
+  - Done when: a test with scripted stdin cancels at each step and checks the repo is intact.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [x] T-19 Catálogo de preguntas Q-00…Q-14 (RF-04, RF-24) · P0 · dep: T-09, T-18
-  - Q-00 runtime primero (Claude Code activo; OpenCode visible como "próximamente"); reglas de omisión y valores por defecto de SPEC §7.0; confirmación en bloque de lo detectado; resumen de subagentes a crear.
-  - Hecho cuando: en `node-simple/` el asistente hace ≤ 8 preguntas; cada pregunta tiene valor por defecto.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
+- [x] T-19 Question catalog Q-00…Q-14 (RF-04, RF-24) · P0 · dep: T-09, T-18
+  - Q-00 runtime first (Claude Code active; OpenCode and Codex shown as "coming soon"); skip rules and defaults from SPEC §7.0; bulk confirmation of what was detected; summary of subagents to create.
+  - Done when: in `node-simple/` the wizard asks ≤ 8 questions; every question has a default.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [x] T-20 Sugeridor de especialistas (RF-25, Q-08) · P0 · dep: T-05
-  - Propone subagentes especialistas y sus patrones de escritura a partir de la estructura de carpetas; editable; verifica que dos especialistas no compartan escritura.
-  - Hecho cuando: fixture con `src/physics`, `src/levels` sugiere `physics-dev` y `level-dev` sin solapes.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
+- [x] T-20 Specialist suggester (RF-25, Q-08) · P0 · dep: T-05
+  - Proposes specialist subagents and their write patterns from the folder structure; editable; checks that two specialists do not share write access.
+  - Done when: a fixture with `src/physics`, `src/levels` suggests `physics-dev` and `level-dev` without overlap.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [x] T-21 Modo no interactivo (RF-23) · P0 · dep: T-19
-  - `--answers <archivo>`, `--runtime <id>`; sin TTY y sin respuestas → código 2 con la lista de lo que falta.
-  - Hecho cuando: golden files idénticos entre modo interactivo y `--answers` equivalente.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
+- [x] T-21 Non-interactive mode (RF-23) · P0 · dep: T-19
+  - `--answers <file>`, `--runtime <id>`; no TTY and no answers → code 2 with the list of what is missing.
+  - Done when: golden files identical between interactive mode and the equivalent `--answers`.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [x] T-22 Comandos `forja`, `forja init` y `forja adopt` de punta a punta (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
-  - `npx forjacli` decide init/adopt y lo confirma; ambos terminan ejecutando `doctor`.
-  - Hecho cuando: init en `vacio/` y adopt en `con-claude-md/` terminan con `doctor` verde; abortar en la aprobación deja el repo intacto.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
+- [x] T-22 `forja`, `forja init` and `forja adopt` commands end to end (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
+  - `npx forjacli` decides init/adopt and confirms it; both end by running `doctor`.
+  - Done when: init in `empty/` and adopt in `with-claude-md/` end with a green `doctor`; aborting at approval leaves the repo intact.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
 ## H5 · Doctor
 
-- [x] T-23 Marco de `doctor` + DOC-01, DOC-02, DOC-09 (RF-10) · P0 · dep: T-03, T-11
-  - Salida agrupada con archivo y línea, `--json`, códigos de salida.
-  - Hecho cuando: un fixture rojo por check y `marco-sano/` verde.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
+- [x] T-23 `doctor` framework + DOC-01, DOC-02, DOC-09 (RF-10) · P0 · dep: T-03, T-11
+  - Output grouped with file and line, `--json`, exit codes.
+  - Done when: one red fixture per check and a green `healthy-framework/`.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; one red fixture per DOC-XX, healthy framework green, 5,000 files < 2 s) · 2026-12-03 · sha 834ea0e
 
-- [x] T-24 Checks de trazabilidad: DOC-03, DOC-04, DOC-06, DOC-11 (RF-10, §6.2, §6.3) · P0 · dep: T-23
-  - Parser de IDs RF/RNF/T/FEAT/CA, evidencia y veredicto de release en Markdown.
-  - Hecho cuando: un fixture rojo por check; sin falsos positivos en `marco-sano/`.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
+- [x] T-24 Traceability checks: DOC-03, DOC-04, DOC-06, DOC-11 (RF-10, §6.2, §6.3) · P0 · dep: T-23
+  - Parser for RF/RNF/T/FEAT/CA IDs, evidence and release verdict in Markdown.
+  - Done when: one red fixture per check; no false positives in `healthy-framework/`.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; one red fixture per DOC-XX, healthy framework green, 5,000 files < 2 s) · 2026-12-03 · sha 834ea0e
 
-- [x] T-25 Checks de configuración: DOC-05, DOC-07, DOC-08, DOC-10, DOC-12, DOC-13 (RF-10, RNF-05) · P0 · dep: T-14, T-23
-  - DOC-08 compara `.claude/` y bloque ● de `CLAUDE.md` contra lo que generaría `forja.json`.
-  - Hecho cuando: un fixture rojo por check; `doctor` < 2 s en repo sintético de 5 000 archivos.
-  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
+- [x] T-25 Configuration checks: DOC-05, DOC-07, DOC-08, DOC-10, DOC-12, DOC-13 (RF-10, RNF-05) · P0 · dep: T-14, T-23
+  - DOC-08 compares `.claude/` and the ● block of `CLAUDE.md` with what `forja.json` would generate.
+  - Done when: one red fixture per check; `doctor` < 2 s on a synthetic 5,000-file repo.
+  - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; one red fixture per DOC-XX, healthy framework green, 5,000 files < 2 s) · 2026-12-03 · sha 834ea0e
 
-## H6 · Validación
+## H6 · Validation
 
-- [x] T-26 Fixtures, golden files e invariantes (RNF-01, RNF-02, RNF-04, RNF-13) · P0 · dep: T-22, T-25
-  - Batería completa de SPEC §11; cobertura ≥ 90 % en merge, doctor y adaptador.
-  - Hecho cuando: `npm test` verde en CI en los 3 SO con informe de cobertura.
-  - Evidencia: `npm run coverage` → exit 0 (330 tests; merge 98 %, doctor 96 %, adaptadores 96 %; 31 golden) · 2026-12-03 · sha 14854a1
+- [x] T-26 Fixtures, golden files and invariants (RNF-01, RNF-02, RNF-04, RNF-13) · P0 · dep: T-22, T-25
+  - Full SPEC §11 suite; coverage ≥ 90 % in merge, doctor and adapter.
+  - Done when: `npm test` green in CI on all 3 OSes with a coverage report.
+  - Evidence: `npm run coverage` → exit 0 (330 tests; merge 98 %, doctor 96 %, adapters 96 %; 31 golden) · 2026-12-03 · sha 14854a1
 
-- [x] T-27 Skill `/forja` para Claude Code (RF-04) · P1 · dep: T-21
-  - Entrevista conversacional dentro de Claude Code que produce `answers.json` y llama a `forja adopt --answers`.
-  - Hecho cuando: sesión de prueba produce el mismo resultado que el asistente CLI con respuestas equivalentes.
-  - Evidencia: `claude -p '/forja adopt …'` → exit 0; respuestas de la skill reproducidas con la CLI → `diff -r` idéntico (docs/research/prueba-flujo.md) · 2026-12-03 · sha 7d7e703
+- [x] T-27 `/forja` skill for Claude Code (RF-04) · P1 · dep: T-21
+  - Conversational interview inside Claude Code that produces `answers.json` and calls `forja adopt --answers`.
+  - Done when: a test session produces the same result as the CLI wizard with equivalent answers.
+  - Evidence: `claude -p '/forja adopt …'` → exit 0; the skill's answers replayed with the CLI → `diff -r` identical (docs/research/flow-test.md) · 2026-12-03 · sha 7d7e703
 
-- [x] T-28 Prueba del flujo instalado: prompt → spec → puertas (RF-26, RF-27) · P0 · dep: T-22
-  - En un repo generado, escribir un prompt de cambio sin comando: debe clasificarse, producir `FEAT-NNNN/SPEC.md` con RF y CA, y detenerse en la Puerta 1. Con un secreto plantado en el diff, la Puerta 2 debe quedar en rojo. Un subagente especialista que intente escribir fuera de sus patrones debe ser bloqueado.
-  - Hecho cuando: `docs/research/prueba-flujo.md` con transcripción resumida y archivos resultantes de los 3 casos.
-  - Evidencia: `claude -p` × 4 → exit 0 · 3 casos en verde (docs/research/prueba-flujo.md) · 2026-12-03 · sha 14854a1
+- [x] T-28 Test of the installed flow: prompt → spec → gates (RF-26, RF-27) · P0 · dep: T-22
+  - In a generated repo, write a change prompt without a command: it must be classified, produce `FEAT-NNNN/SPEC.md` with RF and CA, and stop at Gate 1. With a secret planted in the diff, Gate 2 must be red. A specialist subagent trying to write outside its patterns must be blocked.
+  - Done when: `docs/research/flow-test.md` with a summarized transcript and the resulting files of the 3 cases.
+  - Evidence: `claude -p` × 4 → exit 0 · 3 cases green (docs/research/flow-test.md) · 2026-12-03 · sha 14854a1
 
-- [x] T-29 Aceptación: `adopt` sobre copia de _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
-  - Hecho cuando: `doctor` verde; ningún archivo previo alterado fuera de bloques marcados (diff revisado); Claude Code carga subagentes y comandos.
-  - Evidencia: `forja doctor` sobre copia adoptada de REF → exit 0 (verde, 27 avisos); `claude -p` carga 7 subagentes, 8 skills y 3 MCP (docs/research/aceptacion-reference.md) · 2026-12-03 · sha 9d2c550
+- [x] T-29 Acceptance: `adopt` on a copy of _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
+  - Done when: `doctor` green; no existing file altered outside marked blocks (diff reviewed); Claude Code loads subagents and commands.
+  - Evidence: `forja doctor` on the adopted REF copy → exit 0 (green, 27 warnings); `claude -p` loads 7 subagents, 8 skills and 3 MCP (docs/research/reference-acceptance.md) · 2026-12-03 · sha 9d2c550
 
-- [x] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
-  - README con instalación, uso típico (`npx forjacli`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
-  - Hecho cuando: `npm pack` genera un paquete que funciona con `npx` desde un directorio limpio.
-  - Evidencia: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` en directorio limpio → exit 0 (verde) · 2026-12-03 · sha 6698e98
-  - Paquete `forjacli` 0.1.0 (MIT), comando `forja`; `npx forjacli` verificado con el tarball. Pendiente de la persona: `npm publish`.
+- [x] T-30 User documentation and release preparation (OBJ-2) · P1 · dep: T-29
+  - README with installation, typical use (`npx forjacli`), a flow example and the manual alternative to optional tools; package ready for `npm publish`. **Publishing is done by a person.**
+  - Done when: `npm pack` produces a package that works with `npx` from a clean directory.
+  - Evidence: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` in a clean directory → exit 0 (green) · 2026-12-03 · sha 6698e98
+  - Package `forjacli` 0.1.0 (MIT), command `forja`; `npx forjacli` verified with the tarball. Pending for the person: `npm publish`.
 
-## MVP-2 · OpenCode y Codex
+## MVP-2 · OpenCode and Codex
 
-- [ ] T-31 Adaptador OpenCode: `opencode.json` y `.opencode/` desde `forja.json` (RF-09) · P0 · dep: T-30
-  - Agentes, comandos y skills con los permisos por rol de `forja.json`; Q-00 habilita OpenCode; DOC-08 compara `.opencode/`.
-  - Hecho cuando: `forja adopt --runtime opencode` sobre una copia de _reference project_ genera un marco equivalente al suyo y `doctor` queda verde.
+- [ ] T-31 OpenCode adapter: `opencode.json` and `.opencode/` from `forja.json` (RF-09) · P0 · dep: T-30
+  - Agents, commands and skills with the per-role permissions from `forja.json`; Q-00 enables OpenCode; DOC-08 compares `.opencode/`.
+  - Done when: `forja adopt --runtime opencode` on a copy of _reference project_ generates a framework equivalent to its own and `doctor` is green.
 
-- [ ] T-32 Adaptador Codex: marco basado en `AGENTS.md` con las mismas specs, puertas y evidencia (RF-17) · P2 · dep: T-31
-  - Q-00 habilita Codex; permisos por rol y chequeo de seguridad equivalentes a los de Claude Code donde Codex lo permita; DOC-08 compara sus derivados.
-  - Hecho cuando: `forja adopt --runtime codex` sobre una copia del juego de prueba genera un marco que Codex carga y `doctor` queda verde.
+- [ ] T-32 Codex adapter: `AGENTS.md`-based framework with the same specs, gates and evidence (RF-17) · P2 · dep: T-31
+  - Q-00 enables Codex; per-role permissions and security check equivalent to Claude Code's where Codex allows it; DOC-08 compares its derived files.
+  - Done when: `forja adopt --runtime codex` on a copy of the test game generates a framework that Codex loads and `doctor` is green.
+
+- [ ] T-33 English translation of the CLI, generated framework, tests and docs · P1 · dep: T-30
+  - Every user-facing string, template, test and document in English; `doctor` still accepts the Spanish evidence/verdict tokens of frameworks adopted earlier.
+  - Done when: no Spanish left in tracked files (dictionary scan) and `npm run lint && npm run typecheck && npm test` green.
 
 ---
 
-## Registro de evidencia
+## Evidence log
 
-| Tarea | Comando | Exit | Fecha | SHA |
+| Task | Command | Exit | Date | SHA |
 | ----- | ------- | ---- | ----- | --- |
 | —     | —       | —    | —     | —   |
-| T-02 | CI run 47036187543, 3 SO × Node 20/22 | 0 | 2026-12-02 | d4000bd |
+| T-02 | CI run 47036187543, 3 OS × Node 20/22 | 0 | 2026-12-02 | d4000bd |
 | T-05…T-09 | `npm run lint && npm run typecheck && npm test` (105 tests) | 0 | 2026-12-02 | 44ef8fa |
 | T-10, T-11 | `npm run lint && npm run typecheck && npm test` (147 tests) | 0 | 2026-12-02 | 77f102e |
-| T-12 | revisión humana del contenido del núcleo | — | 2026-12-02 | 6f9180c |
+| T-12 | human review of the core content | — | 2026-12-02 | 6f9180c |
 | T-14, T-15 | `npm run lint && npm run typecheck && npm test` (257 tests) | 0 | 2026-12-02 | c447c1c |
 | T-16, T-17 | `npm run lint && npm run typecheck && npm test` (269 tests) | 0 | 2026-12-02 | 4e1390e |
-| T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + adopt real con la CLI compilada en un clon | 0 | 2026-12-03 | 0142adf |
+| T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + real adopt with the built CLI on a clone | 0 | 2026-12-03 | 0142adf |
 | T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
-| T-13, T-26, T-28 | `npm run coverage` + `claude -p` (prueba-flujo.md) | 0 | 2026-12-03 | 14854a1 |
-| T-29 | `forja doctor` en copia de REF + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
-| T-30 | `npm pack` + instalación aislada + `forja doctor` | 0 | 2026-12-03 | 6698e98 |
-| T-27 | `claude -p /forja` + `diff -r` contra la CLI | 0 | 2026-12-03 | 7d7e703 |
+| T-13, T-26, T-28 | `npm run coverage` + `claude -p` (flow-test.md) | 0 | 2026-12-03 | 14854a1 |
+| T-29 | `forja doctor` on the REF copy + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
+| T-30 | `npm pack` + isolated install + `forja doctor` | 0 | 2026-12-03 | 6698e98 |
+| T-27 | `claude -p /forja` + `diff -r` against the CLI | 0 | 2026-12-03 | 7d7e703 |

@@ -28,7 +28,7 @@ You: add a double jump to the character
 
 All three share the same core: `AGENTS.md`, `forja.json`, specs, quality gates and `forja doctor`. The wizard's first question is which agent you're setting up.
 
-> npm package: `forjacli`; command: `forja`. The CLI prompts and the generated framework (agents, skills, docs) are currently in Spanish.
+> npm package: `forjacli`; command: `forja`.
 
 ## What it adds to your repo
 
@@ -120,7 +120,7 @@ npm run coverage   # ≥ 90 % threshold for merge, doctor and adapters
 npm run build && node dist/cli.js --help
 ```
 
-The specification is in [SPEC.md](SPEC.md) and the plan in [TASKS.md](TASKS.md) (both in Spanish). End-to-end tests with real Claude Code sessions are documented in [docs/research/prueba-flujo.md](docs/research/prueba-flujo.md) and [docs/research/aceptacion-reference.md](docs/research/aceptacion-reference.md).
+The specification is in [SPEC.md](SPEC.md) and the plan in [TASKS.md](TASKS.md). End-to-end tests with real Claude Code sessions are documented in [docs/research/flow-test.md](docs/research/flow-test.md) and [docs/research/reference-acceptance.md](docs/research/reference-acceptance.md).
 
 ## License
 
