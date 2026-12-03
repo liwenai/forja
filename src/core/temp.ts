@@ -13,7 +13,7 @@ export async function sessionDir(
 ): Promise<string> {
   const real = await realpath(repoRoot);
   const id = createHash("sha256").update(real).digest("hex").slice(0, 16);
-  const dir = path.join(base, `forja-${id}`);
+  const dir = path.join(await realpath(base), `forja-${id}`);
   const rel = path.relative(real, dir);
   if (!rel.startsWith("..") && !path.isAbsolute(rel)) {
     throw new Error(
