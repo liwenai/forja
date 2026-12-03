@@ -155,6 +155,17 @@ npm run build && node dist/cli.js --help
 
 The specification is in [SPEC.md](SPEC.md) and the plan in [TASKS.md](TASKS.md). End-to-end tests with real Claude Code sessions are documented in [docs/research/flow-test.md](docs/research/flow-test.md) and [docs/research/reference-acceptance.md](docs/research/reference-acceptance.md).
 
+### Releasing
+
+Releases are published to npm from GitHub Actions ([`publish.yml`](.github/workflows/publish.yml)) with npm trusted publishing: no token is stored, and each version carries a provenance attestation.
+
+```bash
+npm version patch          # or minor / major: bumps package.json and creates the tag
+git push liwenai main --follow-tags
+```
+
+The workflow checks that the tag matches `package.json`, runs lint, typecheck and tests, and publishes.
+
 ## License
 
 [MIT](LICENSE)

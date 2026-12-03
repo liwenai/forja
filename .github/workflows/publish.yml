@@ -1,0 +1,38 @@
+name: publish
+
+# Publishes to npm when a version tag is pushed (e.g. `git tag v0.2.0 && git push liwenai v0.2.0`).
+# Uses npm trusted publishing (OIDC): no npm token is stored in GitHub, and provenance is generated automatically.
+# Setup on npmjs.com: forjacli → Settings → Trusted publishing → GitHub Actions:
+#   user: liwenai · repository: forja · workflow: publish.yml · allowed actions: npm publish
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  id-token: write # required for OIDC
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Tag must match package.json version
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+      - name: npm with trusted publishing support (>= 11.5.1)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm publish
