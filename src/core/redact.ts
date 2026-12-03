@@ -1,6 +1,6 @@
 /**
- * Patrones de secretos comunes. Se usan para redactar salidas y, en el diagnóstico, para detectar.
- * Nunca se imprime ni se guarda el valor (RNF-07).
+ * Common secret patterns. Used to redact output and, in diagnosis, to detect.
+ * The value is never printed or stored (RNF-07).
  */
 export const SECRET_PATTERNS: ReadonlyArray<{ kind: string; re: RegExp }> = [
   {
@@ -27,9 +27,9 @@ export const SECRET_PATTERNS: ReadonlyArray<{ kind: string; re: RegExp }> = [
   },
 ];
 
-export const REDACTED = "[REDACTADO]";
+export const REDACTED = "[REDACTED]";
 
-/** Sustituye cualquier secreto reconocible por `[REDACTADO]`. */
+/** Replaces any recognizable secret with `[REDACTED]`. */
 export function redact(text: string): string {
   let out = text;
   for (const { kind, re } of SECRET_PATTERNS) {

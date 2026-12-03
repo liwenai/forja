@@ -1,25 +1,25 @@
-# Puerta 6 · Autorización de release
+# Gate 6 · Release authorization
 
 <!-- forja:core id=release version={{framework.version}} -->
-Ningún push a la rama de producción ni despliegue{{#if release.target}} ({{release.target}}){{/if}} se hace sin completar esta puerta:
+No push to the production branch and no deployment{{#if release.target}} ({{release.target}}){{/if}} happens without completing this gate:
 
-1. Ejecutar `security-auditor` sobre el **commit exacto** que se publicará (SHA completo).
-2. Obtener `VEREDICTO: AUTORIZADO` para ese commit. `RECHAZADO` o `BLOQUEADO` impiden publicar.
-3. Registrar el veredicto y la sesión del auditor en `TASKS.md`.
+1. Run `security-auditor` on the **exact commit** to be released (full SHA).
+2. Get `VERDICT: AUTHORIZED` for that commit. `REJECTED` or `BLOCKED` prevent the release.
+3. Record the verdict and the auditor session in `TASKS.md`.
 
-Cualquier cambio posterior en código, dependencias, configuración o artefactos invalida la autorización y exige una auditoría nueva. Registrar el veredicto es administrativo y no la invalida.
+Any later change to code, dependencies, configuration or artifacts invalidates the authorization and requires a new audit. Recording the verdict is administrative and does not invalidate it.
 
-La autorización del agente no sustituye la aprobación humana: el push y el despliegue los hace la persona.
+The agent's authorization does not replace human approval: the person does the push and the deployment.
 
-## Formato del veredicto
+## Verdict format
 
 ```text
-VEREDICTO: AUTORIZADO | RECHAZADO | BLOQUEADO
-ALCANCE: <SHA completo>, <rama>, <destino>
-HALLAZGOS:
-- [severidad] archivo:línea — evidencia, impacto y remediación
-RIESGOS RESIDUALES:
-PRUEBAS EJECUTADAS:
-SESIÓN: <id de la sesión del auditor>
+VERDICT: AUTHORIZED | REJECTED | BLOCKED
+SCOPE: <full SHA>, <branch>, <target>
+FINDINGS:
+- [severity] file:line — evidence, impact and remediation
+RESIDUAL RISKS:
+TESTS RUN:
+SESSION: <auditor session id>
 ```
 <!-- /forja:core -->

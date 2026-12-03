@@ -18,11 +18,11 @@ const PLACEHOLDER =
 const SKIP_EXT =
   /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|tgz|woff2?|ttf|otf|mp[34]|wav|ogg|lock|lockb|min\.js|map|svg)$/i;
 
-/** Valor con forma de secreto: sin sintaxis de código, ≥ 12 caracteres, mezcla de clases. */
+/** Secret-shaped value: no code syntax, ≥ 12 characters, mixed character classes. */
 export function looksLikeSecretValue(value: string): boolean {
   if (PLACEHOLDER.test(value)) return false;
   if (!/^[A-Za-z0-9_\-+/=]{12,}$/.test(value)) return false;
-  if (/^[A-Z][A-Z0-9_]*$/.test(value)) return false; // referencia a otra variable
+  if (/^[A-Z][A-Z0-9_]*$/.test(value)) return false; // reference to another variable
   const classes = [/[a-z]/, /[A-Z]/, /[0-9]/].filter((re) =>
     re.test(value),
   ).length;
@@ -35,7 +35,7 @@ function lineOf(text: string, index: number): number {
   return line;
 }
 
-/** Busca posibles secretos. Devuelve ruta, línea y tipo; nunca el valor (RNF-07). */
+/** Looks for possible secrets. Returns path, line and kind; never the value (RNF-07). */
 export async function detectSecrets(
   root: string,
   files: string[],
@@ -58,7 +58,7 @@ export async function detectSecrets(
     } catch {
       return;
     }
-    if (buf.includes(0)) return; // binario
+    if (buf.includes(0)) return; // binary
     const text = buf.toString("utf8");
 
     for (const { kind, re } of SECRET_PATTERNS) {
@@ -70,7 +70,7 @@ export async function detectSecrets(
     }
   };
 
-  // Lecturas en paralelo con límite: en Windows el coste dominante es la E/S por archivo.
+  // Bounded parallel reads: on Windows the dominant cost is per-file I/O.
   let next = 0;
   const worker = async () => {
     while (next < files.length) await scan(files[next++] as string);

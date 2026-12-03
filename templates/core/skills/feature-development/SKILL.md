@@ -1,41 +1,41 @@
 ---
 name: feature-development
-description: Convierte un requerimiento en lenguaje natural en spec, plan, tareas y verificación antes de implementar. Úsala ante cualquier requerimiento nuevo o cambio de alcance; clasifica Fast Track, Feature o Critical.
+description: Turns a natural-language request into a spec, plan, tasks and verification before implementing. Use it for any new request or scope change; classifies Fast Track, Feature or Critical.
 ---
-# Desarrollo de features
+# Feature development
 
-## Cuándo usarla
+## When to use it
 
-Ante un requerimiento nuevo, un cambio de alcance o una funcionalidad que no está en `TASKS.md`, llegue con `/spec` o como prompt libre. Para ejecutar una tarea ya planificada usa `/feature`.
+For a new request, a scope change or a feature that is not in `TASKS.md`, whether it arrives with `/spec` or as a free-form prompt. To work on a task that is already planned, use `/feature`.
 
-## Clasificación
+## Classification
 
-| Nivel | Cuándo | Artefactos | Aprobación |
+| Level | When | Artifacts | Approval |
 |---|---|---|---|
-| **Fast Track** | Textos, estilos o corrección acotada sin cambiar comportamiento, datos ni contratos; como máximo 2 archivos | Tarea en `TASKS.md` con criterio, test y evidencia | Puerta 5 |
-| **Feature** | Comportamiento, pantalla, endpoint o contrato nuevo | `docs/specs/FEAT-NNNN-slug/{SPEC,PLAN,TASKS,VERIFICATION}.md` | Puertas 1 y 5 |
-| **Critical** | Arquitectura, seguridad, dependencias, datos, migraciones o despliegue | Lo anterior + análisis de riesgos | Puertas 1, 4 y 5 |
+| **Fast Track** | Copy, styles or a small fix that does not change behavior, data or contracts; at most 2 files | Task in `TASKS.md` with criterion, test and evidence | Gate 5 |
+| **Feature** | New behavior, screen, endpoint or contract | `docs/specs/FEAT-NNNN-slug/{SPEC,PLAN,TASKS,VERIFICATION}.md` | Gates 1 and 5 |
+| **Critical** | Architecture, security, dependencies, data, migrations or deployment | All of the above + risk analysis | Gates 1, 4 and 5 |
 
-Si hay duda, sube de nivel.
+When in doubt, go up a level.
 
-## Flujo
+## Flow
 
-Sigue `AGENTS.md` §8. Plantillas en `assets/`:
+Follow `AGENTS.md` §8. Templates in `assets/`:
 
 ```text
 docs/specs/FEAT-NNNN-slug/
 ├── SPEC.md          ← assets/spec-template.md          (requirement-analyst)
 ├── PLAN.md          ← assets/plan-template.md          (architect)
-├── TASKS.md         ← assets/tasks-template.md         (orquestador)
-└── VERIFICATION.md  ← assets/verification-template.md  (orquestador)
+├── TASKS.md         ← assets/tasks-template.md         (orchestrator)
+└── VERIFICATION.md  ← assets/verification-template.md  (orchestrator)
 ```
 
-Numera `FEAT-NNNN` de forma secuencial. El `TASKS.md` global es el backlog del producto; el de la feature es el detalle de ejecución (`FT-NN`).
+Number `FEAT-NNNN` sequentially. The root `TASKS.md` is the product backlog; the feature's one holds the execution detail (`FT-NN`).
 
-## Reglas
+## Rules
 
-- Criterios de aceptación verificables, no impresiones. Cada `CA-NN` con su prueba prevista.
-- Preguntas y supuestos explícitos; no inventes requisitos.
-- Nada de secretos, credenciales ni datos personales en specs.
-- No declares pruebas que no ejecutaste.
-- Un cambio de alcance durante la implementación vuelve a la spec y al plan.
+- Verifiable acceptance criteria, not impressions. Each `CA-NN` with its planned test.
+- Explicit questions and assumptions; do not invent requirements.
+- No secrets, credentials or personal data in specs.
+- Do not claim tests you did not run.
+- A scope change during implementation goes back to the spec and the plan.

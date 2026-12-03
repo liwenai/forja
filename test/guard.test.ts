@@ -61,12 +61,12 @@ const bash = (command: string, agent?: string): Decision =>
     manifest,
   );
 
-describe("escritura por rol", () => {
+describe("writes per role", () => {
   it.each([
     ["api-dev", "src/api/orders.ts"],
     ["api-dev", path.join(root, "test", "api", "a.test.ts")],
     ["requirement-analyst", "docs/specs/FEAT-0001-x/SPEC.md"],
-  ])("%s puede escribir %s", (agent, file) => {
+  ])("%s can write %s", (agent, file) => {
     expect(write(file, agent).action).toBe("allow");
   });
 
@@ -77,13 +77,13 @@ describe("escritura por rol", () => {
     ["requirement-analyst", "src/index.ts"],
     ["qa-reviewer", "src/api/orders.ts"],
     ["security-auditor", "README.md"],
-  ])("%s NO puede escribir %s", (agent, file) => {
+  ])("%s can NOT write %s", (agent, file) => {
     const d = write(file, agent);
     expect(d.action).toBe("deny");
     expect(d.reason).toContain(agent);
   });
 
-  it("cubre Edit, MultiEdit y NotebookEdit", () => {
+  it("covers Edit, MultiEdit and NotebookEdit", () => {
     for (const tool of ["Edit", "MultiEdit"])
       expect(write("src/web/x.ts", "api-dev", tool).action).toBe("deny");
     const nb = decide(
@@ -98,20 +98,20 @@ describe("escritura por rol", () => {
     expect(nb.action).toBe("deny");
   });
 
-  it("subagente desconocido no escribe (falla cerrado)", () => {
+  it("unknown subagent cannot write (fails closed)", () => {
     expect(write("src/api/x.ts", "general-purpose").action).toBe("deny");
   });
 
-  it("subagente no escribe fuera del proyecto ni con ../", () => {
+  it("subagent cannot write outside the project or with ../", () => {
     expect(write("/etc/hosts", "api-dev").action).toBe("deny");
     expect(write("src/api/../../../x", "api-dev").action).toBe("deny");
   });
 
-  it("orquestador escribe código libremente (Fast Track)", () => {
+  it("orchestrator writes code freely (Fast Track)", () => {
     expect(write("src/web/page.tsx").action).toBe("allow");
   });
 
-  it.each([".git/config", ".git/hooks/pre-commit"])("nadie escribe %s", (f) => {
+  it.each([".git/config", ".git/hooks/pre-commit"])("nobody writes %s", (f) => {
     expect(write(f).action).toBe("deny");
     expect(write(f, "api-dev").action).toBe("deny");
   });
@@ -121,19 +121,19 @@ describe("escritura por rol", () => {
     ".claude/settings.json",
     ".claude/hooks/forja-guard.mjs",
     ".forja/base/AGENTS.md",
-  ])("%s: subagente bloqueado, orquestador pide confirmación", (f) => {
+  ])("%s: subagent blocked, orchestrator asks for confirmation", (f) => {
     expect(write(f, "api-dev").action).toBe("deny");
     expect(write(f).action).toBe("ask");
   });
 
-  it("sin forja.json bloquea (falla cerrado)", () => {
+  it("without forja.json it blocks (fails closed)", () => {
     expect(
       decide({ tool_name: "Write", tool_input: { file_path: "a" } }, root, null)
         .action,
     ).toBe("deny");
   });
 
-  it("herramientas de lectura pasan", () => {
+  it("read tools pass", () => {
     expect(
       decide(
         { tool_name: "Read", tool_input: { file_path: ".env" } },
@@ -162,7 +162,7 @@ describe("shell", () => {
     "git clean -fd",
     "rm -rf dist",
     "npm audit fix --force",
-  ])("bloquea %j para todos", (cmd) => {
+  ])("blocks %j for everyone", (cmd) => {
     expect(bash(cmd).action).toBe("deny");
     expect(bash(cmd, "api-dev").action).toBe("deny");
   });
@@ -172,14 +172,14 @@ describe("shell", () => {
     "git -C . commit -am x",
     "npm test && git commit -m x",
   ])(
-    "commit: orquestador pide confirmación, subagente bloqueado (%j)",
+    "commit: orchestrator asks for confirmation, subagent blocked (%j)",
     (cmd) => {
       expect(bash(cmd).action).toBe("ask");
       expect(bash(cmd, "api-dev").action).toBe("deny");
     },
   );
 
-  it("orquestador ejecuta comandos normales", () => {
+  it("orchestrator runs normal commands", () => {
     expect(bash("npm run build && git diff --check").action).toBe("allow");
   });
 
@@ -188,7 +188,7 @@ describe("shell", () => {
     ["api-dev", "npm test -- test/api/a.test.ts"],
     ["security-auditor", "npm audit --json"],
     ["security-auditor", "git diff HEAD~1"],
-  ])("%s puede ejecutar %j", (agent, cmd) => {
+  ])("%s can run %j", (agent, cmd) => {
     expect(bash(cmd, agent).action).toBe("allow");
   });
 
@@ -198,18 +198,18 @@ describe("shell", () => {
     ["security-auditor", "npm audit fix"],
     ["qa-reviewer", "npm test"],
     ["general-purpose", "ls"],
-  ])("%s NO puede ejecutar %j", (agent, cmd) => {
+  ])("%s can NOT run %j", (agent, cmd) => {
     expect(bash(cmd, agent).action).toBe("deny");
   });
 
-  it("separa comandos respetando comillas", () => {
+  it("splits commands respecting quotes", () => {
     expect(splitCommand('echo "a; git push" && npm test')).toEqual([
       'echo "a; git push"',
       "npm test",
     ]);
   });
 
-  it("patrones estilo Claude", () => {
+  it("Claude-style patterns", () => {
     expect(bashAllowed("ls", "ls *")).toBe(true);
     expect(bashAllowed("ls -la", "ls *")).toBe(true);
     expect(bashAllowed("lsof", "ls *")).toBe(false);
@@ -219,7 +219,7 @@ describe("shell", () => {
   });
 });
 
-describe("protocolo del hook (proceso real)", () => {
+describe("hook protocol (real process)", () => {
   const hook = path.resolve("templates/claude/hooks/forja-guard.mjs");
   writeFileSync(path.join(root, "forja.json"), JSON.stringify(manifest));
   const run = (input: unknown) =>
@@ -229,7 +229,7 @@ describe("protocolo del hook (proceso real)", () => {
       env: { ...process.env, CLAUDE_PROJECT_DIR: root },
     });
 
-  it("bloqueo: exit 2 y motivo en stderr", () => {
+  it("block: exit 2 and reason on stderr", () => {
     const r = run({
       tool_name: "Write",
       tool_input: { file_path: "src/web/x.ts" },
@@ -237,11 +237,11 @@ describe("protocolo del hook (proceso real)", () => {
     });
     expect(r.status).toBe(2);
     expect(r.stderr).toContain(
-      "forja-guard: api-dev no puede escribir src/web/x.ts",
+      "forja-guard: api-dev cannot write src/web/x.ts",
     );
   });
 
-  it("confirmación: exit 0 y permissionDecision ask", () => {
+  it("confirmation: exit 0 and permissionDecision ask", () => {
     const r = run({
       tool_name: "Bash",
       tool_input: { command: "git commit -m x" },
@@ -253,7 +253,7 @@ describe("protocolo del hook (proceso real)", () => {
     });
   });
 
-  it("permitido: exit 0 sin salida", () => {
+  it("allowed: exit 0 with no output", () => {
     const r = run({
       tool_name: "Write",
       tool_input: { file_path: "src/api/x.ts" },
@@ -263,7 +263,7 @@ describe("protocolo del hook (proceso real)", () => {
     expect(r.stdout).toBe("");
   });
 
-  it("entrada inválida: bloquea", () => {
-    expect(run("no es json").status).toBe(2);
+  it("invalid input: blocks", () => {
+    expect(run("not json").status).toBe(2);
   });
 });

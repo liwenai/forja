@@ -1,20 +1,20 @@
 #!/usr/bin/env node
-// Forja · forja-guard · hook PreToolUse de Claude Code (SPEC §7.6).
-// Hace cumplir forja.json: escritura por rol, comandos por rol, commit con confirmación
-// en el orquestador, push/deploy nunca. Sin dependencias. Falla cerrado.
+// Forja · forja-guard · Claude Code PreToolUse hook (SPEC §7.6).
+// Enforces forja.json: writes per role, commands per role, commit with confirmation
+// in the orchestrator, never push/deploy. No dependencies. Fails closed.
 //
-// Rol: `agent_type` de la entrada del hook (nombre del subagente). Sin él = orquestador
-// (sesión principal, supervisada por la persona y por los permisos de Claude Code).
+// Role: `agent_type` from the hook input (the subagent name). Without it = orchestrator
+// (main session, supervised by the person and by Claude Code's permissions).
 //
-// Salida: exit 0 sin salida = sigue el flujo normal de permisos · exit 2 + stderr = bloqueo
-// · exit 0 + JSON permissionDecision "ask" = pide confirmación a la persona.
+// Output: exit 0 with no output = normal permission flow · exit 2 + stderr = block
+// · exit 0 + JSON permissionDecision "ask" = asks the person to confirm.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const WRITE_TOOLS = new Set(["Edit", "Write", "MultiEdit", "NotebookEdit"]);
 
-/** Archivos que solo la persona (o Forja) modifica. */
+/** Files only the person (or Forja) modifies. */
 const PROTECTED = [
   /^\.git(\/|$)/,
   /^\.forja\/base(\/|$)/,
@@ -38,7 +38,7 @@ const DESTRUCTIVE = [
   /\bgit\s+(?:-\S+\s+)*clean\s+(?:\S+\s+)*-[a-z]*f/,
   /\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/,
 ];
-/** Cambios de dependencias: nunca desde un subagente (son cambios Critical). */
+/** Dependency changes: never from a subagent (they are Critical changes). */
 const DEPS_MUTATION = /\b(npm|pnpm|yarn|bun)\s+audit\s+fix\b/;
 const FORCED_AUDIT_FIX = /\b(npm|pnpm|yarn|bun)\s+audit\s+fix\b.*--force\b/;
 
@@ -76,7 +76,7 @@ function globToRegExp(pattern) {
   return new RegExp(`^${re}$`);
 }
 
-/** Separa un comando compuesto en subcomandos (&&, ||, ;, |, &, saltos de línea). */
+/** Splits a compound command into subcommands (&&, ||, ;, |, &, newlines). */
 export function splitCommand(command) {
   const parts = [];
   let cur = "";
@@ -106,15 +106,15 @@ export function splitCommand(command) {
 }
 
 const WRAPPERS = new Set(["timeout", "time", "nice", "nohup", "stdbuf", "command", "builtin", "exec", "sudo", "env"]);
-// RTK: `rtk test <cmd>`, `rtk err <cmd>` y `rtk summary <cmd>` ejecutan <cmd>; `rtk git …`, `rtk docker …`
-// y demás proxies ejecutan el comando nativo. Se evalúa siempre el comando real.
+// RTK: `rtk test <cmd>`, `rtk err <cmd>` and `rtk summary <cmd>` run <cmd>; `rtk git …`, `rtk docker …`
+// and the other proxies run the native command. The real command is always evaluated.
 const RTK_RUNNERS = new Set(["test", "err", "summary"]);
 const RTK_PROXIES = new Set([
   "git", "gh", "glab", "pnpm", "docker", "kubectl", "oc", "aws", "psql", "dotnet",
   "ls", "tree", "grep", "rg", "find", "wc", "wget", "ast-grep",
 ]);
 
-/** Quita asignaciones de entorno y envoltorios (`FOO=1 timeout 5 rtk git push` → `git push`). */
+/** Strips env assignments and wrappers (`FOO=1 timeout 5 rtk git push` → `git push`). */
 function normalizeCommand(raw) {
   const words = raw.trim().replace(/^\(+|\)+$/g, "").trim().split(/\s+/).filter(Boolean);
   while (words.length) {
@@ -135,7 +135,7 @@ function normalizeCommand(raw) {
   return words.join(" ");
 }
 
-/** Subcomando de git ignorando opciones globales (`git -C . push` → `push`). */
+/** git subcommand ignoring global options (`git -C . push` → `push`). */
 function gitSubcommand(cmd) {
   const words = cmd.split(/\s+/);
   if (!/(^|\/)git$/.test(words[0] ?? "")) return null;
@@ -151,7 +151,7 @@ function gitSubcommand(cmd) {
   return null;
 }
 
-/** Coincidencia al estilo de las reglas Bash(...) de Claude Code. */
+/** Matching in the style of Claude Code Bash(...) rules. */
 export function bashAllowed(cmd, pattern) {
   const p = pattern.trim();
   const prefix = p.endsWith(":*") ? p.slice(0, -2) : p.endsWith(" *") ? p.slice(0, -2) : null;
@@ -182,30 +182,30 @@ export function decide(input, root, manifest) {
   if (!isWrite && tool !== "Bash") return { action: "allow" };
 
   if (!manifest || !Array.isArray(manifest.roles)) {
-    return { action: "deny", reason: "no se pudo leer forja.json; ejecuta `forja doctor`" };
+    return { action: "deny", reason: "could not read forja.json; run `forja doctor`" };
   }
   const role = agent ? manifest.roles.find((r) => r && r.id === agent) : null;
 
   if (isWrite) {
     const target = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
-    if (typeof target !== "string" || !target) return { action: "deny", reason: "escritura sin ruta" };
+    if (typeof target !== "string" || !target) return { action: "deny", reason: "write without a path" };
     const rel = relativeToRoot(root, target);
     if (rel === null) {
-      return agent ? { action: "deny", reason: `${agent} no puede escribir fuera del proyecto: ${target}` } : { action: "allow" };
+      return agent ? { action: "deny", reason: `${agent} cannot write outside the project: ${target}` } : { action: "allow" };
     }
     if (PROTECTED.some((re) => re.test(rel))) {
       if (agent || rel.startsWith(".git/") || rel === ".git") {
-        return { action: "deny", reason: `${rel} está protegido; solo la persona o Forja lo modifican` };
+        return { action: "deny", reason: `${rel} is protected; only the person or Forja modify it` };
       }
-      return { action: "ask", reason: `${rel} es configuración del marco; confirma el cambio` };
+      return { action: "ask", reason: `${rel} is framework configuration; confirm the change` };
     }
     if (!agent) return { action: "allow" };
-    if (!role) return { action: "deny", reason: `el subagente "${agent}" no está en forja.json y no puede escribir` };
+    if (!role) return { action: "deny", reason: `subagent "${agent}" is not in forja.json and cannot write` };
     const patterns = role.permissions?.write ?? [];
     if (patterns.some((p) => globToRegExp(p).test(rel))) return { action: "allow" };
     return {
       action: "deny",
-      reason: `${agent} no puede escribir ${rel}; permitido: ${patterns.length ? patterns.join(", ") : "nada (solo lectura)"}`,
+      reason: `${agent} cannot write ${rel}; allowed: ${patterns.length ? patterns.join(", ") : "nothing (read-only)"}`,
     };
   }
 
@@ -214,25 +214,25 @@ export function decide(input, root, manifest) {
   let needsAsk = null;
   for (const cmd of parts) {
     const sub = gitSubcommand(cmd);
-    if (sub === "push") return { action: "deny", reason: "push lo hace siempre la persona" };
-    if (DEPLOY.some((re) => re.test(cmd))) return { action: "deny", reason: `publicación o despliegue prohibido: ${cmd}` };
-    if (DESTRUCTIVE.some((re) => re.test(cmd))) return { action: "deny", reason: `comando destructivo prohibido: ${cmd}` };
-    if (FORCED_AUDIT_FIX.test(cmd)) return { action: "deny", reason: `auditoría con --force prohibida: ${cmd}` };
+    if (sub === "push") return { action: "deny", reason: "push is always done by the person" };
+    if (DEPLOY.some((re) => re.test(cmd))) return { action: "deny", reason: `publishing or deployment forbidden: ${cmd}` };
+    if (DESTRUCTIVE.some((re) => re.test(cmd))) return { action: "deny", reason: `destructive command forbidden: ${cmd}` };
+    if (FORCED_AUDIT_FIX.test(cmd)) return { action: "deny", reason: `audit with --force forbidden: ${cmd}` };
     if (agent && DEPS_MUTATION.test(cmd)) {
-      return { action: "deny", reason: `${agent} no puede modificar dependencias (cambio Critical): ${cmd}` };
+      return { action: "deny", reason: `${agent} cannot change dependencies (Critical change): ${cmd}` };
     }
     if (sub === "commit") {
-      if (agent) return { action: "deny", reason: `${agent} no puede hacer commit; lo prepara el orquestador (Puerta 5)` };
-      needsAsk = "Puerta 5 · commit: confirma que apruebas este commit";
+      if (agent) return { action: "deny", reason: `${agent} cannot commit; the orchestrator prepares it (Gate 5)` };
+      needsAsk = "Gate 5 · commit: confirm that you approve this commit";
       continue;
     }
     if (agent) {
-      if (!role) return { action: "deny", reason: `el subagente "${agent}" no está en forja.json y no puede usar shell` };
+      if (!role) return { action: "deny", reason: `subagent "${agent}" is not in forja.json and cannot use the shell` };
       const allowed = role.permissions?.bash ?? [];
       if (!allowed.some((p) => bashAllowed(cmd, p))) {
         return {
           action: "deny",
-          reason: `${agent} no puede ejecutar "${cmd}"; permitido: ${allowed.length ? allowed.join(", ") : "ningún comando"}`,
+          reason: `${agent} cannot run "${cmd}"; allowed: ${allowed.length ? allowed.join(", ") : "no commands"}`,
         };
       }
     }
@@ -245,20 +245,20 @@ function main() {
   try {
     raw = readFileSync(0, "utf8");
   } catch {
-    deny("no se pudo leer la entrada del hook");
+    deny("could not read the hook input");
   }
   let input;
   try {
     input = JSON.parse(raw);
   } catch {
-    deny("entrada del hook inválida");
+    deny("invalid hook input");
   }
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   let result;
   try {
     result = decide(input, root, loadManifest(root));
   } catch (e) {
-    deny(`error interno (${e instanceof Error ? e.message : String(e)}); se bloquea por seguridad`);
+    deny(`internal error (${e instanceof Error ? e.message : String(e)}); blocked for safety`);
   }
   if (result.action === "deny") deny(result.reason);
   if (result.action === "ask") ask(result.reason);

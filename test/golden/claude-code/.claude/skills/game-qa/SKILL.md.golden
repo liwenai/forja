@@ -1,0 +1,25 @@
+---
+name: "game-qa"
+description: "QA checklist for Browser platform game. Use it when reviewing a diff or before closing a task."
+---
+# QA checklist — Browser platform game
+
+Review; do not edit files. Cite `file:line` for every item.
+
+## Domain checklist
+
+- [ ] <Fill in: critical behavior that must always be verified.>
+- [ ] <Fill in: common edge case in this domain.>
+
+## Always
+
+- Tests exercise the real logic, not trivial assertions or mocks that bypass the code.
+- No secrets or personal data in code, tests or fixtures.
+- Critical rule: No network at runtime
+- Critical rule: Original or licensed art
+
+## Severity
+
+- **Blocking:** breaks a requirement or criterion, or a test hides the failure.
+- **Major:** likely edge case not covered.
+- **Minor:** maintainability or style.

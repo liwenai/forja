@@ -1,11 +1,11 @@
 /**
- * Bloques marcados (SPEC §6.4): permiten que Forja actualice su parte de un archivo
- * sin tocar la del usuario.
+ * Marked blocks (SPEC §6.4): let Forja update its part of a file
+ * without touching the user's part.
  *
- *   <!-- forja:core id=ciclo version=0.1.0 -->   … contenido del núcleo …   <!-- /forja:core -->
- *   <!-- forja:user id=convenciones -->           … contenido del usuario …  <!-- /forja:user -->
+ *   <!-- forja:core id=lifecycle version=0.1.0 -->   … core content …   <!-- /forja:core -->
+ *   <!-- forja:user id=conventions -->                … user content …   <!-- /forja:user -->
  *
- * Los marcadores dentro de bloques de código (``` o ~~~) se ignoran.
+ * Markers inside code fences (``` or ~~~) are ignored.
  */
 
 export type BlockKind = "core" | "user";
@@ -14,10 +14,10 @@ export interface Block {
   kind: BlockKind;
   id: string;
   attrs: Record<string, string>;
-  /** Línea de apertura (1-based) y texto exacto de la apertura. */
+  /** Opening line (1-based) and exact opening text. */
   line: number;
   open: string;
-  /** Contenido entre apertura y cierre, byte a byte. */
+  /** Content between opening and closing, byte for byte. */
   content: string;
   close: string;
 }
@@ -50,7 +50,7 @@ function parseAttrs(raw: string): Record<string, string> {
   return attrs;
 }
 
-/** Divide en líneas conservando el salto de cada una. */
+/** Splits into lines, keeping each line break. */
 function splitLines(text: string): string[] {
   return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 }
@@ -91,7 +91,7 @@ export function parseDocument(text: string): ParsedDocument {
         if (open) {
           issues.push({
             line: lineNo,
-            message: `bloque anidado dentro de forja:${open.kind} (línea ${open.line})`,
+            message: `block nested inside forja:${open.kind} (line ${open.line})`,
           });
         } else {
           const attrs = parseAttrs(o[2] ?? "");
@@ -99,13 +99,13 @@ export function parseDocument(text: string): ParsedDocument {
           if (!ID.test(id))
             issues.push({
               line: lineNo,
-              message: `id ausente o inválido: "${id}"`,
+              message: `missing or invalid id: "${id}"`,
             });
           const prev = ids.get(id);
           if (prev !== undefined)
             issues.push({
               line: lineNo,
-              message: `id duplicado "${id}" (línea ${prev})`,
+              message: `duplicate id "${id}" (line ${prev})`,
             });
           ids.set(id, lineNo);
           if (buffer) segments.push({ type: "text", value: buffer });
@@ -124,12 +124,12 @@ export function parseDocument(text: string): ParsedDocument {
         if (!open) {
           issues.push({
             line: lineNo,
-            message: `cierre /forja:${c[1]} sin apertura`,
+            message: `closing /forja:${c[1]} without opening`,
           });
         } else if (open.kind !== c[1]) {
           issues.push({
             line: lineNo,
-            message: `se esperaba /forja:${open.kind} (abierto en línea ${open.line})`,
+            message: `expected /forja:${open.kind} (opened on line ${open.line})`,
           });
         } else {
           segments.push({
@@ -149,7 +149,7 @@ export function parseDocument(text: string): ParsedDocument {
         return;
       }
       if (ANY_MARKER.test(line))
-        issues.push({ line: lineNo, message: "marcador forja mal formado" });
+        issues.push({ line: lineNo, message: "malformed forja marker" });
     }
     if (open) open.content += raw;
     else buffer += raw;
@@ -157,7 +157,7 @@ export function parseDocument(text: string): ParsedDocument {
 
   if (open) {
     const o = open as { kind: BlockKind; line: number };
-    issues.push({ line: o.line, message: `forja:${o.kind} sin cerrar` });
+    issues.push({ line: o.line, message: `forja:${o.kind} not closed` });
   }
   if (buffer) segments.push({ type: "text", value: buffer });
   return { segments, issues };
@@ -186,8 +186,8 @@ export function blocksOf(doc: ParsedDocument, kind?: BlockKind): Block[] {
 const ensureNl = (s: string): string =>
   s === "" || s.endsWith("\n") ? s : `${s}\n`;
 
-/** Envuelve contenido existente sin marcadores en un bloque de usuario, sin alterarlo. */
-export function wrapLegacy(content: string, id = "legado"): string {
+/** Wraps existing unmarked content in a user block, unchanged. */
+export function wrapLegacy(content: string, id = "legacy"): string {
   return `<!-- forja:user id=${id} -->\n${ensureNl(content)}<!-- /forja:user -->\n`;
 }
 
@@ -210,21 +210,21 @@ export class MarkerError extends Error {
     readonly issues: MarkerIssue[],
   ) {
     super(
-      `${file}: marcadores inválidos: ${issues.map((i) => `línea ${i.line} ${i.message}`).join("; ")}`,
+      `${file}: invalid markers: ${issues.map((i) => `line ${i.line} ${i.message}`).join("; ")}`,
     );
     this.name = "MarkerError";
   }
 }
 
 /**
- * Fusiona un archivo generado con el existente (SPEC §7.2 ④, RF-07).
+ * Merges a generated file with the existing one (SPEC §7.2 ④, RF-07).
  *
- * - No existe → `create`.
- * - Existe sin marcadores → contenido generado + el existente íntegro en `forja:user id=legado`.
- * - Existe con marcadores → solo se reescriben los bloques `forja:core`; todo lo demás se conserva
- *   byte a byte. Bloques core nuevos se añaden al final. Si el usuario editó un bloque core
- *   (difiere de `base`) se conserva su versión y se informa conflicto.
- * - Resultado idéntico al existente → `respect`.
+ * - Missing → `create`.
+ * - Exists without markers → generated content + the existing file intact in `forja:user id=legacy`.
+ * - Exists with markers → only `forja:core` blocks are rewritten; everything else is kept
+ *   byte for byte. New core blocks are appended. If the user edited a core block
+ *   (differs from `base`) their version is kept and a conflict is reported.
+ * - Result identical to the existing file → `respect`.
  */
 export function mergeDocument(
   file: string,
@@ -234,7 +234,7 @@ export function mergeDocument(
 ): MergeResult {
   const gen = parseDocument(generated);
   if (gen.issues.length)
-    throw new MarkerError(`${file} (plantilla)`, gen.issues);
+    throw new MarkerError(`${file} (template)`, gen.issues);
 
   if (existing === null)
     return { action: "create", content: generated, conflicts: [] };
@@ -268,7 +268,7 @@ export function mergeDocument(
       conflicts.push({
         id: s.block.id,
         message:
-          "bloque del núcleo editado a mano; se conserva tu versión (resolver con forja upgrade)",
+          "core block edited by hand; your version is kept (resolve with forja upgrade)",
       });
       return s;
     }

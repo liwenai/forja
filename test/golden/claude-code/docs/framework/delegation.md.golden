@@ -1,36 +1,36 @@
-# Contrato de delegación
+# Delegation contract
 
-<!-- forja:core id=delegacion version=0.1.0 -->
-Solo el orquestador delega. Cada solicitud a un subagente incluye:
+<!-- forja:core id=delegation version=0.1.0 -->
+Only the orchestrator delegates. Every request to a subagent includes:
 
-1. **Objetivo** en una frase.
-2. **IDs** de tarea y requisito (`T-NN`, `FT-NN`, `RF-NN`, `CA-NN`).
-3. **Archivos permitidos** (lectura y, si aplica, escritura).
-4. **Restricciones**: qué no tocar, qué no ejecutar.
-5. **Criterio de aceptación** y **forma de verificar**.
-6. **Formato de respuesta**.
+1. **Goal** in one sentence.
+2. **IDs** of the task and requirement (`T-NN`, `FT-NN`, `RF-NN`, `CA-NN`).
+3. **Allowed files** (read and, if applicable, write).
+4. **Constraints**: what not to touch, what not to run.
+5. **Acceptance criterion** and **how to verify**.
+6. **Response format**.
 
-Adjunta solo el contexto relevante. Ejemplo:
+Attach only the relevant context. Example:
 
 ```text
-qa-reviewer: revisa FT-02 / CA-01 y CA-02 de FEAT-0003.
-Alcance: src/cart.ts y test/cart.test.ts.
-No edites ni ejecutes comandos.
-Devuelve veredicto, hallazgos (severidad, archivo:línea, impacto,
-recomendación), casos no verificables y pruebas ejecutadas.
+qa-reviewer: review FT-02 / CA-01 and CA-02 of FEAT-0003.
+Scope: src/cart.ts and test/cart.test.ts.
+Do not edit or run commands.
+Return a verdict, findings (severity, file:line, impact,
+recommendation), cases that cannot be verified and tests run.
 ```
 
-## Reglas
+## Rules
 
-- Un solo escritor por archivo. Paraleliza análisis independientes, nunca escrituras sobre el mismo archivo.
-- Secuencia: implementación → revisión del diff estable → corrección → nueva validación. QA no revisa mientras el archivo sigue cambiando.
-- Un reporte de subagente no prueba que la tarea terminó: el orquestador ejecuta la Puerta 2 por sí mismo.
-- No des por terminada la tarea principal con reportes pendientes.
+- One writer per file. Parallelize independent analysis, never writes to the same file.
+- Sequence: implementation → review of the stable diff → fix → new validation. QA does not review while the file is still changing.
+- A subagent report does not prove the task is done: the orchestrator runs Gate 2 itself.
+- Do not close the main task while reports are pending.
 
 ## Claude Code
 
-- Los subagentes viven en `.claude/agents/`. Invócalos por nombre; cada uno tiene su propio contexto y solo las herramientas de su archivo.
-- Ningún subagente tiene la herramienta `Agent`: no pueden lanzar otros subagentes.
-- El hook `forja-guard` bloquea escrituras fuera de los archivos permitidos a cada rol (`forja.json`).
-- Un subagente en segundo plano no ha terminado hasta que su resultado llega y se revisa.
+- Subagents live in `.claude/agents/`. Invoke them by name; each has its own context and only the tools in its file.
+- No subagent has the `Agent` tool: they cannot launch other subagents.
+- The `forja-guard` hook blocks writes outside the files each role is allowed (`forja.json`).
+- A background subagent is not done until its result arrives and has been reviewed.
 <!-- /forja:core -->

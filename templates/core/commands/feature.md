@@ -1,14 +1,14 @@
 ---
 id: feature
-description: Planifica, implementa y valida una tarea ya registrada en TASKS.md.
+description: Plans, implements and validates a task already registered in TASKS.md.
 agent: orchestrator
-argument-hint: <T-NN o FEAT-NNNN/FT-NN>
+argument-hint: <T-NN or FEAT-NNNN/FT-NN>
 ---
-Trabaja la tarea $ARGUMENTS.
+Work on task $ARGUMENTS.
 
-1. Lee `SPEC.md`, `AGENTS.md`, `TASKS.md` y la carpeta de la feature si existe; identifica requisitos, dependencias y el estado real (`git status --short`). No sobrescribas cambios del usuario.
-2. Propón un plan acotado: archivos, casos límite, pruebas y riesgos. Si altera alcance, dependencias o configuración, pide aprobación y detente.
-3. Implementa en cambios mínimos o delega en el especialista dueño de los archivos. Un solo escritor por archivo.
-4. Puerta 2: ejecuta tú mismo tests, build, `git diff --check` y `node .forja/bin/check-security.mjs`. Un reporte de subagente no es evidencia.
-5. Puerta 3: con el diff estable, delega la revisión en `qa-reviewer` y espera su reporte. Si hay hallazgos, corrige y vuelve a validar.
-6. Marca la tarea solo con evidencia real y prepara el commit para la Puerta 5.
+1. Read `SPEC.md`, `AGENTS.md`, `TASKS.md` and the feature folder if it exists; identify requirements, dependencies and the real state (`git status --short`). Do not overwrite the user's changes.
+2. Propose a focused plan: files, edge cases, tests and risks. If it changes scope, dependencies or configuration, ask for approval and stop.
+3. Implement in minimal changes or delegate to the specialist that owns the files. One writer per file.
+4. Gate 2: run tests, build, `git diff --check` and `node .forja/bin/check-security.mjs` yourself. A subagent report is not evidence.
+5. Gate 3: with a stable diff, delegate the review to `qa-reviewer` and wait for its report. If there are findings, fix them and validate again.
+6. Mark the task only with real evidence and prepare the commit for Gate 5.

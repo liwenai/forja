@@ -17,9 +17,9 @@ export interface PlanEntry {
   path: string;
   action: PlanAction;
   ownership: Ownership | "base" | "state";
-  /** Contenido final (vacío en `respect`). */
+  /** Final content (empty for `respect`). */
   content: string;
-  /** Contenido actual, null si no existe. */
+  /** Current content, null if missing. */
   existing: string | null;
   note?: string;
 }
@@ -47,8 +47,8 @@ async function readOrNull(root: string, rel: string): Promise<string | null> {
 const basePath = (rel: string): string => `${BASE_DIR}/${rel}`;
 
 /**
- * Calcula qué se crea, fusiona o respeta (SPEC §7.2 ③, RF-05). Solo lee.
- * `state`: archivos de estado de Forja que se escriben tal cual (p. ej. `.forja/diagnostico.json`).
+ * Computes what is created, merged or kept (SPEC §7.2 ③, RF-05). Read-only.
+ * `state`: Forja state files written as is (e.g. `.forja/diagnosis.json`).
  */
 export async function buildPlan(
   root: string,
@@ -83,33 +83,33 @@ export async function buildPlan(
         for (const c of r.conflicts)
           conflicts.push({
             path: g.path,
-            message: `bloque ${c.id}: ${c.message}`,
+            message: `block ${c.id}: ${c.message}`,
           });
         const note =
           existing !== null &&
           r.action === "merge" &&
           !/<!--\s*forja:/.test(existing)
-            ? "contenido previo conservado en bloque forja:user id=legado"
+            ? "previous content kept in block forja:user id=legacy"
             : undefined;
         entries.push(entry(r.action, r.content, note));
       } catch (e) {
         if (!(e instanceof MarkerError)) throw e;
         conflicts.push({ path: g.path, message: e.message });
-        entries.push(entry("respect", "", "marcadores inválidos: no se toca"));
+        entries.push(entry("respect", "", "invalid markers: left untouched"));
       }
     } else if (g.ownership === "owned") {
       if (existing === null) entries.push(entry("create", g.content));
       else if (existing === g.content) entries.push(entry("respect", ""));
       else if (base !== null && existing === base)
-        entries.push(entry("merge", g.content, "actualización del núcleo"));
+        entries.push(entry("merge", g.content, "core update"));
       else {
         const why =
           base === null
-            ? "ya existe un archivo propio en esta ruta"
-            : "archivo del núcleo editado a mano";
+            ? "a file of your own already exists at this path"
+            : "core file edited by hand";
         conflicts.push({
           path: g.path,
-          message: `${why}; se conserva el tuyo`,
+          message: `${why}; yours is kept`,
         });
         entries.push(entry("respect", "", why));
       }
@@ -117,7 +117,7 @@ export async function buildPlan(
       entries.push(
         existing === null
           ? entry("create", g.content)
-          : entry("respect", "", "contenido del proyecto"),
+          : entry("respect", "", "project content"),
       );
     } else if (g.ownership === "mcp") {
       let current: Parameters<typeof mergeMcpConfig>[0] = null;
@@ -127,9 +127,9 @@ export async function buildPlan(
         } catch {
           conflicts.push({
             path: g.path,
-            message: "JSON inválido; corrígelo y repite",
+            message: "invalid JSON; fix it and run again",
           });
-          entries.push(entry("respect", "", "JSON inválido"));
+          entries.push(entry("respect", "", "invalid JSON"));
           continue;
         }
       }
@@ -138,11 +138,7 @@ export async function buildPlan(
       else if (merged === existing) entries.push(entry("respect", ""));
       else
         entries.push(
-          entry(
-            "merge",
-            merged,
-            "se añaden servidores MCP; los tuyos se conservan",
-          ),
+          entry("merge", merged, "MCP servers added; yours are kept"),
         );
     } else {
       let current: ClaudeSettings | null = null;
@@ -152,9 +148,9 @@ export async function buildPlan(
         } catch {
           conflicts.push({
             path: g.path,
-            message: "JSON inválido; corrígelo y repite",
+            message: "invalid JSON; fix it and run again",
           });
-          entries.push(entry("respect", "", "JSON inválido"));
+          entries.push(entry("respect", "", "invalid JSON"));
           continue;
         }
       }
@@ -165,16 +161,12 @@ export async function buildPlan(
       else if (merged === existing) entries.push(entry("respect", ""));
       else
         entries.push(
-          entry(
-            "merge",
-            merged,
-            "se añaden reglas y el hook de Forja; lo tuyo se conserva",
-          ),
+          entry("merge", merged, "Forja rules and hook added; yours are kept"),
         );
     }
   }
 
-  // Copia base de lo que Forja gestiona: es la referencia del merge de tres vías (SPEC §6.4).
+  // Base copy of what Forja manages: the reference for the three-way merge (SPEC §6.4).
   for (const g of generated) {
     if (g.ownership !== "markers" && g.ownership !== "owned") continue;
     const rel = basePath(g.path);
@@ -221,7 +213,7 @@ export function planSummary(plan: AdoptionPlan): Record<PlanAction, number> {
   return count;
 }
 
-/** Diff unificado de lo que cambiaría (sin la copia base, que es interna). */
+/** Unified diff of what would change (without the base copy, which is internal). */
 export function planDiff(plan: AdoptionPlan): string {
   return plan.entries
     .filter((e) => e.action !== "respect" && e.ownership !== "base")
@@ -240,22 +232,22 @@ export function planDiff(plan: AdoptionPlan): string {
 }
 
 const ACTION_LABEL: Record<PlanAction, string> = {
-  create: "crear",
-  merge: "fusionar",
-  respect: "respetar",
+  create: "create",
+  merge: "merge",
+  respect: "keep",
 };
 
-/** `forja-plan.md`: resumen legible del plan para aprobarlo (SPEC §7.2 ③). */
+/** `forja-plan.md`: readable plan summary for approval (SPEC §7.2 ③). */
 export function planMarkdown(plan: AdoptionPlan, title: string): string {
   const s = planSummary(plan);
   const lines = [
-    `# Plan de Forja — ${title}`,
+    `# Forja plan — ${title}`,
     "",
-    `Resumen: ${s.create} crear · ${s.merge} fusionar · ${s.respect} respetar`,
+    `Summary: ${s.create} create · ${s.merge} merge · ${s.respect} keep`,
     "",
-    `Hash del plan: \`${plan.hash}\``,
+    `Plan hash: \`${plan.hash}\``,
     "",
-    "| Archivo | Acción | Tipo | Nota |",
+    "| File | Action | Type | Note |",
     "|---|---|---|---|",
   ];
   for (const e of plan.entries) {
@@ -270,15 +262,15 @@ export function planMarkdown(plan: AdoptionPlan, title: string): string {
   if (internal.length)
     lines.push(
       "",
-      `Además, ${internal.length} archivo(s) internos en \`.forja/\` (copia base y diagnóstico).`,
+      `Plus ${internal.length} internal file(s) in \`.forja/\` (base copy and diagnosis).`,
     );
-  lines.push("", "## Conflictos", "");
+  lines.push("", "## Conflicts", "");
   if (plan.conflicts.length)
     for (const c of plan.conflicts) lines.push(`- \`${c.path}\`: ${c.message}`);
-  else lines.push("Ninguno.");
+  else lines.push("None.");
   lines.push(
     "",
-    "Nada se escribe hasta que apruebes este plan. Forja nunca hace commit.",
+    "Nothing is written until you approve this plan. Forja never commits.",
     "",
   );
   return lines.join("\n");

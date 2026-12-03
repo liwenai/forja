@@ -24,7 +24,7 @@ export async function detectGit(root: string): Promise<GitInfo> {
     if (!entry || entry.length < 4) continue;
     const code = entry.slice(0, 2);
     dirty.push(entry.slice(3));
-    if (code.includes("R") || code.includes("C")) i++; // el siguiente campo es la ruta de origen
+    if (code.includes("R") || code.includes("C")) i++; // the next field is the source path
   }
   return { isRepo: true, ...(branch ? { branch } : {}), dirty: dirty.sort() };
 }

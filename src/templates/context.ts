@@ -7,22 +7,22 @@ export interface ContextExtras {
   priorities?: Partial<Record<"P0" | "P1" | "P2" | "P3", string[]>>;
   criticalRules?: string[];
   qaItems?: string[];
-  diagnostico?: { hash: string; sha?: string } | null;
+  diagnosis?: { hash: string; sha?: string } | null;
 }
 
 const OPTIONAL_TOOLS = ["context7", "codegraph", "mempalace", "rtk"] as const;
 
 function limitsOf(write: string[], bash: string[]): string {
   const w = write.length
-    ? `Escribe ${write.map((p) => `\`${p}\``).join(", ")}`
-    : "Solo lectura";
+    ? `Writes ${write.map((p) => `\`${p}\``).join(", ")}`
+    : "Read-only";
   const b = bash.length
     ? `shell: ${bash.map((c) => `\`${c}\``).join(", ")}`
-    : "sin shell";
+    : "no shell";
   return `${w}; ${b}.`;
 }
 
-/** Datos que reciben las plantillas del núcleo. Todas las claves existen siempre (variable ausente = error). */
+/** Data the core templates receive. Every key always exists (missing variable = error). */
 export function buildTemplateContext(
   m: ForjaManifest,
   x: ContextExtras,
@@ -82,13 +82,13 @@ export function buildTemplateContext(
     },
     qaChecklist: qaId,
     qa: {
-      id: qaId ?? "dominio-qa",
-      description: `Checklist de QA de ${m.project.domain}. Úsala al revisar un diff o antes de cerrar una tarea.`,
+      id: qaId ?? "domain-qa",
+      description: `QA checklist for ${m.project.domain}. Use it when reviewing a diff or before closing a task.`,
       items: x.qaItems ?? [],
     },
     release: { target: m.release?.target ?? null },
-    diagnostico: x.diagnostico
-      ? { hash: x.diagnostico.hash, sha: x.diagnostico.sha ?? null }
+    diagnosis: x.diagnosis
+      ? { hash: x.diagnosis.hash, sha: x.diagnosis.sha ?? null }
       : null,
   };
 }

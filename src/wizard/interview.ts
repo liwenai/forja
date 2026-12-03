@@ -1,5 +1,5 @@
-import { formatDiagnostico } from "../commands/diagnose.js";
-import type { Diagnostico } from "../diagnose/index.js";
+import { formatDiagnosis } from "../commands/diagnose.js";
+import type { Diagnosis } from "../diagnose/index.js";
 import type { Answers } from "./answers.js";
 import type { Option, Prompter } from "./prompter.js";
 import {
@@ -10,14 +10,14 @@ import {
 
 export interface InterviewInput {
   mode: "init" | "adopt";
-  diag: Diagnostico | null;
+  diag: Diagnosis | null;
   files: string[];
   projectName: string;
   readme: string | null;
   previous?: Partial<Answers>;
-  /** Herramientas opcionales detectadas en el PATH: se preseleccionan en Q-12. */
+  /** Optional tools found on PATH: preselected in Q-12. */
   installedTools?: string[];
-  /** Runtime ya elegido por --runtime: no se pregunta. */
+  /** Runtime already chosen with --runtime: not asked. */
   runtime?: Answers["runtime"];
 }
 
@@ -27,7 +27,7 @@ const splitList = (s: string, sep: RegExp = /[;\n]/): string[] =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-/** Primera línea de texto de un README que no sea título ni insignia. */
+/** First text line of a README that is not a heading or badge. */
 export function readmeSummary(readme: string | null): string {
   if (!readme) return "";
   for (const line of readme.split(/\r?\n/)) {
@@ -75,27 +75,27 @@ function toolOptions(
   installed: readonly string[],
 ): Option<"context7" | "codegraph" | "mempalace" | "rtk">[] {
   const local = (t: string, what: string) =>
-    `${what} · ${installed.includes(t) ? "instalado" : "no encontrado en PATH"}`;
+    `${what} · ${installed.includes(t) ? "installed" : "not found on PATH"}`;
   return [
     {
       value: "context7",
       label: "Context7",
-      hint: "documentación de APIs · servicio remoto (MCP)",
+      hint: "API docs · remote service (MCP)",
     },
     {
       value: "codegraph",
       label: "CodeGraph",
-      hint: local("codegraph", "símbolos e impacto (MCP)"),
+      hint: local("codegraph", "symbols and impact (MCP)"),
     },
     {
       value: "mempalace",
       label: "MemPalace",
-      hint: local("mempalace", "memoria de decisiones (MCP)"),
+      hint: local("mempalace", "decision memory (MCP)"),
     },
     {
       value: "rtk",
       label: "RTK",
-      hint: local("rtk", "salidas de shell compactas"),
+      hint: local("rtk", "compact shell output"),
     },
   ];
 }
@@ -103,8 +103,8 @@ function toolOptions(
 const ID_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /**
- * Entrevista del asistente (SPEC §7.0). Solo pregunta lo que no puede derivar;
- * cada pregunta trae un valor por defecto. No escribe nada.
+ * Wizard interview (SPEC §7.0). Asks only what it cannot derive;
+ * every question has a default. Writes nothing.
  */
 export async function runInterview(
   p: Prompter,
@@ -113,24 +113,24 @@ export async function runInterview(
   const prev = input.previous ?? {};
   const d = input.diag;
 
-  // Q-00 · runtime, siempre primero.
+  // Q-00 · runtime, always first.
   const runtime =
     input.runtime ??
     (await p.select<Answers["runtime"]>({
       id: "Q-00",
-      message: "¿Para qué agente es este setup?",
+      message: "Which agent is this setup for?",
       options: [
         { value: "claude-code", label: "Claude Code" },
         {
           value: "opencode",
           label: "OpenCode",
-          hint: "próximamente",
+          hint: "coming soon",
           disabled: true,
         },
         {
           value: "codex",
           label: "Codex",
-          hint: "próximamente",
+          hint: "coming soon",
           disabled: true,
         },
       ],
@@ -145,18 +145,18 @@ export async function runInterview(
     domain: "",
   };
 
-  // Q-02 · confirmar lo detectado (adopt) o elegir stack (init).
+  // Q-02 · confirm what was detected (adopt) or choose a stack (init).
   let test = d?.commands.test?.command ?? null;
   let build = d?.commands.build?.command ?? null;
   let lint = d?.commands.lint?.command ?? null;
   if (d) {
-    p.note(formatDiagnostico(d).replace(/^Detectado\n/, ""), "Detectado");
+    p.note(formatDiagnosis(d).replace(/^Detected\n/, ""), "Detected");
     const ok = await p.select({
       id: "Q-02",
-      message: "¿Es correcto?",
+      message: "Is this correct?",
       options: [
-        { value: "yes", label: "Sí" },
-        { value: "edit", label: "Editar comandos" },
+        { value: "yes", label: "Yes" },
+        { value: "edit", label: "Edit commands" },
       ],
       initial: "yes",
     });
@@ -164,31 +164,31 @@ export async function runInterview(
       test =
         (await p.text({
           id: "Q-02.test",
-          message: "Comando de tests (vacío = ninguno)",
+          message: "Test command (empty = none)",
           initial: test ?? "",
         })) || null;
       build =
         (await p.text({
           id: "Q-02.build",
-          message: "Comando de build (vacío = ninguno)",
+          message: "Build command (empty = none)",
           initial: build ?? "",
         })) || null;
       lint =
         (await p.text({
           id: "Q-02.lint",
-          message: "Comando de lint (vacío = ninguno)",
+          message: "Lint command (empty = none)",
           initial: lint ?? "",
         })) || null;
     }
   } else {
     const choice = await p.select({
       id: "Q-02",
-      message: "Stack del proyecto",
+      message: "Project stack",
       options: [
         { value: "typescript-node", label: "TypeScript / Node" },
         { value: "python", label: "Python" },
         { value: "go", label: "Go" },
-        { value: "other", label: "Otro" },
+        { value: "other", label: "Other" },
       ],
       initial: "typescript-node",
     });
@@ -205,20 +205,20 @@ export async function runInterview(
     } else {
       const lang = await p.text({
         id: "Q-02.lang",
-        message: "Lenguaje principal",
-        validate: (v) => (v.trim() ? undefined : "obligatorio"),
+        message: "Main language",
+        validate: (v) => (v.trim() ? undefined : "required"),
       });
       answers.stack = { languages: [lang.toLowerCase()] };
     }
   }
 
-  // Q-03 · comandos que faltan.
+  // Q-03 · missing commands.
   if (!test) {
-    p.warn("Sin comando de tests la Puerta 2 queda bloqueada.");
+    p.warn("Without a test command, Gate 2 stays blocked.");
     test =
       (await p.text({
         id: "Q-03.test",
-        message: "Comando de tests (vacío = ninguno)",
+        message: "Test command (empty = none)",
         initial: "",
       })) || null;
   }
@@ -226,41 +226,41 @@ export async function runInterview(
     build =
       (await p.text({
         id: "Q-03.build",
-        message: "Comando de build (vacío = ninguno)",
+        message: "Build command (empty = none)",
         initial: "",
       })) || null;
   }
   answers.commands = { test, build, lint };
 
-  // Q-05 · dominio.
+  // Q-05 · domain.
   answers.domain = await p.text({
     id: "Q-05",
-    message: "Describe el proyecto en una frase",
+    message: "Describe the project in one sentence",
     initial: prev.domain ?? readmeSummary(input.readme),
-    validate: (v) => (v.trim() ? undefined : "obligatorio"),
+    validate: (v) => (v.trim() ? undefined : "required"),
   });
 
-  // Q-06 · usuarios (solo proyecto nuevo).
+  // Q-06 · users (new project only).
   if (input.mode === "init") {
     const users = await p.text({
       id: "Q-06",
-      message: "¿Quién lo usa? (separados por ;)",
+      message: "Who uses it? (separated by ;)",
       initial: (prev.users ?? []).join("; "),
     });
     answers.users = splitList(users);
   }
 
-  // Q-07 · prioridades, si no hay SPEC.md previo.
+  // Q-07 · priorities, if there is no SPEC.md yet.
   if (!input.files.includes("SPEC.md")) {
     const p0 = await p.text({
       id: "Q-07",
-      message: "¿Qué es imprescindible en la primera versión? (separado por ;)",
+      message: "What is essential in the first version? (separated by ;)",
       initial: (prev.priorities?.P0 ?? []).join("; "),
     });
     if (p0) answers.priorities = { P0: splitList(p0) };
   }
 
-  // Q-08 · subagentes especialistas.
+  // Q-08 · specialist subagents.
   const suggested = suggestSpecialists(input.files, test);
   const prevIds = prev.specialists?.map((s) => s.id);
   const byId = new Map<
@@ -272,15 +272,15 @@ export async function runInterview(
   const options: Option<string>[] = [...byId.values()].map((s) => ({
     value: s.id,
     label: s.id,
-    hint: `escribe ${s.write.join(", ")}`,
+    hint: `writes ${s.write.join(", ")}`,
   }));
-  options.push({ value: "__add", label: "+ añadir otro…" });
+  options.push({ value: "__add", label: "+ add another…" });
   const picked = await p.multiselect<string>({
     id: "Q-08",
     message:
       options.length > 1
-        ? "Subagentes especialistas (según tus carpetas)"
-        : "Subagentes especialistas",
+        ? "Specialist subagents (based on your folders)"
+        : "Specialist subagents",
     options,
     initial: prevIds ?? suggested.map((s) => s.id),
   });
@@ -298,20 +298,21 @@ export async function runInterview(
   if (picked.includes("__add")) {
     const name = await p.text({
       id: "Q-08.id",
-      message: "Nombre del especialista (p. ej. api-dev)",
+      message: "Specialist name (e.g. api-dev)",
       validate: (v) =>
-        ID_RE.test(toId(v)) ? undefined : "usa letras, números y guiones",
+        ID_RE.test(toId(v)) ? undefined : "use letters, numbers and hyphens",
     });
     const write = await p.text({
       id: "Q-08.write",
-      message: "Archivos que puede escribir (patrones separados por ;)",
+      message: "Files it may write (patterns separated by ;)",
       placeholder: "src/api/**; test/api/**",
-      validate: (v) => (splitList(v).length ? undefined : "al menos un patrón"),
+      validate: (v) =>
+        splitList(v).length ? undefined : "at least one pattern",
     });
     const description = await p.text({
       id: "Q-08.description",
-      message: "¿De qué se encarga?",
-      initial: `Especialista ${toId(name)}`,
+      message: "What is it responsible for?",
+      initial: `Specialist ${toId(name)}`,
     });
     specialists.push({
       id: toId(name),
@@ -322,45 +323,45 @@ export async function runInterview(
   }
   answers.specialists = specialists;
 
-  // Q-09 · reglas críticas.
+  // Q-09 · critical rules.
   const rules = await p.text({
     id: "Q-09",
-    message: "Reglas críticas del dominio (separadas por ;, vacío si ninguna)",
+    message: "Critical domain rules (separated by ;, empty if none)",
     initial: (prev.criticalRules ?? []).join("; "),
   });
   answers.criticalRules = splitList(rules);
 
-  // Q-11 · destino del release.
+  // Q-11 · release target.
   const hints = d?.releaseHints ?? [];
   if (hints.length === 1 && !prev.releaseTarget) {
     answers.releaseTarget = hints[0] as string;
   } else {
     const target = await p.select({
       id: "Q-11",
-      message: "Destino del release",
+      message: "Release target",
       options: [
-        ...hints.map((h) => ({ value: h, label: h, hint: "detectado" })),
+        ...hints.map((h) => ({ value: h, label: h, hint: "detected" })),
         ...["github-pages", "npm", "docker", "vercel"]
           .filter((h) => !hints.includes(h))
           .map((h) => ({ value: h, label: h })),
-        { value: "ninguno", label: "Ninguno por ahora" },
+        { value: "none", label: "None for now" },
       ],
-      initial: prev.releaseTarget ?? hints[0] ?? "ninguno",
+      initial: prev.releaseTarget ?? hints[0] ?? "none",
     });
     answers.releaseTarget = target;
   }
 
-  // Q-12 · herramientas opcionales.
+  // Q-12 · optional tools.
   type Tool = NonNullable<Answers["optionalTools"]>[number];
   const tools = await p.multiselect<Tool>({
     id: "Q-12",
-    message: "Herramientas opcionales (todas tienen alternativa manual)",
+    message: "Optional tools (each has a manual alternative)",
     options: toolOptions(input.installedTools ?? []),
     initial: prev.optionalTools ?? ((input.installedTools ?? []) as Tool[]),
   });
   if (tools.length) answers.optionalTools = tools;
 
-  // Q-13 · instrucciones existentes: se conservan íntegras.
+  // Q-13 · existing instructions: kept intact.
   const existing =
     d?.agentConfig.filter(
       (a) => a.kind === "agents-md" || a.kind === "claude-md",
@@ -368,25 +369,25 @@ export async function runInterview(
   if (existing.some((a) => !a.path.includes("/"))) {
     answers.existingInstructions = "keep-as-legacy";
     p.info(
-      "Tus AGENTS.md / CLAUDE.md actuales se conservan íntegros dentro de un bloque «legado».",
+      "Your current AGENTS.md / CLAUDE.md are kept intact inside a «legacy» block.",
     );
   }
 
-  // Q-14 · cambios sin commit.
+  // Q-14 · uncommitted changes.
   if (d?.git.dirty?.length) {
     answers.dirtyTree = await p.select<"cancel" | "allow-untouched">({
       id: "Q-14",
-      message: `Hay ${d.git.dirty.length} archivo(s) sin commit. ¿Qué hago?`,
+      message: `${d.git.dirty.length} file(s) are uncommitted. What should I do?`,
       options: [
         {
           value: "cancel",
-          label: "Cancelar",
-          hint: "haz commit o stash y vuelve",
+          label: "Cancel",
+          hint: "commit or stash, then come back",
         },
         {
           value: "allow-untouched",
-          label: "Seguir",
-          hint: "no los toco; si alguno es del marco, me detengo",
+          label: "Continue",
+          hint: "I won't touch them; if one belongs to the framework, I stop",
         },
       ],
       initial: "cancel",

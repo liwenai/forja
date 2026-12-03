@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://forja.dev/schema/forja.schema.json",
   "title": "forja.json",
-  "description": "Manifiesto de Forja: fuente de verdad del marco en un proyecto (SPEC §6.1).",
+  "description": "Forja manifest: the source of truth of the framework in a project (SPEC §6.1).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -27,7 +27,7 @@
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
         },
         "language": {
-          "enum": ["es"]
+          "enum": ["en"]
         }
       }
     },

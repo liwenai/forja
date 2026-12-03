@@ -1,6 +1,6 @@
 import { Command, CommanderError } from "commander";
 import { runAdopt } from "./commands/adopt.js";
-import { formatDiagnostico } from "./commands/diagnose.js";
+import { formatDiagnosis } from "./commands/diagnose.js";
 import { installSkill } from "./commands/skill.js";
 import { ExitCode } from "./core/exit-codes.js";
 import { Output, shouldUseColor } from "./core/output.js";
@@ -13,7 +13,7 @@ import { ClackPrompter, type Prompter } from "./wizard/prompter.js";
 export interface Io {
   out: (text: string) => void;
   err: (text: string) => void;
-  /** ¿Hay terminal interactiva? Por defecto, stdin y stdout son TTY. */
+  /** Is there an interactive terminal? By default, stdin and stdout are TTYs. */
   interactive?: boolean;
   prompter?: Prompter;
 }
@@ -32,7 +32,7 @@ interface WizardOpts {
   allowDirty?: boolean;
 }
 
-/** Código de salida que fija la acción del comando (commander no lo propaga). */
+/** Exit code set by the command action (commander does not propagate it). */
 let actionCode: number = ExitCode.Ok;
 
 export function createProgram(io: Io = defaultIo): Command {
@@ -59,20 +59,23 @@ export function createProgram(io: Io = defaultIo): Command {
     };
   const wizardOptions = (c: Command, adopt: boolean): Command => {
     c.option(
-      "--answers <archivo>",
-      "respuestas sin preguntar (modo no interactivo)",
+      "--answers <file>",
+      "answers without prompting (non-interactive mode)",
     )
       .option(
         "--approve <hash>",
-        "aprueba el plan con ese hash y escribe (modo no interactivo)",
+        "approve the plan with that hash and write (non-interactive mode)",
       )
-      .option("--runtime <id>", "runtime destino: claude-code | opencode");
+      .option(
+        "--runtime <id>",
+        "target runtime: claude-code | opencode | codex",
+      );
     if (adopt) {
-      c.option("--resume", "retoma una adopción interrumpida")
-        .option("--branch <nombre>", "rama de escritura", "forja/adopt")
+      c.option("--resume", "resume an interrupted adoption")
+        .option("--branch <name>", "branch to write to", "forja/adopt")
         .option(
           "--allow-dirty",
-          "sigue con cambios sin commit en archivos que forja no toca",
+          "continue with uncommitted changes in files forja does not touch",
         );
     }
     return c;
@@ -81,10 +84,10 @@ export function createProgram(io: Io = defaultIo): Command {
   const program = new Command()
     .name("forja")
     .description(
-      "Desarrollo agéntico gobernado: specs, subagentes con permisos mínimos, puertas de calidad y evidencia.",
+      "Governed agentic development: specs, least-privilege subagents, quality gates and evidence.",
     )
-    .version(VERSION, "-v, --version", "muestra la versión")
-    .helpOption("-h, --help", "muestra la ayuda")
+    .version(VERSION, "-v, --version", "show the version")
+    .helpOption("-h, --help", "show help")
     .enablePositionalOptions()
     .exitOverride()
     .configureOutput({ writeOut: io.out, writeErr: io.err });
@@ -93,7 +96,7 @@ export function createProgram(io: Io = defaultIo): Command {
     program
       .command("init")
       .description(
-        "crea el marco en un proyecto nuevo (asistente interactivo)",
+        "create the framework in a new project (interactive wizard)",
       ),
     false,
   ).action(wizard("init", "."));
@@ -102,32 +105,34 @@ export function createProgram(io: Io = defaultIo): Command {
     program
       .command("adopt")
       .description(
-        "adopta el marco en un proyecto existente (asistente interactivo)",
+        "adopt the framework in an existing project (interactive wizard)",
       ),
     true,
   ).action(wizard("adopt", "."));
 
   program
     .command("diagnose")
-    .description("muestra qué detecta forja en el proyecto, sin escribir nada")
-    .argument("[ruta]", "raíz del proyecto", ".")
-    .option("--json", "salida legible por máquina")
-    .action(async (ruta: string, opts: { json?: boolean }) => {
-      const d = await diagnose(ruta);
+    .description(
+      "show what forja detects in the project, without writing anything",
+    )
+    .argument("[path]", "project root", ".")
+    .option("--json", "machine-readable output")
+    .action(async (root: string, opts: { json?: boolean }) => {
+      const d = await diagnose(root);
       io.out(
         opts.json
           ? redact(`${JSON.stringify(d, null, 2)}\n`)
-          : formatDiagnostico(d),
+          : formatDiagnosis(d),
       );
     });
 
   program
     .command("doctor")
-    .description("valida la coherencia del marco (solo lectura)")
-    .argument("[ruta]", "raíz del proyecto", ".")
-    .option("--json", "salida legible por máquina")
-    .action(async (ruta: string, opts: { json?: boolean }) => {
-      const report = await runDoctor(ruta);
+    .description("check the framework for consistency (read-only)")
+    .argument("[path]", "project root", ".")
+    .option("--json", "machine-readable output")
+    .action(async (root: string, opts: { json?: boolean }) => {
+      const report = await runDoctor(root);
       if (opts.json)
         io.out(
           redact(`${JSON.stringify(report, null, 2)}
@@ -145,17 +150,17 @@ export function createProgram(io: Io = defaultIo): Command {
 
   program
     .command("skill")
-    .description("instala la skill /forja para Claude Code")
-    .argument("<accion>", "install")
+    .description("install the /forja skill for Claude Code")
+    .argument("<action>", "install")
     .option(
       "--project",
-      "en .claude/skills/ de este proyecto en vez de en tu usuario",
+      "into this project's .claude/skills/ instead of your user folder",
     )
-    .option("--force", "reemplaza una versión distinta")
+    .option("--force", "replace a different version")
     .action(
-      async (accion: string, opts: { project?: boolean; force?: boolean }) => {
-        if (accion !== "install") {
-          io.err(`forja skill: acción desconocida «${accion}» (usa install)\n`);
+      async (action: string, opts: { project?: boolean; force?: boolean }) => {
+        if (action !== "install") {
+          io.err(`forja skill: unknown action «${action}» (use install)\n`);
           actionCode = ExitCode.Usage;
           return;
         }
@@ -174,7 +179,7 @@ export function createProgram(io: Io = defaultIo): Command {
   return program;
 }
 
-/** Ejecuta la CLI y devuelve el código de salida, sin llamar a process.exit. */
+/** Runs the CLI and returns the exit code, without calling process.exit. */
 export async function main(
   argv: readonly string[],
   io: Io = defaultIo,
@@ -195,7 +200,7 @@ export async function main(
       return error.exitCode === 0 ? ExitCode.Ok : ExitCode.Usage;
     }
     io.err(
-      `forja: error inesperado: ${error instanceof Error ? error.message : String(error)}\n`,
+      `forja: unexpected error: ${error instanceof Error ? error.message : String(error)}\n`,
     );
     return ExitCode.Usage;
   }

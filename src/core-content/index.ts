@@ -3,12 +3,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ForjaManifest, RolePermissions } from "../core/manifest.js";
 
-/** Raíz de las plantillas del núcleo empaquetadas con Forja. */
+/** Root of the core templates shipped with Forja. */
 export const CORE_TEMPLATE_DIR = fileURLToPath(
   new URL("../../templates/core/", import.meta.url),
 );
 
-/** Rutas relativas (con `/`) de todas las plantillas del núcleo, ordenadas. */
+/** Relative paths (with `/`) of every core template, sorted. */
 export async function listCoreTemplates(
   dir: string = CORE_TEMPLATE_DIR,
 ): Promise<string[]> {
@@ -45,21 +45,21 @@ export interface NeutralDocument {
 }
 
 /**
- * Frontmatter neutral de agentes y comandos del núcleo: `clave: valor`, listas `[a, b]`
- * y cadenas entre comillas dobles (JSON). Solo para plantillas propias de Forja.
+ * Neutral frontmatter of core agents and commands: `key: value`, lists `[a, b]`
+ * and double-quoted strings (JSON). Only for Forja's own templates.
  */
 export function parseNeutral(text: string): NeutralDocument {
   const m = /^---\n([\s\S]*?)\n---\n?/.exec(text.replace(/\r\n?/g, "\n"));
-  if (!m) throw new Error("falta el frontmatter (---)");
+  if (!m) throw new Error("missing frontmatter (---)");
   const frontmatter: NeutralFrontmatter = {};
   for (const line of (m[1] ?? "").split("\n")) {
     if (!line.trim()) continue;
     const kv = /^([a-z][a-z-]*):\s*(.*)$/.exec(line);
-    if (!kv) throw new Error(`línea de frontmatter inválida: ${line}`);
+    if (!kv) throw new Error(`invalid frontmatter line: ${line}`);
     const key = kv[1] as string;
     const raw = (kv[2] ?? "").trim();
     if (raw.startsWith("[")) {
-      if (!raw.endsWith("]")) throw new Error(`lista sin cerrar en ${key}`);
+      if (!raw.endsWith("]")) throw new Error(`unclosed list in ${key}`);
       frontmatter[key] = raw
         .slice(1, -1)
         .split(",")
@@ -74,7 +74,7 @@ export function parseNeutral(text: string): NeutralDocument {
   return { frontmatter, body: text.replace(/\r\n?/g, "\n").slice(m[0].length) };
 }
 
-/** Comandos de solo lectura de git que el auditor necesita. */
+/** Read-only git commands the auditor needs. */
 const AUDITOR_GIT = [
   "git status *",
   "git diff *",
@@ -84,8 +84,8 @@ const AUDITOR_GIT = [
 ];
 
 /**
- * Permisos máximos de los subagentes del núcleo (SPEC §6.1). El orquestador no figura:
- * es la sesión principal, sujeta a los permisos del runtime y a la aprobación humana.
+ * Maximum permissions of the core subagents (SPEC §6.1). The orchestrator is not listed:
+ * it is the main session, bound by the runtime permissions and human approval.
  */
 export function coreRoleDefaults(
   commands: ForjaManifest["commands"],
@@ -107,21 +107,21 @@ export const CORE_ROLE_DESCRIPTIONS: Record<
 > = {
   "requirement-analyst": {
     description:
-      "Convierte el requerimiento en spec formal con criterios verificables.",
-    limits: "Solo escribe `docs/specs/*/SPEC.md`; sin código ni shell.",
+      "Turns the request into a formal spec with verifiable criteria.",
+    limits: "Writes only `docs/specs/*/SPEC.md`; no code or shell.",
   },
   architect: {
-    description: "Analiza impacto y escribe el plan técnico.",
-    limits: "Solo escribe `docs/specs/*/PLAN.md`; sin código ni shell.",
+    description: "Analyzes impact and writes the technical plan.",
+    limits: "Writes only `docs/specs/*/PLAN.md`; no code or shell.",
   },
   "qa-reviewer": {
     description:
-      "Revisa el diff estable contra criterios y checklist del dominio.",
-    limits: "Solo lectura; sin shell.",
+      "Reviews the stable diff against the criteria and the domain checklist.",
+    limits: "Read-only; no shell.",
   },
   "security-auditor": {
-    description: "Audita commits y emite el veredicto de las puertas 4 y 6.",
+    description: "Audits commits and issues the verdict for gates 4 and 6.",
     limits:
-      "Solo lectura; shell limitado a tests, build, auditoría y git de lectura.",
+      "Read-only; shell limited to tests, build, audit and read-only git.",
   },
 };

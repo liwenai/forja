@@ -1,7 +1,7 @@
 import { accessSync, constants } from "node:fs";
 import path from "node:path";
 
-/** ¿Hay un ejecutable con ese nombre en el PATH? (PATHEXT en Windows). */
+/** Is there an executable with that name on PATH? (PATHEXT on Windows). */
 export function onPath(
   bin: string,
   env: NodeJS.ProcessEnv = process.env,
@@ -26,7 +26,7 @@ export function onPath(
   return false;
 }
 
-/** Binario local que necesita cada herramienta (Context7 es un servicio remoto). */
+/** Local binary each tool needs (Context7 is a remote service). */
 export const TOOL_BINARIES = {
   codegraph: "codegraph",
   mempalace: "mempalace-mcp",

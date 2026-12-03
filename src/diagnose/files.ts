@@ -6,7 +6,7 @@ import { toRepoPath } from "../core/paths.js";
 
 const exec = promisify(execFile);
 
-/** Entorno para git en solo lectura: sin locks opcionales (no reescribe el índice). */
+/** Read-only git environment: no optional locks (does not rewrite the index). */
 export const GIT_ENV = { ...process.env, GIT_OPTIONAL_LOCKS: "0", LC_ALL: "C" };
 
 export async function git(
@@ -43,7 +43,7 @@ const SKIP_DIRS = new Set([
   ".cache",
 ]);
 
-/** Directorios generados, dependencias instaladas y cachés: no son código del proyecto. */
+/** Generated directories, installed dependencies and caches: not project code. */
 export function skipDir(name: string): boolean {
   return (
     SKIP_DIRS.has(name) ||
@@ -61,8 +61,8 @@ export function skipDir(name: string): boolean {
 export const MAX_FILES = 50_000;
 
 /**
- * Archivos del proyecto como rutas del repo. Con git: versionados + no ignorados
- * (respeta .gitignore). Sin git: recorrido del árbol saltando directorios generados.
+ * Project files as repo paths. With git: tracked + not ignored
+ * (honors .gitignore). Without git: tree walk skipping generated directories.
  */
 export async function listFiles(
   root: string,
@@ -99,7 +99,7 @@ export async function listFiles(
   return files.sort();
 }
 
-/** Lee un archivo del repo como texto; null si no existe o no es legible. */
+/** Reads a repo file as text; null if missing or unreadable. */
 export async function readText(
   root: string,
   repoPath: string,

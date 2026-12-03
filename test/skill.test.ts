@@ -16,7 +16,7 @@ const tmp = async () => {
 };
 
 describe("skill /forja (T-27)", () => {
-  it("frontmatter válido, sin invocación automática y sin Write", async () => {
+  it("valid frontmatter, no automatic invocation and no Write", async () => {
     const text = await readFile(SKILL_SOURCE, "utf8");
     const fm = parse(/^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? "");
     expect(fm.name).toBe("forja");
@@ -25,10 +25,10 @@ describe("skill /forja (T-27)", () => {
       /\bWrite\b|\bEdit\b|forja adopt|forja init/,
     );
     expect(text).toContain("--approve");
-    expect(text).toContain("No uses `npx forja`");
+    expect(text).toContain("Do not use `npx forja`");
   });
 
-  it("instala en el usuario o en el proyecto; no pisa otra versión sin --force", async () => {
+  it("installs for the user or the project; does not overwrite another version without --force", async () => {
     const home = await tmp();
     const out: string[] = [];
     const io = {
@@ -57,8 +57,8 @@ describe("skill /forja (T-27)", () => {
         ...io,
       }),
     ).toBe(0);
-    expect(out.join("")).toContain("ya está instalada");
-    await writeFile(target, "mía\n");
+    expect(out.join("")).toContain("already installed");
+    await writeFile(target, "mine\n");
     expect(
       await installSkill({
         project: false,
@@ -68,7 +68,7 @@ describe("skill /forja (T-27)", () => {
         ...io,
       }),
     ).toBe(2);
-    expect(await readFile(target, "utf8")).toBe("mía\n");
+    expect(await readFile(target, "utf8")).toBe("mine\n");
     expect(
       await installSkill({
         project: false,

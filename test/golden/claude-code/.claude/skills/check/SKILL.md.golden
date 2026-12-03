@@ -1,10 +1,10 @@
 ---
 name: check
-description: "Revisa un archivo contra criterios concretos, sin modificar nada."
-argument-hint: "<archivo> <criterios>"
+description: "Checks a file against specific criteria, without modifying anything."
+argument-hint: "<file> <criteria>"
 context: fork
 agent: qa-reviewer
 ---
-Revisa contra criterios concretos: $ARGUMENTS
+Check against specific criteria: $ARGUMENTS
 
-El primer elemento es el archivo; el resto, los criterios. Para cada criterio indica cumple / no cumple / no verificable, con `archivo:línea` como evidencia, y cita el texto de `SPEC.md`, `TASKS.md` o la spec de la feature del que sale. Si un criterio es ambiguo, dilo en vez de interpretarlo a favor del código. No edites archivos ni ejecutes comandos.
+The first item is the file; the rest are the criteria. For each criterion state met / not met / not verifiable, with `file:line` as evidence, and quote the text from `SPEC.md`, `TASKS.md` or the feature spec it comes from. If a criterion is ambiguous, say so instead of reading it in the code's favor. Do not edit files or run commands.

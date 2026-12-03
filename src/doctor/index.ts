@@ -54,7 +54,7 @@ export interface DoctorReport {
   findings: Finding[];
 }
 
-/** `forja doctor` (RF-10): ejecuta DOC-01…DOC-13. Solo lectura. */
+/** `forja doctor` (RF-10): runs DOC-01…DOC-13. Read-only. */
 export async function runDoctor(rootArg: string): Promise<DoctorReport> {
   const root = await realpath(rootArg);
   const git = await detectGit(root);
@@ -79,7 +79,7 @@ export async function runDoctor(rootArg: string): Promise<DoctorReport> {
       const v = validateSchema<ForjaManifest>("forja", JSON.parse(raw));
       if (v.ok) manifest = v.value;
     } catch {
-      /* DOC-01 lo informa */
+      /* reported by DOC-01 */
     }
   }
 
@@ -93,7 +93,7 @@ export async function runDoctor(rootArg: string): Promise<DoctorReport> {
           {
             check: id,
             severity: "error" as const,
-            message: `el check falló: ${e instanceof Error ? e.message : String(e)}`,
+            message: `check failed: ${e instanceof Error ? e.message : String(e)}`,
           },
         ];
       }
@@ -110,7 +110,7 @@ export async function runDoctor(rootArg: string): Promise<DoctorReport> {
   };
 }
 
-/** Salida legible: agrupada por check, con archivo:línea. */
+/** Human-readable output: grouped by check, with file:line. */
 export function formatDoctor(
   r: DoctorReport,
   paint: (
@@ -137,15 +137,15 @@ export function formatDoctor(
   const clean = (Object.keys(CHECKS) as CheckId[]).filter(
     (id) => !byCheck.has(id),
   ).length;
-  out.push(`${paint("✓", "green")} ${clean} de 13 checks sin hallazgos`);
+  out.push(`${paint("✓", "green")} ${clean} of 13 checks clean`);
   out.push(
     r.ok
       ? paint(
-          `Resultado: verde${r.warnings ? ` (${r.warnings} aviso${r.warnings === 1 ? "" : "s"})` : ""}`,
+          `Result: green${r.warnings ? ` (${r.warnings} warning${r.warnings === 1 ? "" : "s"})` : ""}`,
           "green",
         )
       : paint(
-          `Resultado: rojo (${r.errors} error${r.errors === 1 ? "" : "es"}, ${r.warnings} aviso${r.warnings === 1 ? "" : "s"})`,
+          `Result: red (${r.errors} error${r.errors === 1 ? "" : "s"}, ${r.warnings} warning${r.warnings === 1 ? "" : "s"})`,
           "red",
         ),
   );

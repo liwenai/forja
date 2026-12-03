@@ -2,7 +2,7 @@ import * as clack from "@clack/prompts";
 
 export class CancelledError extends Error {
   constructor() {
-    super("cancelado por la persona: no se escribió nada");
+    super("cancelled by the person: nothing was written");
     this.name = "CancelledError";
   }
 }
@@ -51,7 +51,7 @@ function unwrap<T>(v: T): Exclude<T, symbol> {
   return v as Exclude<T, symbol>;
 }
 
-/** Prompter de terminal con @clack/prompts. Ctrl+C en cualquier pregunta → CancelledError. */
+/** Terminal prompter using @clack/prompts. Ctrl+C on any question → CancelledError. */
 export class ClackPrompter implements Prompter {
   intro(title: string) {
     clack.intro(title);
@@ -76,7 +76,7 @@ export class ClackPrompter implements Prompter {
     return unwrap(
       await clack.select<T>({
         message: q.message,
-        // biome-ignore lint/suspicious/noExplicitAny: tipos de opción de clack dependen de T
+        // biome-ignore lint/suspicious/noExplicitAny: clack option types depend on T
         options: q.options as any,
         ...(q.initial !== undefined ? { initialValue: q.initial } : {}),
       }),
@@ -90,7 +90,7 @@ export class ClackPrompter implements Prompter {
     return unwrap(
       await clack.multiselect<T>({
         message: q.message,
-        // biome-ignore lint/suspicious/noExplicitAny: tipos de opción de clack dependen de T
+        // biome-ignore lint/suspicious/noExplicitAny: clack option types depend on T
         options: q.options as any,
         initialValues: q.initial ?? [],
         required: false,
@@ -126,8 +126,8 @@ export class ClackPrompter implements Prompter {
 }
 
 /**
- * Prompter para tests y modo guionizado: responde por id; sin respuesta usa el valor inicial.
- * Registra qué se preguntó (para medir RNF-14) y lo que se mostró.
+ * Prompter for tests and scripted mode: answers by id; without an answer it uses the initial value.
+ * Records what was asked (to measure RNF-14) and what was shown.
  */
 export class ScriptedPrompter implements Prompter {
   readonly asked: string[] = [];
@@ -157,7 +157,7 @@ export class ScriptedPrompter implements Prompter {
       return v as T;
     }
     if (fallback === undefined)
-      throw new Error(`ScriptedPrompter: sin respuesta para "${id}"`);
+      throw new Error(`ScriptedPrompter: no answer for "${id}"`);
     return fallback;
   }
 
@@ -196,7 +196,7 @@ export class ScriptedPrompter implements Prompter {
   }): Promise<string> {
     const v = this.take<string>(q.id, q.initial ?? "");
     const err = q.validate?.(v);
-    if (err) throw new Error(`respuesta inválida para ${q.id}: ${err}`);
+    if (err) throw new Error(`invalid answer for ${q.id}: ${err}`);
     return v.trim();
   }
   async confirm(q: { id: string; initial?: boolean }): Promise<boolean> {

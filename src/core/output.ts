@@ -5,7 +5,7 @@ export interface OutputOptions {
   write?: (text: string) => void;
 }
 
-/** ¿Usar color? Respeta NO_COLOR y FORCE_COLOR; sin TTY, sin color. */
+/** Use color? Honors NO_COLOR and FORCE_COLOR; no TTY means no color. */
 export function shouldUseColor(
   env: NodeJS.ProcessEnv = process.env,
   isTTY: boolean = Boolean(process.stdout.isTTY),
@@ -18,7 +18,7 @@ export function shouldUseColor(
 const CODES = { red: 31, green: 32, yellow: 33, dim: 2, bold: 1 } as const;
 export type Style = keyof typeof CODES;
 
-/** Salida de la CLI: aplica color solo si procede y redacta secretos siempre. */
+/** CLI output: colors only when appropriate and always redacts secrets. */
 export class Output {
   readonly color: boolean;
   private readonly sink: (text: string) => void;

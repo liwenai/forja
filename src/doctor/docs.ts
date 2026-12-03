@@ -2,7 +2,7 @@ import path from "node:path";
 import { parseDocument } from "../merge/blocks.js";
 import { type Check, type Finding, proseLines } from "./types.js";
 
-/** Documentos del marco: lo que Forja genera o gestiona en Markdown. */
+/** Framework documents: the Markdown that Forja generates or manages. */
 export function frameworkDocs(files: string[]): string[] {
   return files.filter(
     (f) =>
@@ -26,7 +26,7 @@ function isLocalTarget(t: string): boolean {
   );
 }
 
-/** DOC-02: enlaces Markdown e imports `@ruta` que apuntan a archivos inexistentes. */
+/** DOC-02: Markdown links and `@path` imports that point to missing files. */
 export const checkReferences: Check = async (ctx) => {
   const findings: Finding[] = [];
   const dirs = new Set<string>();
@@ -61,7 +61,7 @@ export const checkReferences: Check = async (ctx) => {
             severity: "error",
             file,
             line,
-            message: `referencia rota: ${raw}`,
+            message: `broken reference: ${raw}`,
           });
         }
       }
@@ -70,7 +70,7 @@ export const checkReferences: Check = async (ctx) => {
   return findings;
 };
 
-/** DOC-09: marcadores forja mal formados, sin cerrar, anidados o con id duplicado. */
+/** DOC-09: forja markers that are malformed, unclosed, nested or have duplicate ids. */
 export const checkMarkers: Check = async (ctx) => {
   const findings: Finding[] = [];
   const candidates = new Set([

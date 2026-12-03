@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { Ajv, type ErrorObject, type ValidateFunction } from "ajv";
 
-export type SchemaName = "forja" | "answers" | "diagnostico";
+export type SchemaName = "forja" | "answers" | "diagnosis";
 
 export interface SchemaIssue {
-  /** Ruta JSON Pointer del campo, p. ej. `/roles/0/permissions/write`. Raíz = `/`. */
+  /** JSON Pointer of the field, e.g. `/roles/0/permissions/write`. Root = `/`. */
   path: string;
   message: string;
 }
@@ -28,28 +28,28 @@ function compiled(name: SchemaName): ValidateFunction {
 
 function toIssue(e: ErrorObject): SchemaIssue {
   let path = e.instancePath || "/";
-  let message = e.message ?? "valor inválido";
+  let message = e.message ?? "invalid value";
   if (e.keyword === "additionalProperties") {
     const extra = (e.params as { additionalProperty: string })
       .additionalProperty;
     path = `${e.instancePath}/${extra}`;
-    message = "campo no permitido";
+    message = "field not allowed";
   } else if (e.keyword === "required") {
     const missing = (e.params as { missingProperty: string }).missingProperty;
     path = `${e.instancePath}/${missing}`;
-    message = "campo obligatorio";
+    message = "required field";
   } else if (e.keyword === "enum" || e.keyword === "const") {
     const allowed = e.params as {
       allowedValues?: unknown[];
       allowedValue?: unknown;
     };
     const values = allowed.allowedValues ?? [allowed.allowedValue];
-    message = `debe ser uno de: ${values.map((v) => JSON.stringify(v)).join(", ")}`;
+    message = `must be one of: ${values.map((v) => JSON.stringify(v)).join(", ")}`;
   }
   return { path, message };
 }
 
-/** Valida datos contra uno de los esquemas publicados en `schema/`. */
+/** Validates data against one of the schemas published in `schema/`. */
 export function validateSchema<T>(
   name: SchemaName,
   data: unknown,

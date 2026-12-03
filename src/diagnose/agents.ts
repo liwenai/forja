@@ -13,7 +13,7 @@ export interface AgentConfigEntry {
   path: string;
 }
 
-/** Configuración de agentes existente: instrucciones (en cualquier nivel) y carpetas de runtime. */
+/** Existing agent configuration: instructions (at any level) and runtime folders. */
 export function detectAgentConfig(files: string[]): AgentConfigEntry[] {
   const found = new Map<string, AgentConfigEntry>();
   const add = (kind: AgentConfigKind, path: string) =>

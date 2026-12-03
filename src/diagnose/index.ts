@@ -14,8 +14,8 @@ import { detectGit, type GitInfo } from "./gitinfo.js";
 import { detectSecrets, type SecretFinding } from "./secrets.js";
 import { detectStack, type StackInfo } from "./stack.js";
 
-export interface Diagnostico {
-  diagnosticoVersion: 1;
+export interface Diagnosis {
+  diagnosisVersion: 1;
   forjaVersion: string;
   treeHash: string;
   stack: StackInfo;
@@ -31,10 +31,10 @@ export interface Diagnostico {
 export class DiagnoseError extends Error {}
 
 /**
- * Diagnóstico de solo lectura (SPEC §7.2 ①). Verifica que el árbol no cambió durante
- * el análisis (RF-02, RNF-02) y que el resultado cumple el esquema.
+ * Read-only diagnosis (SPEC §7.2 ①). Verifies that the tree did not change during
+ * the analysis (RF-02, RNF-02) and that the result matches the schema.
  */
-export async function diagnose(repoRoot: string): Promise<Diagnostico> {
+export async function diagnose(repoRoot: string): Promise<Diagnosis> {
   const root = await realpath(repoRoot);
   const before = await hashTree(root);
 
@@ -47,8 +47,8 @@ export async function diagnose(repoRoot: string): Promise<Diagnostico> {
     detectSecrets(root, files),
   ]);
 
-  const result: Diagnostico = {
-    diagnosticoVersion: 1,
+  const result: Diagnosis = {
+    diagnosisVersion: 1,
     forjaVersion: VERSION,
     treeHash: before,
     stack,
@@ -64,13 +64,13 @@ export async function diagnose(repoRoot: string): Promise<Diagnostico> {
   const after = await hashTree(root);
   if (after !== before) {
     throw new DiagnoseError(
-      "el árbol de trabajo cambió durante el diagnóstico; vuelve a intentarlo",
+      "the working tree changed during the diagnosis; try again",
     );
   }
-  const valid = validateSchema<Diagnostico>("diagnostico", result);
+  const valid = validateSchema<Diagnosis>("diagnosis", result);
   if (!valid.ok) {
     throw new DiagnoseError(
-      `diagnóstico inválido: ${valid.issues.map((i) => `${i.path} ${i.message}`).join("; ")}`,
+      `invalid diagnosis: ${valid.issues.map((i) => `${i.path} ${i.message}`).join("; ")}`,
     );
   }
   return result;

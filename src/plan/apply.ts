@@ -10,11 +10,11 @@ const exec = promisify(execFile);
 export class ApplyError extends Error {}
 
 export interface ApplyOptions {
-  /** Hash que la persona aprobó. */
+  /** Hash the person approved. */
   approvedHash: string;
-  /** Rama de escritura; null = rama actual (solo init en repo nuevo). */
+  /** Branch to write to; null = current branch (only init in a new repo). */
   branch: string | null;
-  /** Permite cambios sin commit en archivos que el plan no toca. */
+  /** Allows uncommitted changes in files the plan does not touch. */
   allowDirty?: boolean;
 }
 
@@ -37,8 +37,8 @@ async function branchExists(root: string, name: string): Promise<boolean> {
 }
 
 /**
- * Escribe un plan aprobado (SPEC §7.2 ④, RF-06, RF-07, RNF-03): exige repo git y el hash aprobado,
- * protege cambios sin commit, crea la rama de trabajo y escribe. Nunca hace commit ni borra.
+ * Writes an approved plan (SPEC §7.2 ④, RF-06, RF-07, RNF-03): requires a git repo and the approved hash,
+ * protects uncommitted changes, creates the work branch and writes. Never commits or deletes.
  */
 export async function applyPlan(
   root: string,
@@ -53,9 +53,7 @@ export async function applyPlan(
 
   const git = await detectGit(root);
   if (!git.isRepo)
-    throw new ApplyError(
-      "se necesita un repositorio git para escribir el marco",
-    );
+    throw new ApplyError("a git repository is required to write the framework");
 
   const touched = new Set(
     plan.entries.filter((e) => e.action !== "respect").map((e) => e.path),
@@ -64,19 +62,19 @@ export async function applyPlan(
   const dirtyTouched = dirty.filter((d) => touched.has(d));
   if (dirtyTouched.length) {
     throw new ApplyError(
-      `hay cambios sin commit en archivos que Forja modificaría: ${dirtyTouched.join(", ")}`,
+      `there are uncommitted changes in files Forja would modify: ${dirtyTouched.join(", ")}`,
     );
   }
   if (dirty.length && !opts.allowDirty) {
     throw new ApplyError(
-      `hay ${dirty.length} archivo(s) con cambios sin commit; haz commit o stash, o usa --allow-dirty (no se tocan)`,
+      `${dirty.length} file(s) have uncommitted changes; commit or stash them, or use --allow-dirty (they are not touched)`,
     );
   }
 
   if (opts.branch) {
     if (await branchExists(root, opts.branch)) {
       throw new ApplyError(
-        `la rama ${opts.branch} ya existe; usa --branch <otra>`,
+        `branch ${opts.branch} already exists; use --branch <other>`,
       );
     }
     await exec("git", ["-C", root, "switch", "-q", "-c", opts.branch], {

@@ -1,13 +1,13 @@
 ---
 id: spec
-description: Clasifica un requerimiento y, si es Feature o Critical, genera spec y plan antes de implementar.
+description: Classifies a request and, if it is Feature or Critical, produces the spec and plan before implementing.
 agent: orchestrator
-argument-hint: <requerimiento en lenguaje natural>
+argument-hint: <request in natural language>
 ---
-Nuevo requerimiento: $ARGUMENTS
+New request: $ARGUMENTS
 
-Ejecuta el protocolo de features de `AGENTS.md` §8:
+Run the feature protocol from `AGENTS.md` §8:
 
-1. Clasifica (Fast Track / Feature / Critical), justifica el nivel y anúncialo.
-2. Fast Track: implementa el cambio mínimo con su test, ejecuta la Puerta 2 y registra la evidencia en `TASKS.md`.
-3. Feature o Critical: delega la spec en `requirement-analyst` y el plan en `architect`. Presenta spec, plan y preguntas, y **detente en la Puerta 1** hasta que la persona apruebe.
+1. Classify it (Fast Track / Feature / Critical), justify the level and announce it.
+2. Fast Track: implement the minimal change with its test, run Gate 2 and record the evidence in `TASKS.md`.
+3. Feature or Critical: delegate the spec to `requirement-analyst` and the plan to `architect`. Present the spec, plan and questions, and **stop at Gate 1** until the person approves.

@@ -13,46 +13,46 @@ const user = (id: string, body: string) =>
   `<!-- forja:user id=${id} -->\n${body}<!-- /forja:user -->\n`;
 
 describe("parseDocument", () => {
-  it("separa texto y bloques y serializa byte a byte", () => {
-    const text = `# Título\n\n${core("ciclo", "núcleo\n")}\nmío\n${user("conv", "tabs\n")}fin`;
+  it("splits text and blocks and serializes byte for byte", () => {
+    const text = `# Title\n\n${core("cycle", "core\n")}\nmine\n${user("conv", "tabs\n")}end`;
     const doc = parseDocument(text);
     expect(doc.issues).toEqual([]);
     expect(blocksOf(doc).map((b) => `${b.kind}:${b.id}`)).toEqual([
-      "core:ciclo",
+      "core:cycle",
       "user:conv",
     ]);
     expect(blocksOf(doc)[0]?.attrs.version).toBe("0.1.0");
     expect(serialize(doc.segments)).toBe(text);
   });
 
-  it("conserva CRLF", () => {
+  it("keeps CRLF", () => {
     const text =
       "a\r\n<!-- forja:core id=x -->\r\nb\r\n<!-- /forja:core -->\r\n";
     expect(serialize(parseDocument(text).segments)).toBe(text);
   });
 
-  it("ignora marcadores dentro de bloques de código", () => {
-    const text = `Ejemplo:\n\n\`\`\`markdown\n<!-- forja:core id=demo -->\nx\n\`\`\`\n`;
+  it("ignores markers inside code fences", () => {
+    const text = `Example:\n\n\`\`\`markdown\n<!-- forja:core id=demo -->\nx\n\`\`\`\n`;
     const doc = parseDocument(text);
     expect(doc.issues).toEqual([]);
     expect(blocksOf(doc)).toEqual([]);
   });
 
   it.each([
-    [`<!-- forja:core id=a -->\nx\n`, /sin cerrar/],
-    [`<!-- /forja:core -->\n`, /sin apertura/],
+    [`<!-- forja:core id=a -->\nx\n`, /not closed/],
+    [`<!-- /forja:core -->\n`, /without opening/],
     [
       `<!-- forja:core id=a -->\n<!-- /forja:user -->\n`,
-      /se esperaba \/forja:core/,
+      /expected \/forja:core/,
     ],
-    [`${core("a", "x\n")}${core("a", "y\n")}`, /id duplicado/],
-    [`<!-- forja:core -->\nx\n<!-- /forja:core -->\n`, /id ausente/],
+    [`${core("a", "x\n")}${core("a", "y\n")}`, /duplicate id/],
+    [`<!-- forja:core -->\nx\n<!-- /forja:core -->\n`, /missing or invalid id/],
     [
       `<!-- forja:core id=a -->\n<!-- forja:user id=b -->\n<!-- /forja:core -->\n`,
-      /anidado/,
+      /nested/,
     ],
-    [`texto <!-- forja:core id=a --> en línea\n`, /mal formado/],
-  ])("detecta marcadores inválidos en %j", (text, re) => {
+    [`text <!-- forja:core id=a --> inline\n`, /malformed/],
+  ])("detects invalid markers in %j", (text, re) => {
     const issues = parseDocument(text).issues;
     expect(issues.length).toBeGreaterThan(0);
     expect(issues.map((i) => i.message).join("|")).toMatch(re);
@@ -60,9 +60,9 @@ describe("parseDocument", () => {
 });
 
 describe("mergeDocument", () => {
-  const generated = `# Proyecto\n\n${core("ciclo", "v2\n")}\n${user("conv", "plantilla\n")}`;
+  const generated = `# Project\n\n${core("cycle", "v2\n")}\n${user("conv", "template\n")}`;
 
-  it("crea si no existe", () => {
+  it("creates if missing", () => {
     expect(mergeDocument("AGENTS.md", null, generated)).toEqual({
       action: "create",
       content: generated,
@@ -70,70 +70,70 @@ describe("mergeDocument", () => {
     });
   });
 
-  it("archivo previo sin marcadores: se conserva íntegro como legado", () => {
-    const legacy = "# Mis reglas\n\nUsar tabs.\n<!-- comentario -->";
+  it("existing file without markers: kept intact as legacy", () => {
+    const legacy = "# My rules\n\nUse tabs.\n<!-- comment -->";
     const r = mergeDocument("AGENTS.md", legacy, generated);
     expect(r.action).toBe("merge");
     expect(r.content.startsWith(generated)).toBe(true);
     const leg = blocksOf(parseDocument(r.content), "user").find(
-      (b) => b.id === "legado",
+      (b) => b.id === "legacy",
     );
     expect(leg?.content).toBe(`${legacy}\n`);
   });
 
-  it("solo reescribe bloques core; lo demás queda byte a byte", () => {
-    const existing = `Intro mía\n\n${core("ciclo", "v1\n")}\nnotas mías\n${user("conv", "mis convenciones\n")}cola`;
+  it("rewrites only core blocks; everything else stays byte for byte", () => {
+    const existing = `My intro\n\n${core("cycle", "v1\n")}\nmy notes\n${user("conv", "my conventions\n")}tail`;
     const r = mergeDocument("AGENTS.md", existing, generated);
     expect(r.action).toBe("merge");
     expect(r.content).toBe(existing.replace("v1\n", "v2\n"));
   });
 
-  it("idempotente: segunda fusión no cambia nada", () => {
-    const existing = `Intro\n${core("ciclo", "v1\n")}`;
+  it("idempotent: a second merge changes nothing", () => {
+    const existing = `Intro\n${core("cycle", "v1\n")}`;
     const once = mergeDocument("AGENTS.md", existing, generated).content;
     const twice = mergeDocument("AGENTS.md", once, generated);
     expect(twice.action).toBe("respect");
     expect(twice.content).toBe(once);
   });
 
-  it("añade al final bloques core nuevos", () => {
-    const gen2 = `${core("ciclo", "v1\n")}${core("seguridad", "s\n")}`;
+  it("appends new core blocks", () => {
+    const gen2 = `${core("cycle", "v1\n")}${core("security", "s\n")}`;
     const r = mergeDocument(
       "AGENTS.md",
-      `x\n${core("ciclo", "v1\n")}mío`,
+      `x\n${core("cycle", "v1\n")}mine`,
       gen2,
     );
     expect(r.content).toBe(
-      `x\n${core("ciclo", "v1\n")}mío\n\n${core("seguridad", "s\n")}`,
+      `x\n${core("cycle", "v1\n")}mine\n\n${core("security", "s\n")}`,
     );
   });
 
-  it("bloque core editado por el usuario: conflicto y se conserva su versión", () => {
-    const base = core("ciclo", "v1\n");
-    const existing = `${core("ciclo", "v1 editado a mano\n")}`;
+  it("core block edited by the user: conflict and their version is kept", () => {
+    const base = core("cycle", "v1\n");
+    const existing = `${core("cycle", "v1 edited by hand\n")}`;
     const r = mergeDocument("AGENTS.md", existing, generated, base);
     expect(r.action).toBe("respect");
     expect(r.conflicts).toEqual([
-      { id: "ciclo", message: expect.stringMatching(/editado a mano/) },
+      { id: "cycle", message: expect.stringMatching(/edited by hand/) },
     ]);
     expect(r.content).toBe(existing);
   });
 
-  it("bloques user del generado nunca pisan los existentes", () => {
-    const existing = `${user("conv", "lo mío\n")}`;
+  it("generated user blocks never overwrite existing ones", () => {
+    const existing = `${user("conv", "mine\n")}`;
     const r = mergeDocument("AGENTS.md", existing, generated);
     expect(blocksOf(parseDocument(r.content), "user")[0]?.content).toBe(
-      "lo mío\n",
+      "mine\n",
     );
   });
 
-  it("marcadores rotos en el existente: error, no se escribe", () => {
+  it("broken markers in the existing file: error, nothing is written", () => {
     expect(() =>
       mergeDocument("AGENTS.md", "<!-- forja:core id=a -->\n", generated),
     ).toThrow(MarkerError);
   });
 
-  it("archivo existente vacío: se usa el generado", () => {
+  it("empty existing file: the generated one is used", () => {
     expect(mergeDocument("AGENTS.md", "  \n", generated).content).toBe(
       generated,
     );

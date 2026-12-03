@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`golden files (RNF-01) > salida del adaptador Claude Code byte a byte 1`] = `
+exports[`golden files (RNF-01) > Claude Code adapter output byte for byte 1`] = `
 "owned    .claude/agents/architect.md
 seed     .claude/agents/levels-dev.md
 seed     .claude/agents/physics-dev.md
@@ -17,7 +17,7 @@ owned    .claude/skills/feature-development/assets/spec-template.md
 owned    .claude/skills/feature-development/assets/tasks-template.md
 owned    .claude/skills/feature-development/assets/verification-template.md
 owned    .claude/skills/feature/SKILL.md
-seed     .claude/skills/juego-qa/SKILL.md
+seed     .claude/skills/game-qa/SKILL.md
 owned    .claude/skills/qa/SKILL.md
 owned    .claude/skills/review-diff/SKILL.md
 owned    .claude/skills/spec/SKILL.md

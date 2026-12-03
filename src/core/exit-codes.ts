@@ -1,10 +1,10 @@
-/** Códigos de salida comunes a todos los comandos (SPEC §7). */
+/** Exit codes shared by every command (SPEC §7). */
 export const ExitCode = {
-  /** OK / doctor en verde. */
+  /** OK / doctor green. */
   Ok: 0,
-  /** Hallazgos: doctor en rojo. */
+  /** Findings: doctor red. */
   Findings: 1,
-  /** Error de uso o de entorno. */
+  /** Usage or environment error. */
   Usage: 2,
 } as const;
 

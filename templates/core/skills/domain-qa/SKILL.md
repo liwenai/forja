@@ -2,31 +2,31 @@
 name: {{yaml qa.id}}
 description: {{yaml qa.description}}
 ---
-# Checklist de QA — {{project.domain}}
+# QA checklist — {{project.domain}}
 
-Revisa; no edites archivos. Cita `archivo:línea` en cada punto.
+Review; do not edit files. Cite `file:line` for every item.
 
-## Checklist del dominio
+## Domain checklist
 
 {{#if qa.items}}
 {{#each qa.items}}
 - {{.}}
 {{/each}}
 {{else}}
-- [ ] <Completar: comportamiento crítico que siempre debe verificarse.>
-- [ ] <Completar: caso límite habitual del dominio.>
+- [ ] <Fill in: critical behavior that must always be verified.>
+- [ ] <Fill in: common edge case in this domain.>
 {{/if}}
 
-## Siempre
+## Always
 
-- Pruebas que ejercitan la lógica real, no aserciones triviales ni mocks que eviten el código.
-- Sin secretos ni datos personales en código, tests o fixtures.
+- Tests exercise the real logic, not trivial assertions or mocks that bypass the code.
+- No secrets or personal data in code, tests or fixtures.
 {{#each criticalRules}}
-- Regla crítica: {{.}}
+- Critical rule: {{.}}
 {{/each}}
 
-## Severidad
+## Severity
 
-- **Bloqueante:** rompe un requisito o criterio, o una prueba oculta el fallo.
-- **Mayor:** caso límite probable sin cubrir.
-- **Menor:** mantenibilidad o estilo.
+- **Blocking:** breaks a requirement or criterion, or a test hides the failure.
+- **Major:** likely edge case not covered.
+- **Minor:** maintainability or style.

@@ -1,6 +1,6 @@
 /**
- * Herramientas opcionales en Claude Code (SPEC §6.1, Q-12): servidores MCP del proyecto,
- * herramientas MCP por rol y variantes RTK de los comandos permitidos.
+ * Optional tools in Claude Code (SPEC §6.1, Q-12): project MCP servers,
+ * MCP tools per role and RTK variants of the allowed commands.
  */
 
 export type OptionalTool = "context7" | "codegraph" | "mempalace" | "rtk";
@@ -15,14 +15,14 @@ export interface McpServer {
   [k: string]: unknown;
 }
 
-/** Servidores MCP (mismos que usa reference project en OpenCode). RTK no es MCP: es un proxy de shell. */
+/** MCP servers (the same ones reference project uses in OpenCode). RTK is not MCP: it is a shell proxy. */
 export const MCP_SERVERS: Partial<Record<OptionalTool, McpServer>> = {
   context7: { type: "http", url: "https://mcp.context7.com/mcp" },
   codegraph: { type: "stdio", command: "codegraph", args: ["serve", "--mcp"] },
   mempalace: { type: "stdio", command: "mempalace-mcp" },
 };
 
-/** Herramientas de MemPalace que solo leen; las que escriben quedan con confirmación. */
+/** Read-only MemPalace tools; the ones that write still ask for confirmation. */
 export const MEMPALACE_READ = [
   "mempalace_search",
   "mempalace_status",
@@ -43,7 +43,7 @@ export const MEMPALACE_READ = [
   "mempalace_diary_read",
 ].map((t) => `mcp__mempalace__${t}`);
 
-/** Permisos MCP de solo lectura que se permiten sin preguntar. */
+/** Read-only MCP permissions allowed without asking. */
 export function mcpAllowRules(enabled: ReadonlySet<string>): string[] {
   return [
     ...(enabled.has("context7") ? ["mcp__context7__*"] : []),
@@ -52,7 +52,7 @@ export function mcpAllowRules(enabled: ReadonlySet<string>): string[] {
   ];
 }
 
-/** Qué rol recibe qué herramienta MCP. Especialistas: Context7 y CodeGraph. */
+/** Which role gets which MCP tool. Specialists: Context7 and CodeGraph. */
 const ROLE_TOOLS: Record<string, OptionalTool[]> = {
   "requirement-analyst": ["codegraph", "mempalace"],
   architect: ["context7", "codegraph", "mempalace"],
@@ -81,7 +81,7 @@ export function enabledMcpServers(
   );
 }
 
-/** `.mcp.json` con los servidores elegidos. */
+/** `.mcp.json` with the chosen servers. */
 export function buildMcpConfig(
   enabled: ReadonlySet<string>,
 ): { mcpServers: Record<string, McpServer> } | null {
@@ -94,7 +94,7 @@ export function buildMcpConfig(
   };
 }
 
-/** Fusión: añade servidores que falten; si la persona ya configuró uno con ese nombre, se respeta el suyo. */
+/** Merge: adds missing servers; if the person already configured one with that name, theirs is kept. */
 export function mergeMcpConfig(
   existing: {
     mcpServers?: Record<string, McpServer>;
@@ -120,7 +120,7 @@ const RTK_PROXIES = new Set([
   "dotnet",
 ]);
 
-/** Variantes RTK de un comando permitido: `rtk test <c>`, `rtk err <c>` y, si es un proxy, `rtk <c>`. */
+/** RTK variants of an allowed command: `rtk test <c>`, `rtk err <c>` and, if it is a proxy, `rtk <c>`. */
 export function rtkVariants(cmd: string): string[] {
   const c = cmd.trim().replace(/ \*$|:\*$/, "");
   const first = c.split(/\s+/)[0] ?? "";
@@ -131,7 +131,7 @@ export function rtkVariants(cmd: string): string[] {
   ];
 }
 
-/** Utilidades RTK de solo lectura permitidas siempre que RTK esté activo. */
+/** Read-only RTK utilities always allowed when RTK is enabled. */
 export const RTK_READ_ONLY = [
   "rtk gain",
   "rtk ls",

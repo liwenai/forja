@@ -1,15 +1,15 @@
-# Specs de features
+# Feature specs
 
 <!-- forja:core id=specs version=0.1.0 -->
-Una carpeta por Feature o Critical: `FEAT-NNNN-slug/`, numeradas de forma secuencial.
+One folder per Feature or Critical change: `FEAT-NNNN-slug/`, numbered sequentially.
 
 ```text
 FEAT-NNNN-slug/
-├── SPEC.md          # qué se necesita (requirement-analyst)
-├── PLAN.md          # cómo se implementa (architect)
-├── TASKS.md         # tareas FT-NN y estado (orquestador)
-└── VERIFICATION.md  # evidencia real y veredicto (orquestador)
+├── SPEC.md          # what is needed (requirement-analyst)
+├── PLAN.md          # how it is built (architect)
+├── TASKS.md         # FT-NN tasks and status (orchestrator)
+└── VERIFICATION.md  # real evidence and verdict (orchestrator)
 ```
 
-Los Fast Track no crean carpeta: se registran en el `TASKS.md` global. Plantillas en el skill `feature-development`.
+Fast Track changes do not create a folder: they are recorded in the root `TASKS.md`. Templates are in the `feature-development` skill.
 <!-- /forja:core -->

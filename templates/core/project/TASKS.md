@@ -1,21 +1,21 @@
 # TASKS — {{project.name}}
 
-> Backlog del producto. Formato: `- [ ] T-NN Título (RF-NN) · Pn · dep: T-NN`. Una tarea se marca `[x]` solo con evidencia (`AGENTS.md` §9).
+> Product backlog. Format: `- [ ] T-NN Title (RF-NN) · Pn · dep: T-NN`. A task is marked `[x]` only with evidence (`AGENTS.md` §9).
 
 ## Backlog
 
-{{#if diagnostico}}
-{{#if diagnostico.sha}}
-- [x] T-00 Diagnóstico inicial con Forja · P0 · dep: —
-  - Evidencia: `forja adopt` → exit 0 · diagnóstico {{diagnostico.hash}} · {{today}} · sha {{diagnostico.sha}}
+{{#if diagnosis}}
+{{#if diagnosis.sha}}
+- [x] T-00 Initial diagnosis with Forja · P0 · dep: —
+  - Evidence: `forja adopt` → exit 0 · diagnosis {{diagnosis.hash}} · {{today}} · sha {{diagnosis.sha}}
 {{else}}
-- [ ] T-00 Diagnóstico inicial con Forja · P0 · dep: —
-  - Diagnóstico {{diagnostico.hash}} del {{today}}; se cierra con evidencia tras el primer commit.
+- [ ] T-00 Initial diagnosis with Forja · P0 · dep: —
+  - Diagnosis {{diagnosis.hash}} from {{today}}; closed with evidence after the first commit.
 {{/if}}
 {{/if}}
-- [ ] T-01 Completar los huecos **[PREGUNTA]** de `SPEC.md` · P0 · dep: —
+- [ ] T-01 Fill in the **[QUESTION]** gaps in `SPEC.md` · P0 · dep: —
 
 ## Releases
 
-| Fecha | SHA | Veredicto | Sesión del auditor |
+| Date | SHA | Verdict | Auditor session |
 |---|---|---|---|

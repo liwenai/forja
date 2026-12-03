@@ -24,9 +24,9 @@ export function toId(name: string): string {
 }
 
 /**
- * Sugiere subagentes especialistas a partir de la estructura de carpetas (SPEC Q-08, RF-25):
- * un especialista por área de código (`src/<área>/`, `packages/<paquete>/`…), con escritura
- * sobre su área y sus tests. Las áreas no se solapan entre sí.
+ * Suggests specialist subagents from the folder structure (SPEC Q-08, RF-25):
+ * one specialist per code area (`src/<area>/`, `packages/<package>/`…), with write access
+ * to its area and its tests. Areas never overlap.
  */
 export function suggestSpecialists(
   files: string[],
@@ -59,7 +59,7 @@ export function suggestSpecialists(
     }
     out.push({
       id,
-      description: `Implementa y prueba ${base}`,
+      description: `Implements and tests ${base}`,
       write,
       bash: testCommand ? [testCommand, `${testCommand} *`] : [],
       files: count,

@@ -19,7 +19,7 @@ export interface Role {
 }
 
 export interface ForjaManifest {
-  framework: { version: string; language: "es" };
+  framework: { version: string; language: "en" };
   project: { name: string; domain: string };
   stack: {
     languages: string[];
@@ -40,7 +40,7 @@ export interface ForjaManifest {
   tools?: { optional?: string[] };
 }
 
-/** Roles del núcleo. El orquestador es la sesión principal en Claude Code. */
+/** Core roles. The orchestrator is the main Claude Code session. */
 export const CORE_ROLE_IDS = [
   "orchestrator",
   "requirement-analyst",
@@ -49,7 +49,7 @@ export const CORE_ROLE_IDS = [
   "security-auditor",
 ] as const;
 
-/** Permisos máximos de cada rol del núcleo; forja.json solo puede restringirlos (SPEC §6.1). */
+/** Maximum permissions of each core role; forja.json can only restrict them (SPEC §6.1). */
 export type CoreDefaults = Readonly<Record<string, RolePermissions>>;
 
 const ORCHESTRATOR = "orchestrator";
@@ -62,56 +62,53 @@ const TOO_BROAD = new Set(["", "*", "**", "**/*", "*/**"]);
 
 function writeIssue(pattern: string, roleId: string): string | null {
   const p = normalizePattern(pattern);
-  if (TOO_BROAD.has(p)) return "permiso de escritura sobre todo el repositorio";
+  if (TOO_BROAD.has(p)) return "write permission over the whole repository";
   if (p.split("/").some((seg) => seg === ".."))
-    return "no puede salir del repositorio (`..`)";
-  if (/^(\*\*\/)?\.git(\/|$)/.test(p)) return "no puede escribir en `.git`";
+    return "cannot leave the repository (`..`)";
+  if (/^(\*\*\/)?\.git(\/|$)/.test(p)) return "cannot write to `.git`";
   if (roleId !== ORCHESTRATOR) {
     if (p === "forja.json" || /^(\*\*\/)?\.forja(\/|$)/.test(p)) {
-      return "solo el orquestador escribe `forja.json` y `.forja/`";
+      return "only the orchestrator writes `forja.json` and `.forja/`";
     }
   }
   return null;
 }
 
-/** Comandos prohibidos para cualquier agente: commit, push, publicación y despliegue (RNF-03). */
+/** Commands forbidden for every agent: commit, push, publishing and deployment (RNF-03). */
 const FORBIDDEN_BASH: ReadonlyArray<[RegExp, string]> = [
-  [/^\s*\*\s*$/, "comodín sobre todos los comandos"],
+  [/^\s*\*\s*$/, "wildcard over every command"],
   [
     /(^|\s)git(\s+-\S+(\s+\S+)?)*\s+(commit|push|merge|rebase|reset|tag)\b/,
-    "operaciones de git que cambian historia o remoto",
+    "git operations that change history or the remote",
   ],
-  [/\b(npm|pnpm|yarn|bun)\s+publish\b/, "publicación de paquetes"],
-  [/\b(docker|podman)\s+push\b/, "publicación de imágenes"],
-  [/\bgh\s+(release|pr\s+merge)\b/, "publicación en GitHub"],
+  [/\b(npm|pnpm|yarn|bun)\s+publish\b/, "package publishing"],
+  [/\b(docker|podman)\s+push\b/, "image publishing"],
+  [/\bgh\s+(release|pr\s+merge)\b/, "publishing on GitHub"],
   [
     /\b(vercel|netlify|firebase|fly|flyctl|heroku|wrangler)\b.*\bdeploy\b|\bvercel\s+--prod\b/,
-    "despliegue",
+    "deployment",
   ],
   [
     /\bkubectl\s+(apply|delete|rollout)\b|\bhelm\s+(install|upgrade|uninstall)\b/,
-    "despliegue en Kubernetes",
+    "Kubernetes deployment",
   ],
   [
     /\bterraform\s+(apply|destroy)\b|\bpulumi\s+(up|destroy)\b/,
-    "cambios de infraestructura",
+    "infrastructure changes",
   ],
-  [
-    /\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/,
-    "borrado recursivo forzado",
-  ],
+  [/\brm\s+-[a-z]*r[a-z]*f|\brm\s+-[a-z]*f[a-z]*r/, "forced recursive delete"],
 ];
 
 function bashIssue(command: string): string | null {
   for (const [re, why] of FORBIDDEN_BASH) {
-    if (re.test(command)) return `comando prohibido: ${why}`;
+    if (re.test(command)) return `forbidden command: ${why}`;
   }
   return null;
 }
 
 /**
- * Reglas de forja.json que JSON Schema no expresa (SPEC §6.1, principio 4).
- * `coreDefaults`: permisos máximos de los roles del núcleo, si se conocen.
+ * forja.json rules that JSON Schema cannot express (SPEC §6.1, principle 4).
+ * `coreDefaults`: maximum permissions of the core roles, if known.
  */
 export function checkManifestRules(
   m: ForjaManifest,
@@ -126,7 +123,7 @@ export function checkManifestRules(
     if (prev !== undefined) {
       issues.push({
         path: `${base}/id`,
-        message: `id duplicado (ya usado en /roles/${prev})`,
+        message: `duplicate id (already used in /roles/${prev})`,
       });
     } else {
       ids.set(role.id, i);
@@ -136,13 +133,13 @@ export function checkManifestRules(
     if (role.kind === "core" && !isCoreId) {
       issues.push({
         path: `${base}/kind`,
-        message: `"${role.id}" no es un rol del núcleo`,
+        message: `"${role.id}" is not a core role`,
       });
     }
     if (role.kind === "specialist" && isCoreId) {
       issues.push({
         path: `${base}/id`,
-        message: `"${role.id}" está reservado para el núcleo`,
+        message: `"${role.id}" is reserved for the core`,
       });
     }
 
@@ -165,8 +162,7 @@ export function checkManifestRules(
         if (!allowedWrite.has(normalizePattern(p))) {
           issues.push({
             path: `${base}/permissions/write/${j}`,
-            message:
-              "amplía los permisos del núcleo; solo se pueden restringir",
+            message: "widens core permissions; they can only be restricted",
           });
         }
       });
@@ -174,16 +170,15 @@ export function checkManifestRules(
         if (!allowedBash.has(c.trim())) {
           issues.push({
             path: `${base}/permissions/bash/${j}`,
-            message:
-              "amplía los permisos del núcleo; solo se pueden restringir",
+            message: "widens core permissions; they can only be restricted",
           });
         }
       });
     }
   });
 
-  // Principio 4: un solo escritor por archivo. Dos roles no comparten zona de escritura.
-  // El orquestador queda fuera: coordina y registra evidencia (TASKS.md, VERIFICATION.md).
+  // Principle 4: one writer per file. Two roles never share a write area.
+  // The orchestrator is excluded: it coordinates and records evidence (TASKS.md, VERIFICATION.md).
   const writers = m.roles
     .map((r, i) => ({ r, i }))
     .filter(({ r }) => r.id !== ORCHESTRATOR);
@@ -196,7 +191,7 @@ export function checkManifestRules(
           if (patternsOverlap(pa, pb)) {
             issues.push({
               path: `/roles/${B.i}/permissions/write`,
-              message: `"${B.r.id}" comparte escritura con "${A.r.id}" (${pa} ↔ ${pb})`,
+              message: `"${B.r.id}" shares write access with "${A.r.id}" (${pa} ↔ ${pb})`,
             });
           }
         }
@@ -230,7 +225,7 @@ function segmentsOverlap(a: string, b: string): boolean {
   if (!wa && !wb) return false;
   if (wa && !wb) return segmentToRegExp(a).test(b);
   if (!wa && wb) return segmentToRegExp(b).test(a);
-  return true; // dos comodines en el mismo segmento: se asume solape (conservador)
+  return true; // two wildcards in the same segment: assume overlap (conservative)
 }
 
 function globsOverlap(a: string[], b: string[]): boolean {
@@ -246,8 +241,8 @@ function globsOverlap(a: string[], b: string[]): boolean {
 }
 
 /**
- * ¿Existe alguna ruta que coincida con ambos patrones? Segmento a segmento, con `**`.
- * Conservador: ante comodines en el mismo segmento de ambos lados, asume que sí.
+ * Is there any path matching both patterns? Segment by segment, with `**`.
+ * Conservative: with wildcards in the same segment on both sides, assumes yes.
  */
 export function patternsOverlap(a: string, b: string): boolean {
   return globsOverlap(
@@ -256,7 +251,7 @@ export function patternsOverlap(a: string, b: string): boolean {
   );
 }
 
-/** Valida forja.json: esquema y reglas semánticas. */
+/** Validates forja.json: schema and semantic rules. */
 export function validateManifest(
   data: unknown,
   coreDefaults?: CoreDefaults,

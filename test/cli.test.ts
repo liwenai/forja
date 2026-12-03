@@ -18,13 +18,13 @@ function capture(): Io & { stdout: string; stderr: string } {
 }
 
 describe("cli", () => {
-  it("--version imprime la versión y sale con 0", async () => {
+  it("--version prints the version and exits with 0", async () => {
     const io = capture();
     expect(await main(["--version"], io)).toBe(ExitCode.Ok);
     expect(io.stdout.trim()).toBe(VERSION);
   });
 
-  it("--help lista init, adopt y doctor", async () => {
+  it("--help lists init, adopt and doctor", async () => {
     const io = capture();
     expect(await main(["--help"], io)).toBe(ExitCode.Ok);
     for (const cmd of ["init", "adopt", "doctor"]) {
@@ -32,29 +32,29 @@ describe("cli", () => {
     }
   });
 
-  it("comando desconocido sale con código 2", async () => {
+  it("unknown command exits with code 2", async () => {
     const io = capture();
-    expect(await main(["nada"], io)).toBe(ExitCode.Usage);
+    expect(await main(["nothing"], io)).toBe(ExitCode.Usage);
   });
 });
 
 describe("forja diagnose", () => {
-  it("imprime el bloque Detectado y sale con 0", async () => {
+  it("prints the Detected block and exits with 0", async () => {
     const io = capture();
     expect(await main(["diagnose", "."], io)).toBe(ExitCode.Ok);
-    expect(io.stdout).toContain("Detectado");
+    expect(io.stdout).toContain("Detected");
     expect(io.stdout).toContain("typescript");
   });
 
-  it("--json produce un diagnóstico parseable", async () => {
+  it("--json produces a parseable diagnosis", async () => {
     const io = capture();
     expect(await main(["diagnose", ".", "--json"], io)).toBe(ExitCode.Ok);
-    expect(JSON.parse(io.stdout).diagnosticoVersion).toBe(1);
+    expect(JSON.parse(io.stdout).diagnosisVersion).toBe(1);
   });
 
-  it("ruta inexistente sale con código 2", async () => {
+  it("missing path exits with code 2", async () => {
     const io = capture();
-    expect(await main(["diagnose", "/no/existe/forja"], io)).toBe(
+    expect(await main(["diagnose", "/does/not/exist/forja"], io)).toBe(
       ExitCode.Usage,
     );
   });

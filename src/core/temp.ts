@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 /**
- * Directorio de trabajo fuera del repo para diagnóstico, respuestas y plan.
- * Nada se escribe en el repo antes de aprobar (RF-06). Estable por repo para `--resume`.
+ * Working directory outside the repo for the diagnosis, answers and plan.
+ * Nothing is written to the repo before approval (RF-06). Stable per repo for `--resume`.
  */
 export async function sessionDir(
   repoRoot: string,
@@ -16,15 +16,13 @@ export async function sessionDir(
   const dir = path.join(await realpath(base), `forja-${id}`);
   const rel = path.relative(real, dir);
   if (!rel.startsWith("..") && !path.isAbsolute(rel)) {
-    throw new Error(
-      "el directorio temporal no puede estar dentro del repositorio",
-    );
+    throw new Error("the temporary directory cannot be inside the repository");
   }
   await mkdir(dir, { recursive: true, mode: 0o700 });
   return dir;
 }
 
-/** Directorio temporal desechable (tests). */
+/** Disposable temporary directory (tests). */
 export function scratchDir(prefix = "forja-"): Promise<string> {
   return mkdtemp(path.join(tmpdir(), prefix));
 }

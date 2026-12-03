@@ -15,7 +15,7 @@ export type CheckId =
   | "DOC-12"
   | "DOC-13";
 
-export type Severity = "error" | "aviso";
+export type Severity = "error" | "warning";
 
 export interface Finding {
   check: CheckId;
@@ -27,63 +27,66 @@ export interface Finding {
 
 export const CHECKS: Record<CheckId, { title: string; severity: Severity }> = {
   "DOC-01": {
-    title: "forja.json válido y versión del marco conocida",
+    title: "Valid forja.json and known framework version",
     severity: "error",
   },
   "DOC-02": {
-    title: "Referencias rotas en documentos del marco",
+    title: "Broken references in framework documents",
     severity: "error",
   },
-  "DOC-03": { title: "IDs huérfanos o duplicados", severity: "error" },
-  "DOC-04": { title: "Tareas [x] sin evidencia válida", severity: "error" },
-  "DOC-05": { title: "Permisos excesivos", severity: "error" },
+  "DOC-03": { title: "Orphan or duplicate IDs", severity: "error" },
+  "DOC-04": {
+    title: "Tasks marked [x] without valid evidence",
+    severity: "error",
+  },
+  "DOC-05": { title: "Excessive permissions", severity: "error" },
   "DOC-06": {
-    title: "Releases sin veredicto o con SHA incompleto",
+    title: "Releases without verdict or with incomplete SHA",
     severity: "error",
   },
   "DOC-07": {
-    title: "Comandos de forja.json que no existen",
+    title: "forja.json commands that do not exist",
     severity: "error",
   },
   "DOC-08": {
-    title: "Derivados desincronizados con forja.json",
+    title: "Derived files out of sync with forja.json",
     severity: "error",
   },
   "DOC-09": {
-    title: "Marcadores desbalanceados o duplicados",
+    title: "Unbalanced or duplicate markers",
     severity: "error",
   },
-  "DOC-10": { title: "Bloques del núcleo modificados", severity: "aviso" },
+  "DOC-10": { title: "Modified core blocks", severity: "warning" },
   "DOC-11": {
-    title: "Features incompletas o cerradas sin veredicto",
+    title: "Incomplete features or features closed without verdict",
     severity: "error",
   },
-  "DOC-12": { title: "Posibles secretos versionados", severity: "aviso" },
+  "DOC-12": { title: "Possible committed secrets", severity: "warning" },
   "DOC-13": {
-    title: "Frontmatter de subagentes y skills inválido",
+    title: "Invalid subagent or skill frontmatter",
     severity: "error",
   },
 };
 
-/** Estado del repo que comparten los checks. Lecturas cacheadas; nunca escribe. */
+/** Repository state shared by the checks. Cached reads; never writes. */
 export interface DoctorContext {
   root: string;
   files: string[];
   fileSet: Set<string>;
   read(path: string): Promise<string | null>;
-  /** forja.json si existe y pasa el esquema; null en otro caso. */
+  /** forja.json if it exists and passes the schema; null otherwise. */
   manifest: ForjaManifest | null;
 }
 
 export type Check = (ctx: DoctorContext) => Promise<Finding[]>;
 
-/** Línea (1-based) de la primera aparición de `needle`, o undefined. */
+/** Line (1-based) of the first occurrence of `needle`, or undefined. */
 export function lineOf(text: string, needle: string): number | undefined {
   const i = text.indexOf(needle);
   return i === -1 ? undefined : text.slice(0, i).split("\n").length;
 }
 
-/** Líneas fuera de bloques de código (``` o ~~~), con su número. */
+/** Lines outside code fences (``` or ~~~), with their number. */
 export function proseLines(
   text: string,
 ): Array<{ line: number; text: string }> {

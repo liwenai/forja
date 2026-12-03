@@ -6,9 +6,9 @@ import { scratchDir } from "../../src/core/temp.js";
 export type FileMap = Record<string, string>;
 
 export interface FixtureOptions {
-  /** Inicializa un repo git. */
+  /** Initializes a git repo. */
   git?: boolean;
-  /** Hace commit de todo tras crear los archivos (requiere git). */
+  /** Commits everything after creating the files (requires git). */
   commit?: boolean;
 }
 
@@ -28,7 +28,7 @@ function runGit(cwd: string, args: string[]): void {
   );
 }
 
-/** Crea un repo de prueba en un temporal. Los fixtures viven en código, no en el repo. */
+/** Creates a test repo in a temp folder. Fixtures live in code, not in the repo. */
 export async function makeFixture(
   files: FileMap,
   opts: FixtureOptions = {},
@@ -52,11 +52,11 @@ export async function makeFixture(
 const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`;
 
 export const FIXTURES = {
-  vacio: {} as FileMap,
+  empty: {} as FileMap,
 
   "node-simple": {
     "package.json": json({
-      name: "juego",
+      name: "game",
       private: true,
       scripts: { test: "vitest run", build: "tsc -p .", lint: "biome check ." },
       dependencies: { phaser: "^3.80.0" },
@@ -70,8 +70,8 @@ export const FIXTURES = {
     "test/physics/body.test.ts": "// test\n",
     ".github/workflows/deploy.yml":
       "jobs:\n  deploy:\n    steps:\n      - uses: actions/deploy-pages@v4\n",
-    "README.md": "# Juego\n\nPlataformas 2D para navegador.\n",
-    "docs/guia.md": "# Guía\n",
+    "README.md": "# Game\n\n2D platformer for the browser.\n",
+    "docs/guide.md": "# Guide\n",
   } as FileMap,
 
   "python-simple": {
@@ -95,8 +95,8 @@ export const FIXTURES = {
     "packages/a/index.js": "module.exports = 1;\n",
   } as FileMap,
 
-  "con-agents-md": {
-    "AGENTS.md": "# Instrucciones previas\n\nUsar tabs.\n",
+  "with-agents-md": {
+    "AGENTS.md": "# Previous instructions\n\nUse tabs.\n",
     "package.json": json({
       name: "x",
       scripts: { test: 'echo "Error: no test specified" && exit 1' },
@@ -105,10 +105,10 @@ export const FIXTURES = {
     Makefile: "build:\n\tnode build.js\n\nlint:\n\teslint .\n",
   } as FileMap,
 
-  "con-claude-md": {
-    "CLAUDE.md": "# Proyecto\n\nReglas previas del equipo.\n",
-    ".claude/agents/revisor.md":
-      "---\nname: revisor\ndescription: revisa\n---\n",
+  "with-claude-md": {
+    "CLAUDE.md": "# Project\n\nPrevious team rules.\n",
+    ".claude/agents/reviewer.md":
+      "---\nname: reviewer\ndescription: reviews\n---\n",
     ".claude/settings.json": "{}\n",
     "web/AGENTS.md": "# Web\n",
     ".opencode/agents/x.md": "x\n",
@@ -117,11 +117,11 @@ export const FIXTURES = {
   } as FileMap,
 };
 
-/** Secretos de prueba construidos en tiempo de ejecución: no aparecen literales en el repo. */
+/** Test secrets built at runtime: they never appear as literals in the repo. */
 export const FAKE = {
   aws: ["AKIA", "Q7ZK3M2N", "X4V8R1PT"].join(""),
   github: `ghp_${"Zq9".repeat(12)}`,
-  generic: ["s3cr3t", "Valor", "Real", "42"].join(""),
+  generic: ["s3cr3t", "Value", "Real", "42"].join(""),
 };
 
 export function secretFixture(): FileMap {
@@ -132,6 +132,6 @@ export function secretFixture(): FileMap {
     ".env.example": "API_KEY=your_api_key_here\nDB_PASSWORD=changeme\n",
     ".env.local": `API_KEY=${FAKE.generic}\n`,
     ".gitignore": ".env.local\n",
-    "README.md": "# Proyecto\n",
+    "README.md": "# Project\n",
   };
 }

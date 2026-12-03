@@ -1,20 +1,20 @@
 import { type Check, type Finding, proseLines } from "./types.js";
 
 const TASK = /^\s*- \[( |x|X)\] (T-\d{2,})\b(.*)$/;
-/** Tarea en tabla: `| [x] | T-04 Título | dep | RF-03 | … |`. */
+/** Task as a table row: `| [x] | T-04 Title | dep | RF-03 | … |`. */
 const TASK_ROW = /^\s*\|\s*\[( |x|X)\]\s*\|\s*(T-\d{2,})\b(.*)$/;
 const FT_ROW = /^\s*\|\s*\[(x|X)\]\s*\|\s*(FT-\d{2,})\s*\|/;
 
 export const BASELINE_PATH = ".forja/baseline.json";
 
-/** Lo que ya estaba cerrado al adoptar: su evidencia se juzga como histórico (aviso), no como error. */
+/** What was already closed at adoption: its evidence is judged as history (warning), not as an error. */
 export interface Baseline {
   tasks: string[];
   featureTasks: string[];
   features: string[];
 }
 
-/** IDs citados en un texto, con rangos `RF-01–05` o `RF-01–RF-05` expandidos. */
+/** IDs cited in a text, with ranges `RF-01–05` or `RF-01–RF-05` expanded. */
 export function citedIds(text: string): string[] {
   const out = new Set<string>();
   for (const m of text.matchAll(
@@ -35,15 +35,15 @@ const REQ_DEF =
 const FEAT_DIR = /^docs\/specs\/(FEAT-\d{4})(-[^/]+)?\/([^/]+)$/;
 const DATE_SHA = /· (\d{4}-\d{2}-\d{2}) · sha ([0-9a-f]{7,40})\b/;
 
-/** ¿Es válida una evidencia (§6.3)? Devuelve el motivo si no. */
+/** Is an evidence line valid (§6.3)? Returns the reason if not. */
 export function evidenceProblem(text: string): string | null {
   const m = DATE_SHA.exec(text);
-  if (!m) return "falta «· AAAA-MM-DD · sha <commit>»";
+  if (!m) return "missing «· YYYY-MM-DD · sha <commit>»";
   const date = new Date(`${m[1]}T00:00:00Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== m[1])
-    return `fecha inválida: ${m[1]}`;
+    return `invalid date: ${m[1]}`;
   const exit = /→\s*exit\s+(-?\d+)/.exec(text);
-  if (exit && exit[1] !== "0") return `el comando terminó con exit ${exit[1]}`;
+  if (exit && exit[1] !== "0") return `the command ended with exit ${exit[1]}`;
   return null;
 }
 
@@ -52,9 +52,9 @@ interface Task {
   done: boolean;
   line: number;
   title: string;
-  /** Líneas de detalle (sub-viñetas) hasta la siguiente tarea o encabezado. */
+  /** Detail lines (sub-bullets) up to the next task or heading. */
   details: Array<{ line: number; text: string }>;
-  /** Tarea escrita como fila de tabla: la evidencia va en la propia fila. */
+  /** Task written as a table row: the evidence is in the row itself. */
   row: boolean;
 }
 
@@ -93,7 +93,7 @@ export function parseTasks(text: string): Task[] {
   return tasks;
 }
 
-/** Línea base al adoptar: tareas y features ya cerradas o existentes. */
+/** Baseline at adoption: tasks and features already closed or present. */
 export async function computeBaseline(
   read: (p: string) => Promise<string | null>,
   files: string[],
@@ -138,7 +138,7 @@ async function loadBaseline(
   }
 }
 
-const HISTORIC = " (histórico anterior a Forja)";
+const HISTORIC = " (history from before Forja)";
 
 function featIds(files: string[]): Map<string, string> {
   const out = new Map<string, string>();
@@ -149,7 +149,7 @@ function featIds(files: string[]): Map<string, string> {
   return out;
 }
 
-/** DOC-03: requisitos sin tarea, referencias a IDs inexistentes e IDs duplicados. */
+/** DOC-03: requirements without a task, references to missing IDs and duplicate IDs. */
 export const checkIds: Check = async (ctx) => {
   const findings: Finding[] = [];
   const add = (file: string, line: number, message: string) =>
@@ -169,13 +169,13 @@ export const checkIds: Check = async (ctx) => {
         add(
           "SPEC.md",
           line,
-          `${id} duplicado (primera definición en la línea ${defined.get(id)?.line})`,
+          `${id} duplicated (first defined on line ${defined.get(id)?.line})`,
         );
       else {
         const priority = /\|\s*(P[0-3])\s*\|/.exec(text)?.[1];
         defined.set(id, {
           line,
-          draft: /\[PREGUNTA\]/.test(text),
+          draft: /\[(QUESTION|PREGUNTA)\]/.test(text),
           ...(priority ? { priority } : {}),
         });
       }
@@ -186,7 +186,7 @@ export const checkIds: Check = async (ctx) => {
   if (tasksText === null) return findings;
   const tasks = parseTasks(tasksText);
   const feats = featIds(ctx.files);
-  // Requisitos definidos solo en la spec de una feature (aún sin registrar en SPEC.md).
+  // Requirements defined only in a feature spec (not yet registered in SPEC.md).
   const featDefs = new Map<string, string>();
   for (const [fid, dir] of feats) {
     const text = await ctx.read(`${dir}/SPEC.md`);
@@ -201,11 +201,7 @@ export const checkIds: Check = async (ctx) => {
   for (const t of tasks) {
     const prev = seen.get(t.id);
     if (prev !== undefined)
-      add(
-        "TASKS.md",
-        t.line,
-        `${t.id} duplicada (primera en la línea ${prev})`,
-      );
+      add("TASKS.md", t.line, `${t.id} duplicated (first on line ${prev})`);
     else seen.set(t.id, t.line);
     for (const id of citedIds(t.title)) {
       cited.add(id);
@@ -214,48 +210,48 @@ export const checkIds: Check = async (ctx) => {
           add(
             "TASKS.md",
             t.line,
-            `${t.id} cita ${id}, que no existe en docs/specs/`,
+            `${t.id} cites ${id}, which does not exist in docs/specs/`,
           );
       } else if (spec !== null && !defined.has(id)) {
         const where = featDefs.get(id);
         if (where) {
           findings.push({
             check: "DOC-03",
-            severity: "aviso",
+            severity: "warning",
             file: "TASKS.md",
             line: t.line,
-            message: `${t.id} cita ${id}, definido en ${where} pero no registrado en SPEC.md`,
+            message: `${t.id} cites ${id}, defined in ${where} but not registered in SPEC.md`,
           });
         } else
           add(
             "TASKS.md",
             t.line,
-            `${t.id} cita ${id}, que no está definido en SPEC.md`,
+            `${t.id} cites ${id}, which is not defined in SPEC.md`,
           );
       }
     }
   }
   for (const [id, def] of defined) {
     if (!id.startsWith("RF-") || def.draft || cited.has(id)) continue;
-    // P0 sin tarea es un error; P1–P3 pueden esperar en el roadmap (aviso).
+    // P0 without a task is an error; P1–P3 can wait in the roadmap (warning).
     const p0 = def.priority === undefined || def.priority === "P0";
     findings.push({
       check: "DOC-03",
-      severity: p0 ? "error" : "aviso",
+      severity: p0 ? "error" : "warning",
       file: "SPEC.md",
       line: def.line,
-      message: `${id}${def.priority ? ` (${def.priority})` : ""} no tiene ninguna tarea en TASKS.md`,
+      message: `${id}${def.priority ? ` (${def.priority})` : ""} has no task in TASKS.md`,
     });
   }
   return findings;
 };
 
-/** DOC-04: tareas cerradas sin evidencia válida (TASKS.md global y tablas FT de cada feature). */
+/** DOC-04: closed tasks without valid evidence (root TASKS.md and each feature's FT table). */
 export const checkEvidence: Check = async (ctx) => {
   const findings: Finding[] = [];
   const base = await loadBaseline(ctx.read);
   const sev = (historic: boolean) =>
-    (historic ? "aviso" : "error") as "aviso" | "error";
+    (historic ? "warning" : "error") as "warning" | "error";
   const tasksText = await ctx.read("TASKS.md");
   if (tasksText !== null) {
     for (const t of parseTasks(tasksText)) {
@@ -269,11 +265,13 @@ export const checkEvidence: Check = async (ctx) => {
             severity: sev(old),
             file: "TASKS.md",
             line: t.line,
-            message: `${t.id} marcada [x] sin evidencia válida (${why})${tail}`,
+            message: `${t.id} marked [x] without valid evidence (${why})${tail}`,
           });
         continue;
       }
-      const evid = t.details.filter((d) => /^\s*- Evidencia:/.test(d.text));
+      const evid = t.details.filter((d) =>
+        /^\s*- (Evidence|Evidencia):/.test(d.text),
+      );
       for (const e of evid) {
         const why = evidenceProblem(e.text);
         if (why)
@@ -282,7 +280,7 @@ export const checkEvidence: Check = async (ctx) => {
             severity: sev(old),
             file: "TASKS.md",
             line: e.line,
-            message: `${t.id}: evidencia inválida (${why})${tail}`,
+            message: `${t.id}: invalid evidence (${why})${tail}`,
           });
       }
       if (t.done && !evid.some((e) => evidenceProblem(e.text) === null)) {
@@ -291,7 +289,7 @@ export const checkEvidence: Check = async (ctx) => {
           severity: sev(old),
           file: "TASKS.md",
           line: t.line,
-          message: `${t.id} marcada [x] sin evidencia válida${tail}`,
+          message: `${t.id} marked [x] without valid evidence${tail}`,
         });
       }
     }
@@ -312,14 +310,21 @@ export const checkEvidence: Check = async (ctx) => {
           severity: sev(old),
           file: f,
           line,
-          message: `${row[2]} marcada [x] sin evidencia válida (${why})${old ? HISTORIC : ""}`,
+          message: `${row[2]} marked [x] without valid evidence (${why})${old ? HISTORIC : ""}`,
         });
     }
   }
   return findings;
 };
 
-const VERDICTS = new Set(["AUTORIZADO", "RECHAZADO", "BLOQUEADO"]);
+const VERDICTS = new Set([
+  "AUTHORIZED",
+  "REJECTED",
+  "BLOCKED",
+  "AUTORIZADO",
+  "RECHAZADO",
+  "BLOQUEADO",
+]);
 const cells = (l: string): string[] =>
   l
     .trim()
@@ -327,7 +332,7 @@ const cells = (l: string): string[] =>
     .split("|")
     .map((c) => c.trim().replace(/^`|`$/g, ""));
 
-/** DOC-06: filas de la tabla de releases sin veredicto válido, sin sesión o con SHA incompleto. */
+/** DOC-06: release table rows without a valid verdict, without a session or with an incomplete SHA. */
 export const checkReleases: Check = async (ctx) => {
   const findings: Finding[] = [];
   const text = await ctx.read("TASKS.md");
@@ -336,14 +341,14 @@ export const checkReleases: Check = async (ctx) => {
   for (let i = 0; i < lines.length; i++) {
     const header = cells((lines[i] as { text: string }).text);
     const sha = header.findIndex((c) => /^sha$/i.test(c));
-    const verdict = header.findIndex((c) => /^veredicto$/i.test(c));
+    const verdict = header.findIndex((c) => /^(verdict|veredicto)$/i.test(c));
     if (
       sha === -1 ||
       verdict === -1 ||
       !/^\s*\|/.test((lines[i] as { text: string }).text)
     )
       continue;
-    const session = header.findIndex((c) => /sesi[oó]n/i.test(c));
+    const session = header.findIndex((c) => /session|sesi[oó]n/i.test(c));
     for (
       let j = i + 2;
       j < lines.length && /^\s*\|/.test((lines[j] as { text: string }).text);
@@ -362,13 +367,13 @@ export const checkReleases: Check = async (ctx) => {
         });
       if (!/^[0-9a-f]{40}$/.test(row[sha] ?? ""))
         add(
-          `release con SHA incompleto: «${row[sha] ?? ""}» (se exigen 40 caracteres)`,
+          `release with incomplete SHA: «${row[sha] ?? ""}» (40 characters required)`,
         );
       const v = (row[verdict] ?? "").replace(/\*/g, "").toUpperCase();
       if (!VERDICTS.has(v))
-        add(`release sin veredicto válido: «${row[verdict] ?? ""}»`);
+        add(`release without a valid verdict: «${row[verdict] ?? ""}»`);
       if (session !== -1 && !(row[session] ?? "").trim())
-        add("release sin sesión del auditor");
+        add("release without an auditor session");
     }
     i += 1;
   }
@@ -377,7 +382,7 @@ export const checkReleases: Check = async (ctx) => {
 
 const FEAT_FILES = ["SPEC.md", "PLAN.md", "TASKS.md", "VERIFICATION.md"];
 
-/** DOC-11: features sin alguno de sus 4 archivos, o cerradas sin veredicto en VERIFICATION.md. */
+/** DOC-11: features missing one of their 4 files, or closed without a verdict in VERIFICATION.md. */
 export const checkFeatures: Check = async (ctx) => {
   const findings: Finding[] = [];
   const base = await loadBaseline(ctx.read);
@@ -386,9 +391,9 @@ export const checkFeatures: Check = async (ctx) => {
     if (missing.length)
       findings.push({
         check: "DOC-11",
-        severity: base.features.includes(id) ? "aviso" : "error",
+        severity: base.features.includes(id) ? "warning" : "error",
         file: `${dir}/`,
-        message: `${id}: faltan ${missing.join(", ")}${base.features.includes(id) ? HISTORIC : ""}`,
+        message: `${id}: missing ${missing.join(", ")}${base.features.includes(id) ? HISTORIC : ""}`,
       });
     const tasks = await ctx.read(`${dir}/TASKS.md`);
     if (tasks === null) continue;
@@ -399,22 +404,25 @@ export const checkFeatures: Check = async (ctx) => {
     if (!closed) continue;
     const verif = await ctx.read(`${dir}/VERIFICATION.md`);
     if (verif === null) continue;
-    const section = /^##\s+Veredicto\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(
-      verif.replace(/\r\n?/g, "\n"),
-    );
+    const section =
+      /^##\s+(?:Verdict|Veredicto)\s*$([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(
+        verif.replace(/\r\n?/g, "\n"),
+      );
     const ok = section?.[1]
       ?.split("\n")
       .some(
         (l) =>
           !l.trim().startsWith("<") &&
-          /\b(aprobado|rechazado|bloqueado|autorizado)\b/i.test(l),
+          /\b(approved|rejected|blocked|authorized|aprobado|rechazado|bloqueado|autorizado)\b/i.test(
+            l,
+          ),
       );
     if (!ok) {
       findings.push({
         check: "DOC-11",
-        severity: base.features.includes(id) ? "aviso" : "error",
+        severity: base.features.includes(id) ? "warning" : "error",
         file: `${dir}/VERIFICATION.md`,
-        message: `${id} tiene todas sus tareas cerradas pero no hay veredicto en «## Veredicto»${base.features.includes(id) ? HISTORIC : ""}`,
+        message: `${id} has all its tasks closed but no verdict under «## Verdict»${base.features.includes(id) ? HISTORIC : ""}`,
       });
     }
   }

@@ -111,7 +111,7 @@ export async function detectStack(
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
     for (const [dep, fw] of JS_FRAMEWORKS) if (dep in deps) frameworks.add(fw);
   }
-  // TypeScript compila a JS: si hay TS, el JS suelto suele ser configuración.
+  // TypeScript compiles to JS: when there is TS, loose JS is usually configuration.
   if (
     languages.has("typescript") &&
     (counts.get("javascript") ?? 0) <= (counts.get("typescript") ?? 0)

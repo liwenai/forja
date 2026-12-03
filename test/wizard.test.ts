@@ -63,8 +63,8 @@ async function wizard(
   return { code, ...b };
 }
 
-describe("sugerencia de especialistas (T-20)", () => {
-  it("un especialista por área, sin solapes ni ids del núcleo", () => {
+describe("specialist suggestions (T-20)", () => {
+  it("one specialist per area, no overlaps and no core ids", () => {
     const s = suggestSpecialists(
       [
         "src/physics/a.ts",
@@ -83,7 +83,7 @@ describe("sugerencia de especialistas (T-20)", () => {
     expect(s[0]?.bash).toEqual(["npm test", "npm test *"]);
   });
 
-  it("monorepo: un especialista por paquete; el manifiesto resultante es válido", () => {
+  it("monorepo: one specialist per package; the resulting manifest is valid", () => {
     const s = suggestSpecialists(
       ["packages/a/index.js", "packages/b/x.js"],
       null,
@@ -105,24 +105,24 @@ describe("sugerencia de especialistas (T-20)", () => {
     expect(v.ok ? [] : v.issues).toEqual([]);
   });
 
-  it("toId normaliza nombres", () => {
-    expect(toId("Diseño de Niveles")).toBe("diseno-de-niveles");
+  it("toId normalizes names", () => {
+    expect(toId("Level Désign")).toBe("level-design");
     expect(toId("3d")).toBe("m-3d");
   });
 
-  it("resumen del README ignora títulos e insignias", () => {
-    expect(
-      readmeSummary("# Título\n\n[![ci](x)](y)\n\nUna tienda de café.\n"),
-    ).toBe("Una tienda de café.");
+  it("README summary skips headings and badges", () => {
+    expect(readmeSummary("# Title\n\n[![ci](x)](y)\n\nA coffee shop.\n")).toBe(
+      "A coffee shop.",
+    );
     expect(readmeSummary(null)).toBe("");
   });
 });
 
-describe("asistente interactivo (T-19, T-21)", () => {
-  it("adopt de punta a punta: runtime primero, plan, aprobación y escritura en rama", async () => {
+describe("interactive wizard (T-19, T-21)", () => {
+  it("adopt end to end: runtime first, plan, approval and writing on a branch", async () => {
     const root = await repo({
       ...FIXTURES["node-simple"],
-      "README.md": "# Juego\n\nUn juego de plataformas.\n",
+      "README.md": "# Game\n\nA platform game.\n",
     });
     const head = git(root, ["rev-parse", "HEAD"]);
     const p = new ScriptedPrompter({ approve: "apply" });
@@ -132,14 +132,14 @@ describe("asistente interactivo (T-19, T-21)", () => {
     expect(p.asked[0]).toBe("Q-00");
     expect(p.asked[1]).toBe("Q-01");
     expect(p.asked).toContain("Q-08");
-    expect(p.asked).not.toContain("Q-06"); // usuarios solo en init
+    expect(p.asked).not.toContain("Q-06"); // users only on init
     expect(git(root, ["branch", "--show-current"])).toBe("forja/adopt");
     expect(git(root, ["rev-parse", "HEAD"])).toBe(head);
 
     const m = JSON.parse(await read(root, "forja.json"));
     expect(m.project).toEqual({
-      name: "juego",
-      domain: "Un juego de plataformas.",
+      name: "game",
+      domain: "A platform game.",
     });
     expect(m.commands).toEqual({
       test: "npm test",
@@ -152,18 +152,17 @@ describe("asistente interactivo (T-19, T-21)", () => {
       "name: physics-dev",
     );
     expect(
-      JSON.parse(await read(root, ".forja/diagnostico.json"))
-        .diagnosticoVersion,
+      JSON.parse(await read(root, ".forja/diagnosis.json")).diagnosisVersion,
     ).toBe(1);
-    // RNF-14: con todo detectado, pocas preguntas.
+    // RNF-14: with everything detected, few questions.
     expect(p.asked.length).toBeLessThanOrEqual(10);
   });
 
-  it("init en directorio vacío crea git y escribe en la rama actual", async () => {
+  it("init in an empty directory creates git and writes on the current branch", async () => {
     const root = await repo({}, { git: false });
     const p = new ScriptedPrompter({
-      "Q-05": "Agenda de citas para clínicas",
-      "Q-06": "recepción; médicos",
+      "Q-05": "Appointment scheduling for clinics",
+      "Q-06": "front desk; doctors",
       approve: "apply",
     });
     const r = await wizard(root, p);
@@ -172,10 +171,10 @@ describe("asistente interactivo (T-19, T-21)", () => {
     expect(git(root, ["branch", "--show-current"])).toBe("main");
     const m = JSON.parse(await read(root, "forja.json"));
     expect(m.commands.test).toBe("npm test");
-    expect(await read(root, "SPEC.md")).toContain("recepción");
+    expect(await read(root, "SPEC.md")).toContain("front desk");
   });
 
-  it("cancelar en cualquier pregunta no escribe nada", async () => {
+  it("cancelling at any question writes nothing", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const before = await hashTree(root);
     for (const at of ["Q-00", "Q-05", "Q-08", "approve"]) {
@@ -188,12 +187,12 @@ describe("asistente interactivo (T-19, T-21)", () => {
     expect(await hashTree(root)).toBe(before);
   });
 
-  it("ver diff y editar respuestas antes de aprobar", async () => {
+  it("view diff and edit answers before approving", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const p = new ScriptedPrompter(
       {
         approve: ["diff", "edit", "apply"],
-        "Q-05": ["primera", "segunda versión"],
+        "Q-05": ["first", "second version"],
       },
       { sequences: ["approve", "Q-05"] },
     );
@@ -201,13 +200,13 @@ describe("asistente interactivo (T-19, T-21)", () => {
     expect(r.code).toBe(0);
     expect(r.out.join("")).toContain("+++ b/AGENTS.md");
     expect(JSON.parse(await read(root, "forja.json")).project.domain).toBe(
-      "segunda versión",
+      "second version",
     );
   });
 
-  it("cambios sin commit: Q-14 cancela por defecto", async () => {
+  it("uncommitted changes: Q-14 cancels by default", async () => {
     const root = await repo(FIXTURES["node-simple"]);
-    await writeFile(path.join(root, "src", "main.ts"), "cambio\n");
+    await writeFile(path.join(root, "src", "main.ts"), "change\n");
     const before = await hashTree(root);
     const p = new ScriptedPrompter({});
     const r = await wizard(root, p);
@@ -216,7 +215,7 @@ describe("asistente interactivo (T-19, T-21)", () => {
     expect(await hashTree(root)).toBe(before);
   });
 
-  it("init en directorio con archivos: error de uso", async () => {
+  it("init in a directory with files: usage error", async () => {
     const root = await repo({ "a.txt": "x" });
     const r = await wizard(root, new ScriptedPrompter({}), "init");
     expect(r.code).toBe(2);
@@ -224,8 +223,8 @@ describe("asistente interactivo (T-19, T-21)", () => {
   });
 });
 
-describe("modo no interactivo (T-22)", () => {
-  it("sin TTY ni --answers: error con los campos obligatorios", async () => {
+describe("non-interactive mode (T-22)", () => {
+  it("without TTY or --answers: error listing the required fields", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const b = io();
     const code = await main(["adopt"], {
@@ -238,7 +237,7 @@ describe("modo no interactivo (T-22)", () => {
     void root;
   });
 
-  it("--answers muestra el plan; --approve con el hash escribe; hash viejo no", async () => {
+  it("--answers shows the plan; --approve with the hash writes; an old hash does not", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const dir = await mkdtemp(path.join(tmpdir(), "forja-ans-"));
     roots.push(dir);
@@ -249,7 +248,7 @@ describe("modo no interactivo (T-22)", () => {
         answersVersion: 1,
         runtime: "claude-code",
         mode: "adopt",
-        domain: "juego de plataformas",
+        domain: "platform game",
       }),
     );
     const cwd = process.cwd();
@@ -289,14 +288,14 @@ describe("modo no interactivo (T-22)", () => {
       ).toBe(0);
       expect(git(root, ["branch", "--show-current"])).toBe("forja/adopt");
       expect(JSON.parse(await read(root, "forja.json")).project.domain).toBe(
-        "juego de plataformas",
+        "platform game",
       );
     } finally {
       process.chdir(cwd);
     }
   });
 
-  it("opencode todavía no", async () => {
+  it("opencode not yet", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const dir = await mkdtemp(path.join(tmpdir(), "forja-ans-"));
     roots.push(dir);

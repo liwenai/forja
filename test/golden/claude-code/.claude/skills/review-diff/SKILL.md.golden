@@ -1,17 +1,17 @@
 ---
 name: review-diff
-description: "Revisa los cambios actuales del repositorio sin modificar nada."
+description: "Reviews the repository's current changes without modifying anything."
 context: fork
 agent: qa-reviewer
 ---
-Revisa únicamente los cambios siguientes y entrega hallazgos con archivo y línea. No edites archivos, no ejecutes comandos y no propongas commits.
+Review only the following changes and report findings with file and line. Do not edit files, run commands or propose commits.
 
-Estado del árbol:
+Tree status:
 
 !`git status --short`
 
-Diff de archivos rastreados:
+Diff of tracked files:
 
 !`git diff`
 
-Si el diff está vacío, revisa los archivos no rastreados del estado y dilo explícitamente.
+If the diff is empty, review the untracked files from the status and say so explicitly.

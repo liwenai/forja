@@ -1,12 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://forja.dev/schema/diagnostico.schema.json",
-  "title": "diagnostico.json",
-  "description": "Resultado del diagnóstico en solo lectura de forja adopt (SPEC §7.2 ①). Nunca contiene valores de secretos.",
+  "$id": "https://forja.dev/schema/diagnosis.schema.json",
+  "title": "diagnosis.json",
+  "description": "Read-only diagnosis result of forja adopt (SPEC §7.2 ①). Never contains secret values.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "diagnosticoVersion",
+    "diagnosisVersion",
     "forjaVersion",
     "treeHash",
     "stack",
@@ -18,7 +18,7 @@
     "secrets"
   ],
   "properties": {
-    "diagnosticoVersion": { "const": 1 },
+    "diagnosisVersion": { "const": 1 },
     "forjaVersion": { "type": "string" },
     "treeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "stack": {

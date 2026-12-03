@@ -1,9 +1,10 @@
 /**
- * Cómo se integra cada archivo generado con lo que ya existe en el repo (SPEC §5, §6.4):
- * - markers: Markdown con bloques forja:core / forja:user → fusión por bloques.
- * - owned:   archivo del núcleo, propiedad de Forja → se reemplaza si no se editó a mano.
- * - seed:    contenido del proyecto → solo se crea si no existe; nunca se toca después.
- * - settings: JSON de configuración del runtime → unión con lo que ya hay.
+ * How each generated file is combined with what already exists in the repo (SPEC §5, §6.4):
+ * - markers: Markdown with forja:core / forja:user blocks → block merge.
+ * - owned:   core file owned by Forja → replaced unless edited by hand.
+ * - seed:    project content → created only if missing; never touched afterwards.
+ * - settings: runtime configuration JSON → union with what is there.
+ * - mcp:     `.mcp.json` → adds missing servers, keeps the user's.
  */
 export type Ownership = "markers" | "owned" | "seed" | "settings" | "mcp";
 

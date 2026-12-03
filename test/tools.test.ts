@@ -23,7 +23,7 @@ function manifest(
   optional: string[] = ["context7", "codegraph", "mempalace", "rtk"],
 ): ForjaManifest {
   return {
-    framework: { version: "0.1.0", language: "es" },
+    framework: { version: "0.1.0", language: "en" },
     project: { name: "demo", domain: "demo" },
     stack: { languages: ["typescript"], packageManager: "npm" },
     commands,
@@ -54,8 +54,8 @@ const extras = { today: "2026-12-03" };
 const tmp = mkdtempSync(path.join(tmpdir(), "forja-tools-"));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
-describe("herramientas opcionales en Claude Code", () => {
-  it(".mcp.json con Context7, CodeGraph y MemPalace (RTK no es MCP)", async () => {
+describe("optional tools in Claude Code", () => {
+  it(".mcp.json with Context7, CodeGraph and MemPalace (RTK is not MCP)", async () => {
     const files = await generateClaudeCode(manifest(), extras);
     const mcp = files.find((f) => f.path === ".mcp.json");
     expect(mcp?.ownership).toBe("mcp");
@@ -72,7 +72,7 @@ describe("herramientas opcionales en Claude Code", () => {
     });
   });
 
-  it("sin herramientas: ni .mcp.json ni herramientas MCP en los subagentes", async () => {
+  it("without tools: no .mcp.json and no MCP tools in the subagents", async () => {
     const files = await generateClaudeCode(manifest([]), extras);
     expect(files.some((f) => f.path === ".mcp.json")).toBe(false);
     expect(
@@ -89,7 +89,7 @@ describe("herramientas opcionales en Claude Code", () => {
     ).toBe(false);
   });
 
-  it("especialista de solo lectura: sin Edit ni Write", async () => {
+  it("read-only specialist: no Edit or Write", async () => {
     const m = manifest([]);
     m.roles.push({
       id: "game-designer",
@@ -105,7 +105,7 @@ describe("herramientas opcionales en Claude Code", () => {
     );
   });
 
-  it("cada subagente recibe solo sus herramientas MCP", async () => {
+  it("each subagent gets only its MCP tools", async () => {
     const files = await generateClaudeCode(manifest(), extras);
     const tools = (id: string) =>
       String(
@@ -127,7 +127,7 @@ describe("herramientas opcionales en Claude Code", () => {
     }
   });
 
-  it("settings: servidores pre-aprobados, MCP de lectura permitidos, escrituras de MemPalace no", () => {
+  it("settings: pre-approved servers, read-only MCP allowed, MemPalace writes not", () => {
     const s = buildClaudeSettings(manifest());
     expect(s.enabledMcpjsonServers).toEqual([
       "context7",
@@ -149,7 +149,7 @@ describe("herramientas opcionales en Claude Code", () => {
     ).toBe(false);
   });
 
-  it("settings: variantes RTK de lo permitido; push y commit por RTK igual que sin RTK", () => {
+  it("settings: RTK variants of what is allowed; push and commit through RTK same as without RTK", () => {
     const s = buildClaudeSettings(manifest());
     expect(s.permissions?.allow).toEqual(
       expect.arrayContaining([
@@ -171,7 +171,7 @@ describe("herramientas opcionales en Claude Code", () => {
     ]);
   });
 
-  it("forja-guard evalúa el comando real detrás de RTK", () => {
+  it("forja-guard evaluates the real command behind RTK", () => {
     const m = manifest();
     const bash = (command: string, agent?: string) =>
       decide(
@@ -193,13 +193,13 @@ describe("herramientas opcionales en Claude Code", () => {
     expect(bash("rtk docker push img")).toBe("deny");
   });
 
-  it("plan: .mcp.json existente se fusiona sin pisar servidores de la persona", async () => {
+  it("plan: an existing .mcp.json is merged without overwriting the person's servers", async () => {
     const root = await makeFixture(
       {
         ".mcp.json": JSON.stringify({
           mcpServers: {
             linear: { type: "http", url: "https://mcp.linear.app/mcp" },
-            context7: { type: "http", url: "https://otro" },
+            context7: { type: "http", url: "https://other" },
           },
         }),
       },
@@ -219,27 +219,27 @@ describe("herramientas opcionales en Claude Code", () => {
         "linear",
         "mempalace",
       ]);
-      expect(servers.context7.url).toBe("https://otro");
+      expect(servers.context7.url).toBe("https://other");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it("tools.md explica la activación de cada herramienta elegida", async () => {
+  it("tools.md explains how to set up each chosen tool", async () => {
     const files = await generateClaudeCode(manifest(), extras);
     const md =
       files.find((f) => f.path === "docs/framework/tools.md")?.content ?? "";
     expect(md).toContain("codegraph init");
     expect(md).toContain("mempalace init");
-    expect(md).toContain("`rtk git push` está tan prohibido como `git push`");
+    expect(md).toContain("`rtk git push` is as forbidden as `git push`");
     expect(md).toContain("enabledMcpjsonServers");
     const none = (await generateClaudeCode(manifest([]), extras)).find(
       (f) => f.path === "docs/framework/tools.md",
     )?.content;
-    expect(none).not.toContain("## Activación");
+    expect(none).not.toContain("## Setup");
   });
 
-  it("detección en PATH", () => {
+  it("PATH detection", () => {
     const bin = path.join(tmp, "bin");
     rmSync(bin, { recursive: true, force: true });
     mkdirSync(bin);
@@ -256,8 +256,8 @@ describe("herramientas opcionales en Claude Code", () => {
   });
 });
 
-describe("herramientas: doctor y asistente", () => {
-  it("marco con las 4 herramientas: doctor verde; servidor MCP borrado → DOC-08", async () => {
+describe("tools: doctor and wizard", () => {
+  it("framework with the 4 tools: doctor green; deleted MCP server → DOC-08", async () => {
     const { applyPlan } = await import("../src/plan/apply.js");
     const { runDoctor } = await import("../src/doctor/index.js");
     const { CONTEXT_PATH, stringifyContext } = await import(
@@ -305,14 +305,14 @@ describe("herramientas: doctor y asistente", () => {
       writeFileSync(p, JSON.stringify(j));
       const after = await runDoctor(root);
       expect(after.findings.map((f) => f.message)).toContain(
-        "faltan servidores MCP de forja.json: codegraph",
+        "missing MCP servers from forja.json: codegraph",
       );
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
   });
 
-  it("asistente: preselecciona las herramientas instaladas", async () => {
+  it("wizard: preselects the installed tools", async () => {
     const { runAdopt } = await import("../src/commands/adopt.js");
     const { ScriptedPrompter } = await import("../src/wizard/prompter.js");
     const { readFileSync } = await import("node:fs");

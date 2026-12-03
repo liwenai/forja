@@ -44,7 +44,7 @@ function claudeAgent(
   const tools = [
     ...capabilities.flatMap((c) => {
       const t = TOOLS[c as Capability];
-      if (!t) throw new Error(`capacidad desconocida en ${id}: ${c}`);
+      if (!t) throw new Error(`unknown capability in ${id}: ${c}`);
       return t;
     }),
     ...extraTools,
@@ -71,8 +71,8 @@ function claudeSkill(
 export class GenerationError extends Error {}
 
 /**
- * Archivos del marco para Claude Code (SPEC §5, §7.6). Determinista: misma entrada → mismos bytes.
- * No escribe nada; el plan decide qué se crea, fusiona o respeta.
+ * Framework files for Claude Code (SPEC §5, §7.6). Deterministic: same input → same bytes.
+ * Writes nothing; the plan decides what is created, merged or kept.
  */
 export async function generateClaudeCode(
   m: ForjaManifest,
@@ -81,7 +81,7 @@ export async function generateClaudeCode(
   const valid = validateManifest(m, coreRoleDefaults(m.commands));
   if (!valid.ok) {
     throw new GenerationError(
-      `forja.json inválido: ${valid.issues.map((i) => `${i.path} ${i.message}`).join("; ")}`,
+      `invalid forja.json: ${valid.issues.map((i) => `${i.path} ${i.message}`).join("; ")}`,
     );
   }
   const ctx = buildTemplateContext(m, extras);
@@ -131,7 +131,7 @@ export async function generateClaudeCode(
       if (qaId)
         add(`.claude/skills/${qaId}/SKILL.md`, render(src, ctx), "seed");
     } else if (rel !== "agents/_specialist.md") {
-      throw new GenerationError(`plantilla del núcleo sin destino: ${rel}`);
+      throw new GenerationError(`core template without a destination: ${rel}`);
     }
   }
 
@@ -184,7 +184,7 @@ export async function generateClaudeCode(
   const seen = new Set<string>();
   for (const f of files) {
     if (seen.has(f.path))
-      throw new GenerationError(`ruta generada dos veces: ${f.path}`);
+      throw new GenerationError(`path generated twice: ${f.path}`);
     seen.add(f.path);
   }
   return files.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));

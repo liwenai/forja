@@ -1,11 +1,11 @@
 {
   "framework": {
     "version": "0.1.0",
-    "language": "es"
+    "language": "en"
   },
   "project": {
-    "name": "juego",
-    "domain": "Juego de plataformas en el navegador"
+    "name": "game",
+    "domain": "Browser platform game"
   },
   "stack": {
     "languages": []
@@ -61,7 +61,7 @@
     {
       "id": "physics-dev",
       "kind": "specialist",
-      "description": "Física",
+      "description": "Physics",
       "permissions": {
         "write": [
           "src/physics/**"
@@ -75,7 +75,7 @@
     {
       "id": "levels-dev",
       "kind": "specialist",
-      "description": "Niveles",
+      "description": "Levels",
       "permissions": {
         "write": [
           "src/levels/**"
@@ -85,7 +85,7 @@
     }
   ],
   "qaChecklists": [
-    "juego-qa"
+    "game-qa"
   ],
   "runtimes": [
     "claude-code"

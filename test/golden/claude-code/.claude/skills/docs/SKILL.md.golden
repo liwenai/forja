@@ -1,11 +1,11 @@
 ---
 name: docs
-description: "Consulta documentación técnica actual con Context7."
-argument-hint: "<biblioteca y pregunta>"
+description: "Looks up current technical documentation with Context7."
+argument-hint: "<library and question>"
 ---
-Investiga $ARGUMENTS usando Context7.
+Research $ARGUMENTS using Context7.
 
-1. Resuelve el ID de la biblioteca y consulta con una pregunta concreta.
-2. Parte de la versión instalada en el proyecto; si Context7 no la ofrece, usa la más cercana y dilo.
-3. Devuelve respuesta corta, ejemplo si aporta, biblioteca y versión consultadas, y fuentes.
-4. Si Context7 no cubre el tema, dilo; no inventes documentación. No modifiques archivos.
+1. Resolve the library ID and query it with a specific question.
+2. Start from the version installed in the project; if Context7 does not have it, use the closest one and say so.
+3. Return a short answer, an example if useful, the library and version consulted, and the sources.
+4. If Context7 does not cover the topic, say so; do not invent documentation. Do not modify files.

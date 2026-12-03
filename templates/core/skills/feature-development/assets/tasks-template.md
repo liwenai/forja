@@ -1,11 +1,11 @@
-# Tareas — FEAT-NNNN
+# Tasks — FEAT-NNNN
 
-| Estado | ID | Tarea | Escritor | Depende de | Criterio | Evidencia |
+| Status | ID | Task | Writer | Depends on | Criterion | Evidence |
 |---|---|---|---|---|---|---|
-| [ ] | FT-01 | <Tarea acotada> | <rol> | — | CA-01 | |
-| [ ] | FT-02 | <Tarea acotada> | <rol> | FT-01 | CA-02 | |
+| [ ] | FT-01 | <Focused task> | <role> | — | CA-01 | |
+| [ ] | FT-02 | <Focused task> | <role> | FT-01 | CA-02 | |
 
-## Notas
+## Notes
 
-- Un solo escritor por archivo.
-- Cada tarea se marca `[x]` solo con evidencia real: `` `<comando>` → exit <código> · <fecha> · sha <commit> ``.
+- One writer per file.
+- Each task is marked `[x]` only with real evidence: `` `<command>` → exit <code> · <date> · sha <commit> ``.

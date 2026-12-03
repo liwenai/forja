@@ -14,9 +14,9 @@ import {
   Writer,
 } from "../src/core/writer.js";
 
-// Valores falsos construidos en ejecución: no aparecen literales en el repo (evita alertas de escáneres).
+// Fake values built at runtime: they never appear as literals in the repo (avoids scanner alerts).
 const FAKE_AWS = ["AKIA", "Q7ZK3M2N", "X4V8R1PT"].join("");
-const FAKE_GENERIC = ["s3cr3t", "Valor", "Real", "42"].join("");
+const FAKE_GENERIC = ["s3cr3t", "Value", "Real", "42"].join("");
 
 let root: string;
 
@@ -35,7 +35,7 @@ async function put(rel: string, content: string): Promise<void> {
 }
 
 describe("paths", () => {
-  it("normaliza a rutas con /", () => {
+  it("normalizes to paths with /", () => {
     expect(toRepoPath(root, path.join(root, "a", "b.md"))).toBe("a/b.md");
   });
 
@@ -47,17 +47,17 @@ describe("paths", () => {
     ["."],
     [""],
     ["a\0b"],
-  ])("resolveInside rechaza %j", (p) => {
+  ])("resolveInside rejects %j", (p) => {
     expect(() => resolveInside(root, p)).toThrow();
   });
 
-  it("resolveInside acepta rutas internas y barras invertidas", () => {
+  it("resolveInside accepts internal paths and backslashes", () => {
     expect(resolveInside(root, "a\\b.md")).toBe(path.join(root, "a", "b.md"));
   });
 });
 
 describe("hashTree", () => {
-  it("es estable e independiente del orden de creación", async () => {
+  it("is stable and independent of creation order", async () => {
     await put("b.txt", "2");
     await put("a/x.txt", "1");
     const h1 = await hashTree(root);
@@ -72,7 +72,7 @@ describe("hashTree", () => {
     }
   });
 
-  it("cambia si cambia un byte o una ruta", async () => {
+  it("changes if a byte or a path changes", async () => {
     await put("a.txt", "1");
     const h1 = await hashTree(root);
     await put("a.txt", "2");
@@ -82,7 +82,7 @@ describe("hashTree", () => {
     expect(await hashTree(root)).not.toBe(h2);
   });
 
-  it("ignora .git y node_modules", async () => {
+  it("ignores .git and node_modules", async () => {
     await put("a.txt", "1");
     const h1 = await hashTree(root);
     await put(".git/HEAD", "ref");
@@ -94,7 +94,7 @@ describe("hashTree", () => {
 describe("Writer", () => {
   const plan: Plan = {
     files: [
-      { path: "AGENTS.md", action: "create", content: "# núcleo\n" },
+      { path: "AGENTS.md", action: "create", content: "# core\n" },
       {
         path: ".claude/agents/qa-reviewer.md",
         action: "create",
@@ -104,7 +104,7 @@ describe("Writer", () => {
     ],
   };
 
-  it("sin plan aprobado no escribe nada", async () => {
+  it("without an approved plan nothing is written", async () => {
     const before = await hashTree(root);
     expect(() => Writer.approve(root, plan, undefined)).toThrow(
       UnapprovedPlanError,
@@ -112,44 +112,44 @@ describe("Writer", () => {
     expect(await hashTree(root)).toBe(before);
   });
 
-  it("rechaza un plan modificado después de aprobarlo", () => {
+  it("rejects a plan modified after approval", () => {
     const approved = planHash(plan);
     const tampered: Plan = {
       files: plan.files.map((f) =>
-        f.path === "AGENTS.md" ? { ...f, content: "otro" } : f,
+        f.path === "AGENTS.md" ? { ...f, content: "other" } : f,
       ),
     };
     expect(() => Writer.approve(root, tampered, approved)).toThrow(
-      /cambió desde su aprobación/,
+      /changed since it was approved/,
     );
   });
 
-  it("rechaza rutas fuera del repo aunque el hash coincida", () => {
+  it("rejects paths outside the repo even if the hash matches", () => {
     const evil: Plan = {
-      files: [{ path: "../fuera.md", action: "create", content: "x" }],
+      files: [{ path: "../outside.md", action: "create", content: "x" }],
     };
     expect(() => Writer.approve(root, evil, planHash(evil))).toThrow(
-      /fuera del repositorio/,
+      /outside the repository/,
     );
   });
 
-  it("escribe create/merge y respeta respect", async () => {
-    await put("README.md", "mío");
+  it("writes create/merge and honors respect", async () => {
+    await put("README.md", "mine");
     const written = await Writer.approve(root, plan, planHash(plan)).apply();
     expect(written).toEqual(["AGENTS.md", ".claude/agents/qa-reviewer.md"]);
     expect(await readFile(path.join(root, "AGENTS.md"), "utf8")).toBe(
-      "# núcleo\n",
+      "# core\n",
     );
-    expect(await readFile(path.join(root, "README.md"), "utf8")).toBe("mío");
+    expect(await readFile(path.join(root, "README.md"), "utf8")).toBe("mine");
   });
 
-  it("el hash no depende del orden de los archivos", () => {
+  it("the hash does not depend on file order", () => {
     expect(planHash({ files: [...plan.files].reverse() })).toBe(planHash(plan));
   });
 });
 
 describe("sessionDir", () => {
-  it("vive fuera del repo y es estable por repo", async () => {
+  it("lives outside the repo and is stable per repo", async () => {
     const a = await sessionDir(root);
     const b = await sessionDir(root);
     expect(a).toBe(b);
@@ -158,26 +158,26 @@ describe("sessionDir", () => {
     await rm(a, { recursive: true, force: true });
   });
 
-  it("se niega a crear el temporal dentro del repo", async () => {
+  it("refuses to create the temp folder inside the repo", async () => {
     await expect(sessionDir(root, root)).rejects.toThrow(
-      /dentro del repositorio/,
+      /inside the repository/,
     );
   });
 });
 
-describe("salida y redacción", () => {
-  it("NO_COLOR desactiva el color incluso con TTY", () => {
+describe("output and redaction", () => {
+  it("NO_COLOR disables color even with a TTY", () => {
     expect(shouldUseColor({ NO_COLOR: "1" }, true)).toBe(false);
     expect(shouldUseColor({}, false)).toBe(false);
     expect(shouldUseColor({}, true)).toBe(true);
     expect(shouldUseColor({ FORCE_COLOR: "1" }, false)).toBe(true);
   });
 
-  it("sin color no emite secuencias ANSI", () => {
+  it("without color no ANSI sequences are emitted", () => {
     let buf = "";
     const out = new Output({ color: false, write: (t) => (buf += t) });
-    out.line(out.style("verde", "green"));
-    expect(buf).toBe("verde\n");
+    out.line(out.style("green", "green"));
+    expect(buf).toBe("green\n");
   });
 
   it.each([
@@ -192,17 +192,17 @@ describe("salida y redacción", () => {
       ].join(" "),
     ],
     [`xoxb-${"1".repeat(20)}`],
-  ])("redacta %s", (secret) => {
-    const out = redact(`valor: ${secret} fin`);
+  ])("redacts %s", (secret) => {
+    const out = redact(`value: ${secret} end`);
     expect(out).not.toContain(secret);
     expect(out).toContain(REDACTED);
   });
 
-  it("redacta asignaciones genéricas conservando el nombre", () => {
+  it("redacts generic assignments keeping the name", () => {
     expect(redact(`API_KEY=${FAKE_GENERIC}`)).toBe(`API_KEY=${REDACTED}`);
   });
 
-  it("Output redacta siempre", () => {
+  it("Output always redacts", () => {
     let buf = "";
     new Output({ color: false, write: (t) => (buf += t) }).line(
       `token ${FAKE_AWS}`,

@@ -1,7 +1,7 @@
 {
   "name": "forjacli",
   "version": "0.1.0",
-  "description": "Instala y mantiene un marco de desarrollo agéntico gobernado (specs, subagentes con permisos mínimos, puertas de calidad, evidencia).",
+  "description": "Installs and maintains a governed agentic development framework (specs, least-privilege subagents, quality gates, evidence) for Claude Code, OpenCode and Codex.",
   "type": "module",
   "bin": {
     "forja": "dist/cli.js"
@@ -47,6 +47,8 @@
   },
   "keywords": [
     "claude-code",
+    "opencode",
+    "codex",
     "agents",
     "subagents",
     "spec-driven",

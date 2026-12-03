@@ -1,43 +1,43 @@
 # Plan — FEAT-NNNN
 
-- **Estado:** borrador | aprobado
-- **Responsable:** architect
+- **Status:** draft | approved
+- **Owner:** architect
 - **Spec:** `SPEC.md`
-- **Fecha:**
+- **Date:**
 
-## Enfoque técnico
+## Technical approach
 
-<Resumen de la solución y alternativas descartadas.>
+<Summary of the solution and rejected alternatives.>
 
-## Archivos afectados
+## Affected files
 
-| Archivo | Cambio | Escritor |
+| File | Change | Writer |
 |---|---|---|
-| `src/...` | <Qué cambia> | <especialista u orquestador> |
+| `src/...` | <What changes> | <specialist or orchestrator> |
 
-## Datos y contratos
+## Data and contracts
 
-<Estado nuevo, formatos, interfaces, migraciones o "ninguno".>
+<New state, formats, interfaces, migrations or "none".>
 
-## Impacto y dependencias
+## Impact and dependencies
 
-- <Módulos, tareas o funcionalidades afectadas.>
-- <Dependencias externas o herramientas.>
+- <Affected modules, tasks or features.>
+- <External dependencies or tools.>
 
-## Pruebas
+## Tests
 
-| Criterio | Prueba |
+| Criterion | Test |
 |---|---|
-| CA-01 | <test unitario / integración / manual> |
+| CA-01 | <unit / integration / manual test> |
 
-## Despliegue y rollback
+## Deployment and rollback
 
-- <Cómo se publica y cómo se revierte.>
+- <How it is released and how it is reverted.>
 
-## Riesgos
+## Risks
 
-- <Riesgo, probabilidad, impacto y mitigación.>
+- <Risk, likelihood, impact and mitigation.>
 
-## Decisiones que requieren aprobación
+## Decisions that need approval
 
-- [ ] <Decisión de alcance, arquitectura, dependencia o seguridad.>
+- [ ] <Scope, architecture, dependency or security decision.>

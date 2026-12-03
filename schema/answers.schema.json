@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://forja.dev/schema/answers.schema.json",
   "title": "answers.json",
-  "description": "Respuestas de la entrevista (asistente CLI, skill /forja o --answers). SPEC §7.0.",
+  "description": "Interview answers (CLI wizard, /forja skill or --answers). SPEC §7.0.",
   "type": "object",
   "additionalProperties": false,
   "required": ["answersVersion", "runtime", "mode", "domain"],
@@ -14,7 +14,7 @@
       "const": 1
     },
     "runtime": {
-      "enum": ["claude-code", "opencode"]
+      "enum": ["claude-code", "opencode", "codex"]
     },
     "mode": {
       "enum": ["init", "adopt"]

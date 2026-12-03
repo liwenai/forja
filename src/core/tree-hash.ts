@@ -6,8 +6,8 @@ import { toRepoPath } from "./paths.js";
 const SKIP_DIRS = new Set([".git", "node_modules"]);
 
 /**
- * Hash SHA-256 estable del árbol de trabajo: rutas (con `/`) y contenido de archivos y enlaces.
- * Ignora `.git` y `node_modules`. Mismo árbol → mismo hash en cualquier SO (RNF-02).
+ * Stable SHA-256 hash of the working tree: paths (with `/`) and the content of files and links.
+ * Ignores `.git` and `node_modules`. Same tree → same hash on any OS (RNF-02).
  */
 export async function hashTree(root: string): Promise<string> {
   const entries: string[] = [];

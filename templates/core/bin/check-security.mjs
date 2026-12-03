@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Forja · Puerta 2 · chequeo de seguridad determinista (SPEC §9.2, RF-27).
-// Sin dependencias. Revisa las líneas añadidas respecto a HEAD (o --base <ref>) y los
-// archivos nuevos sin rastrear:
-//   - secretos (solo informa archivo, línea y tipo; nunca el valor)
-//   - archivos .env añadidos
-//   - si cambiaron dependencias, ejecuta commands.audit de forja.json
-// Falso positivo: añade el comentario `forja-allow-secret` en esa línea.
-// Salida: 0 sin hallazgos · 1 hallazgos · 2 error de entorno.
+// Forja · Gate 2 · deterministic security check (SPEC §9.2, RF-27).
+// No dependencies. Checks the lines added since HEAD (or --base <ref>) and
+// new untracked files:
+//   - secrets (reports only file, line and kind; never the value)
+//   - added .env files
+//   - if dependencies changed, runs commands.audit from forja.json
+// False positive: add the comment `forja-allow-secret` on that line.
+// Exit: 0 no findings · 1 findings · 2 environment error.
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -69,24 +69,24 @@ function main() {
   try {
     root = git(["rev-parse", "--show-toplevel"]).trim();
   } catch {
-    console.error("check-security: no es un repositorio git");
+    console.error("check-security: not a git repository");
     return 2;
   }
   process.chdir(root);
 
   let base = baseIdx >= 0 ? argv[baseIdx + 1] : "HEAD";
   if (!base) {
-    console.error("check-security: falta el valor de --base");
+    console.error("check-security: missing value for --base");
     return 2;
   }
   try {
     git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
   } catch {
     if (baseIdx >= 0) {
-      console.error(`check-security: referencia desconocida: ${base}`);
+      console.error(`check-security: unknown reference: ${base}`);
       return 2;
     }
-    base = EMPTY_TREE; // repo sin commits
+    base = EMPTY_TREE; // repo without commits
   }
 
   const findings = [];
@@ -145,26 +145,26 @@ function main() {
       audit = null;
     }
     if (!audit) {
-      console.log(`aviso: cambiaron dependencias (${depsChanged.join(", ")}) y forja.json no define commands.audit`);
+      console.log(`warning: dependencies changed (${depsChanged.join(", ")}) and forja.json does not define commands.audit`);
     } else {
       const [cmd, ...args] = audit.split(/\s+/);
-      console.log(`dependencias cambiadas: ejecutando ${audit}`);
+      console.log(`dependencies changed: running ${audit}`);
       const r = spawnSync(cmd, args, { stdio: "inherit", shell: process.platform === "win32" });
       if (r.status !== 0) {
         auditFailed = true;
-        console.log(`auditoría de dependencias: exit ${r.status ?? "?"}`);
+        console.log(`dependency audit: exit ${r.status ?? "?"}`);
       }
     }
   }
 
   findings.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line));
-  for (const f of findings) console.log(`${f.file}:${f.line} posible secreto (${f.kind})`);
+  for (const f of findings) console.log(`${f.file}:${f.line} possible secret (${f.kind})`);
 
   if (findings.length || auditFailed) {
-    console.log(`Puerta 2 · seguridad: ROJO (${findings.length} hallazgo(s)${auditFailed ? ", auditoría fallida" : ""})`);
+    console.log(`Gate 2 · security: RED (${findings.length} finding(s)${auditFailed ? ", audit failed" : ""})`);
     return 1;
   }
-  console.log("Puerta 2 · seguridad: verde");
+  console.log("Gate 2 · security: green");
   return 0;
 }
 

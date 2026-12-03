@@ -1,40 +1,40 @@
-# Verificación — FEAT-NNNN
+# Verification — FEAT-NNNN
 
 - **Commit:** <SHA>
-- **Fecha:**
-- **Verificador:** orquestador / qa-reviewer / security-auditor / persona
+- **Date:**
+- **Verifier:** orchestrator / qa-reviewer / security-auditor / person
 
-## Criterios y evidencia
+## Criteria and evidence
 
-| Criterio | Evidencia (comando, archivo:línea o captura) | Resultado |
+| Criterion | Evidence (command, file:line or screenshot) | Result |
 |---|---|---|
-| CA-01 | <Evidencia real> | cumple / no cumple / no verificable |
+| CA-01 | <Real evidence> | met / not met / not verifiable |
 
-## Puerta 2 · Determinista
+## Gate 2 · Deterministic
 
 ```text
-<comando de tests>          → exit <código>
-<comando de build>          → exit <código>
-git diff --check            → exit <código>
-node .forja/bin/check-security.mjs → exit <código>
+<test command>              → exit <code>
+<build command>             → exit <code>
+git diff --check            → exit <code>
+node .forja/bin/check-security.mjs → exit <code>
 ```
 
-## Prueba manual
+## Manual test
 
-<Qué se probó, en qué entorno y qué se observó.>
+<What was tested, in which environment and what was observed.>
 
-## Puerta 3 · QA
+## Gate 3 · QA
 
-<Veredicto de qa-reviewer y hallazgos.>
+<qa-reviewer verdict and findings.>
 
-## Puerta 4 · Seguridad (solo Critical)
+## Gate 4 · Security (Critical only)
 
-<Veredicto de security-auditor.>
+<security-auditor verdict.>
 
-## Riesgos residuales
+## Residual risks
 
-- <Riesgo aceptado y por qué.>
+- <Accepted risk and why.>
 
-## Veredicto
+## Verdict
 
-<Aprobado / rechazado / bloqueado, con la evidencia que lo sustenta.>
+<Approved / rejected / blocked, with the evidence that supports it.>

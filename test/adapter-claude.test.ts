@@ -19,8 +19,8 @@ const commands = {
 
 function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
   return {
-    framework: { version: "0.1.0", language: "es" },
-    project: { name: "tienda", domain: "tienda en línea de café" },
+    framework: { version: "0.1.0", language: "en" },
+    project: { name: "shop", domain: "online coffee shop" },
     stack: { languages: ["typescript"], packageManager: "npm" },
     commands,
     roles: [
@@ -35,17 +35,17 @@ function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
       {
         id: "api-dev",
         kind: "specialist" as const,
-        description: "Endpoints y lógica de pedidos",
+        description: "Order endpoints and logic",
         permissions: { write: ["src/api/**"], bash: ["npm test"] },
       },
       {
         id: "copy-writer",
         kind: "specialist" as const,
-        description: "Textos de la interfaz",
+        description: "Interface copy",
         permissions: { write: ["src/i18n/**"], bash: [] },
       },
     ],
-    qaChecklists: ["tienda-qa"],
+    qaChecklists: ["shop-qa"],
     runtimes: ["claude-code"],
     ...overrides,
   };
@@ -53,18 +53,18 @@ function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
 
 const extras = {
   today: "2026-12-02",
-  criticalRules: ["Nunca guardar datos de tarjeta"],
+  criticalRules: ["Never store card data"],
 };
 const files = await generateClaudeCode(manifest(), extras);
 const byPath = new Map(files.map((f) => [f.path, f]));
 const get = (p: string) => {
   const f = byPath.get(p);
-  if (!f) throw new Error(`falta ${p}`);
+  if (!f) throw new Error(`missing ${p}`);
   return f;
 };
 
-describe("adaptador Claude Code (T-13)", () => {
-  it("genera el árbol esperado con su tipo de integración", () => {
+describe("Claude Code adapter (T-13)", () => {
+  it("generates the expected tree with its integration type", () => {
     expect(Object.fromEntries(files.map((f) => [f.path, f.ownership]))).toEqual(
       {
         ".claude/agents/api-dev.md": "seed",
@@ -86,7 +86,7 @@ describe("adaptador Claude Code (T-13)", () => {
         ".claude/skills/qa/SKILL.md": "owned",
         ".claude/skills/review-diff/SKILL.md": "owned",
         ".claude/skills/spec/SKILL.md": "owned",
-        ".claude/skills/tienda-qa/SKILL.md": "seed",
+        ".claude/skills/shop-qa/SKILL.md": "seed",
         ".forja/bin/check-security.mjs": "owned",
         "AGENTS.md": "markers",
         "CLAUDE.md": "markers",
@@ -101,14 +101,14 @@ describe("adaptador Claude Code (T-13)", () => {
     );
   });
 
-  it("CLAUDE.md importa AGENTS.md en la primera línea y define al orquestador", () => {
+  it("CLAUDE.md imports AGENTS.md on the first line and defines the orchestrator", () => {
     const c = get("CLAUDE.md").content;
     expect(c.split("\n")[0]).toBe("@AGENTS.md");
-    expect(c).toContain("Esta sesión es el orquestador");
+    expect(c).toContain("This session is the orchestrator");
     expect(parseDocument(c).issues).toEqual([]);
   });
 
-  it("subagentes: tools mínimos, sin Agent, model inherit", () => {
+  it("subagents: minimal tools, no Agent, model inherit", () => {
     const tools = (p: string) => parseNeutral(get(p).content).frontmatter.tools;
     expect(tools(".claude/agents/qa-reviewer.md")).toBe("Read, Glob, Grep");
     expect(tools(".claude/agents/requirement-analyst.md")).toBe(
@@ -132,7 +132,7 @@ describe("adaptador Claude Code (T-13)", () => {
     }
   });
 
-  it("skills de revisión corren en el subagente qa-reviewer", () => {
+  it("review skills run in the qa-reviewer subagent", () => {
     for (const id of ["qa", "check", "review-diff"]) {
       const fm = parseNeutral(
         get(`.claude/skills/${id}/SKILL.md`).content,
@@ -144,11 +144,11 @@ describe("adaptador Claude Code (T-13)", () => {
       get(".claude/skills/spec/SKILL.md").content,
     ).frontmatter;
     expect(spec.context).toBeUndefined();
-    expect(spec["argument-hint"]).toBe("<requerimiento en lenguaje natural>");
+    expect(spec["argument-hint"]).toBe("<request in natural language>");
     expect(get(".claude/skills/spec/SKILL.md").content).toContain("$ARGUMENTS");
   });
 
-  it("/docs solo con Context7", async () => {
+  it("/docs only with Context7", async () => {
     expect(byPath.has(".claude/skills/docs/SKILL.md")).toBe(false);
     const withC7 = await generateClaudeCode(
       manifest({ tools: { optional: ["context7"] } }),
@@ -159,15 +159,15 @@ describe("adaptador Claude Code (T-13)", () => {
     );
   });
 
-  it("forja.json generado es el manifiesto", () => {
+  it("generated forja.json is the manifest", () => {
     expect(JSON.parse(get("forja.json").content)).toEqual(manifest());
   });
 
-  it("es determinista", async () => {
+  it("is deterministic", async () => {
     expect(await generateClaudeCode(manifest(), extras)).toEqual(files);
   });
 
-  it("rechaza un manifiesto que amplía permisos del núcleo", async () => {
+  it("rejects a manifest that widens core permissions", async () => {
     const m = manifest();
     const qa = m.roles.find((r) => r.id === "qa-reviewer");
     qa?.permissions.write.push("src/**");
@@ -180,14 +180,14 @@ describe("adaptador Claude Code (T-13)", () => {
 describe("settings.json (T-14)", () => {
   const s = buildClaudeSettings(manifest());
 
-  it("commit en ask, push y deploy en deny", () => {
+  it("commit in ask, push and deploy in deny", () => {
     expect(s.permissions?.ask).toEqual(["Bash(git commit *)"]);
     expect(s.permissions?.deny).toContain("Bash(git push *)");
     expect(s.permissions?.deny).toContain("Bash(npm publish *)");
     expect(s.permissions?.allow).not.toContain("Bash(git commit *)");
   });
 
-  it("allow con comandos del proyecto, git de lectura, Puerta 2 y shell de roles", () => {
+  it("allow with project commands, read-only git, Gate 2 and role shell", () => {
     expect(s.permissions?.allow).toEqual(
       expect.arrayContaining([
         "Bash(npm test)",
@@ -203,7 +203,7 @@ describe("settings.json (T-14)", () => {
     );
   });
 
-  it("registra forja-guard en PreToolUse para escrituras y Bash", () => {
+  it("registers forja-guard in PreToolUse for writes and Bash", () => {
     expect(s.hooks?.PreToolUse).toEqual([
       {
         matcher: "Edit|Write|MultiEdit|NotebookEdit|Bash",
@@ -211,7 +211,7 @@ describe("settings.json (T-14)", () => {
           {
             type: "command",
             command:
-              // biome-ignore lint/suspicious/noTemplateCurlyInString: literal intencional
+              // biome-ignore lint/suspicious/noTemplateCurlyInString: intentional literal
               'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/forja-guard.mjs"',
           },
         ],
@@ -219,7 +219,7 @@ describe("settings.json (T-14)", () => {
     ]);
   });
 
-  it("fusión: conserva lo del usuario y es idempotente", () => {
+  it("merge: keeps the user's settings and is idempotent", () => {
     const user = {
       model: "opus",
       permissions: { allow: ["Bash(make dev)"], defaultMode: "acceptEdits" },
@@ -227,7 +227,7 @@ describe("settings.json (T-14)", () => {
         PreToolUse: [
           {
             matcher: "Bash",
-            hooks: [{ type: "command", command: "./mi-hook.sh" }],
+            hooks: [{ type: "command", command: "./my-hook.sh" }],
           },
         ],
       },
@@ -236,7 +236,7 @@ describe("settings.json (T-14)", () => {
     expect(once.model).toBe("opus");
     expect(once.permissions?.defaultMode).toBe("acceptEdits");
     expect(once.permissions?.allow?.[0]).toBe("Bash(make dev)");
-    expect(once.hooks?.PreToolUse?.[0]?.hooks[0]?.command).toBe("./mi-hook.sh");
+    expect(once.hooks?.PreToolUse?.[0]?.hooks[0]?.command).toBe("./my-hook.sh");
     expect(once.hooks?.PreToolUse).toHaveLength(2);
     expect(mergeClaudeSettings(once, s)).toEqual(once);
   });

@@ -9,8 +9,8 @@ export const SKILL_SOURCE = fileURLToPath(
 );
 
 /**
- * `forja skill install`: copia la skill /forja (T-27) a `~/.claude/skills/forja/` o, con `--project`,
- * a `.claude/skills/forja/` del directorio actual. No sobrescribe una versión distinta sin `--force`.
+ * `forja skill install`: copies the /forja skill (T-27) to `~/.claude/skills/forja/` or, with `--project`,
+ * to `.claude/skills/forja/` in the current directory. Does not overwrite a different version without `--force`.
  */
 export async function installSkill(opts: {
   project: boolean;
@@ -27,22 +27,22 @@ export async function installSkill(opts: {
   try {
     existing = await readFile(target, "utf8");
   } catch {
-    /* no existe */
+    /* missing */
   }
   if (existing === content) {
-    opts.out(`La skill /forja ya está instalada en ${target}\n`);
+    opts.out(`The /forja skill is already installed at ${target}\n`);
     return ExitCode.Ok;
   }
   if (existing !== null && !opts.force) {
     opts.err(
-      `forja: ${target} existe con otro contenido; usa --force para reemplazarlo\n`,
+      `forja: ${target} exists with different content; use --force to replace it\n`,
     );
     return ExitCode.Usage;
   }
   await mkdir(path.dirname(target), { recursive: true });
   await writeFile(target, content);
   opts.out(
-    `Skill /forja instalada en ${target}\nAbre Claude Code y escribe /forja para adoptar el marco con una entrevista.\n`,
+    `/forja skill installed at ${target}\nOpen Claude Code and type /forja to adopt the framework through an interview.\n`,
   );
   return ExitCode.Ok;
 }

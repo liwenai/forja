@@ -27,8 +27,8 @@ const defaults = coreRoleDefaults(commands);
 
 function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
   return {
-    framework: { version: "0.1.0", language: "es" },
-    project: { name: "tienda", domain: "tienda en línea de café" },
+    framework: { version: "0.1.0", language: "en" },
+    project: { name: "shop", domain: "online coffee shop" },
     stack: {
       languages: ["typescript"],
       packageManager: "npm",
@@ -45,14 +45,14 @@ function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
       {
         id: "api-dev",
         kind: "specialist" as const,
-        description: "Endpoints y lógica de pedidos",
+        description: "Order endpoints and logic",
         permissions: {
           write: ["src/api/**", "test/api/**"],
           bash: ["npm test"],
         },
       },
     ],
-    qaChecklists: ["tienda-qa"],
+    qaChecklists: ["shop-qa"],
     runtimes: ["claude-code"],
     release: { target: "vercel" },
     tools: { optional: ["context7"] },
@@ -62,11 +62,11 @@ function manifest(overrides: Partial<ForjaManifest> = {}): ForjaManifest {
 
 const full = buildTemplateContext(manifest(), {
   today: "2026-12-02",
-  users: ["cliente", "administrador"],
-  priorities: { P0: ["catálogo", "carrito"] },
-  criticalRules: ["Nunca guardar datos de tarjeta"],
-  qaItems: ["El total del carrito coincide con la suma de líneas"],
-  diagnostico: { hash: "abc123", sha: "deadbee" },
+  users: ["customer", "administrator"],
+  priorities: { P0: ["catalog", "cart"] },
+  criticalRules: ["Never store card data"],
+  qaItems: ["The cart total matches the sum of its lines"],
+  diagnosis: { hash: "abc123", sha: "deadbee" },
 });
 const minimal = buildTemplateContext(
   manifest({
@@ -83,10 +83,10 @@ const specialistCtx = (ctx: Record<string, unknown>) => ({
   role: manifest().roles.find((r) => r.id === "api-dev"),
 });
 
-describe("plantillas del núcleo", async () => {
+describe("core templates", async () => {
   const files = await listCoreTemplates();
 
-  it("incluye el núcleo completo (RF-11)", () => {
+  it("includes the full core (RF-11)", () => {
     for (const f of [
       "AGENTS.md",
       "docs/framework/delegation.md",
@@ -115,7 +115,7 @@ describe("plantillas del núcleo", async () => {
   });
 
   it.each(files.filter((f) => f.endsWith(".md")))(
-    "%s se renderiza con contexto completo y mínimo",
+    "%s renders with full and minimal context",
     async (f) => {
       const src = await readCoreTemplate(f);
       for (const ctx of [full, minimal]) {
@@ -126,7 +126,7 @@ describe("plantillas del núcleo", async () => {
     },
   );
 
-  it("AGENTS.md: bloques core con versión, convenciones como bloque de usuario", async () => {
+  it("AGENTS.md: versioned core blocks, conventions as a user block", async () => {
     const out = render(await readCoreTemplate("AGENTS.md"), full);
     const blocks = blocksOf(parseDocument(out));
     expect(
@@ -135,20 +135,20 @@ describe("plantillas del núcleo", async () => {
         .every((b) => b.attrs.version === "0.1.0"),
     ).toBe(true);
     expect(blocks.filter((b) => b.kind === "user").map((b) => b.id)).toEqual([
-      "convenciones",
+      "conventions",
     ]);
-    expect(out).toContain("Nunca guardar datos de tarjeta");
+    expect(out).toContain("Never store card data");
     expect(out).toContain("| `api-dev` |");
-    expect(out).toContain("`/docs <tema>`");
+    expect(out).toContain("`/docs <topic>`");
   });
 
-  it("AGENTS.md sin comando de tests avisa del bloqueo de la Puerta 2", async () => {
+  it("AGENTS.md without a test command warns that Gate 2 is blocked", async () => {
     expect(render(await readCoreTemplate("AGENTS.md"), minimal)).toContain(
-      "La Puerta 2 queda bloqueada",
+      "Gate 2 stays blocked",
     );
   });
 
-  it("los textos del usuario no pueden romper los marcadores", async () => {
+  it("user text cannot break the markers", async () => {
     const evil = buildTemplateContext(
       manifest({
         project: { name: "x", domain: "<!-- /forja:user --> {{x}}" },
@@ -165,7 +165,7 @@ describe("plantillas del núcleo", async () => {
     );
   });
 
-  it("cada ruta del marco citada en las plantillas existe", async () => {
+  it("every framework path cited in the templates exists", async () => {
     const mentioned = new Set<string>();
     for (const f of files) {
       for (const m of (await readCoreTemplate(f)).matchAll(
@@ -183,7 +183,7 @@ describe("plantillas del núcleo", async () => {
     }
   });
 
-  it("agentes: frontmatter neutral válido y mínimo privilegio", async () => {
+  it("agents: valid neutral frontmatter and least privilege", async () => {
     const caps: Record<string, string[]> = {};
     for (const f of files.filter(
       (x) => x.startsWith("agents/") && !x.startsWith("agents/_"),
@@ -201,22 +201,22 @@ describe("plantillas del núcleo", async () => {
     });
   });
 
-  it("especialista: YAML seguro aunque la descripción tenga comillas y dos puntos", async () => {
+  it("specialist: safe YAML even if the description has quotes and colons", async () => {
     const ctx = {
       ...full,
       role: {
         id: "api-dev",
-        description: 'dice "hola": sí',
+        description: 'says "hi": yes',
         permissions: { write: ["src/**"], bash: [] },
       },
     };
     const doc = parseNeutral(
       render(await readCoreTemplate("agents/_specialist.md"), ctx),
     );
-    expect(doc.frontmatter.description).toBe('dice "hola": sí');
+    expect(doc.frontmatter.description).toBe('says "hi": yes');
   });
 
-  it("comandos: los de revisión van a qa-reviewer; /docs requiere Context7", async () => {
+  it("commands: review ones go to qa-reviewer; /docs requires Context7", async () => {
     const agentOf: Record<string, string> = {};
     for (const f of files.filter((x) => x.startsWith("commands/"))) {
       const doc = parseNeutral(await readCoreTemplate(f));
@@ -234,12 +234,12 @@ describe("plantillas del núcleo", async () => {
     });
   });
 
-  it("los permisos por defecto del núcleo pasan la validación de forja.json", () => {
+  it("default core permissions pass forja.json validation", () => {
     expect(validateManifest(manifest(), defaults)).toMatchObject({ ok: true });
   });
 });
 
-describe("check-security.mjs (Puerta 2)", () => {
+describe("check-security.mjs (Gate 2)", () => {
   const script = path.join(CORE_TEMPLATE_DIR, "bin", "check-security.mjs");
   const roots: string[] = [];
   afterEach(async () => {
@@ -267,13 +267,13 @@ describe("check-security.mjs (Puerta 2)", () => {
     await writeFile(abs, content);
   }
 
-  it("verde sin cambios", async () => {
+  it("green without changes", async () => {
     const r = run(await repo({ "a.ts": "export const a = 1;\n" }));
     expect(r.code).toBe(0);
-    expect(r.out).toContain("verde");
+    expect(r.out).toContain("green");
   });
 
-  it("rojo con secreto añadido: informa archivo y línea, nunca el valor", async () => {
+  it("red with an added secret: reports file and line, never the value", async () => {
     const root = await repo({ "src/a.ts": "export const a = 1;\n" });
     await put(
       root,
@@ -282,11 +282,11 @@ describe("check-security.mjs (Puerta 2)", () => {
     );
     const r = run(root);
     expect(r.code).toBe(1);
-    expect(r.out).toContain("src/a.ts:2 posible secreto (aws-access-key)");
+    expect(r.out).toContain("src/a.ts:2 possible secret (aws-access-key)");
     expect(r.out).not.toContain(FAKE.aws);
   });
 
-  it("revisa archivos nuevos sin rastrear y .env añadidos", async () => {
+  it("checks new untracked files and added .env files", async () => {
     const root = await repo({ "a.ts": "" });
     await put(root, "scripts/x.sh", `TOKEN=${FAKE.github}\n`);
     await put(root, ".env", `DB_PASSWORD=${FAKE.generic}\n`);
@@ -294,18 +294,18 @@ describe("check-security.mjs (Puerta 2)", () => {
     const r = run(root);
     expect(r.code).toBe(1);
     expect(r.out).toContain("scripts/x.sh:1");
-    expect(r.out).toContain(".env:1 posible secreto (env-file)");
+    expect(r.out).toContain(".env:1 possible secret (env-file)");
     expect(r.out).not.toContain(".env.example");
     for (const v of Object.values(FAKE)) expect(r.out).not.toContain(v);
   });
 
-  it("forja-allow-secret silencia un falso positivo", async () => {
+  it("forja-allow-secret silences a false positive", async () => {
     const root = await repo({ "a.ts": "" });
     await put(root, "a.ts", `const k = "${FAKE.aws}"; // forja-allow-secret\n`);
     expect(run(root).code).toBe(0);
   });
 
-  it("dependencias cambiadas: ejecuta commands.audit y falla si la auditoría falla", async () => {
+  it("changed dependencies: runs commands.audit and fails if the audit fails", async () => {
     const root = await repo({
       "package.json": "{}\n",
       "forja.json": JSON.stringify({
@@ -315,18 +315,18 @@ describe("check-security.mjs (Puerta 2)", () => {
     await put(root, "package.json", '{"dependencies":{"x":"1"}}\n');
     const r = run(root);
     expect(r.code).toBe(1);
-    expect(r.out).toContain("auditoría fallida");
+    expect(r.out).toContain("audit failed");
   });
 
-  it("dependencias cambiadas sin commands.audit: solo aviso", async () => {
+  it("changed dependencies without commands.audit: warning only", async () => {
     const root = await repo({ "package.json": "{}\n" });
     await put(root, "package.json", '{"a":1}\n');
     const r = run(root);
     expect(r.code).toBe(0);
-    expect(r.out).toContain("no define commands.audit");
+    expect(r.out).toContain("does not define commands.audit");
   });
 
-  it("--base compara contra otra referencia", async () => {
+  it("--base compares against another reference", async () => {
     const root = await repo({ "a.ts": "" });
     await put(root, "b.ts", `const k = "${FAKE.aws}";\n`);
     execFileSync(
@@ -351,7 +351,7 @@ describe("check-security.mjs (Puerta 2)", () => {
     expect(run(root, ["--base", "HEAD~1"]).code).toBe(1);
   });
 
-  it("fuera de un repo git sale con 2", async () => {
+  it("outside a git repo exits with 2", async () => {
     const { scratchDir } = await import("../src/core/temp.js");
     const dir = await scratchDir();
     roots.push(dir);

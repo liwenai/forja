@@ -6,10 +6,10 @@ import { resolveInside } from "./paths.js";
 export type PlanAction = "create" | "merge" | "respect";
 
 export interface PlannedFile {
-  /** Ruta relativa al repo, con `/`. */
+  /** Repo-relative path, with `/`. */
   path: string;
   action: PlanAction;
-  /** Contenido final. Vacío para `respect`. */
+  /** Final content. Empty for `respect`. */
   content: string;
 }
 
@@ -17,7 +17,7 @@ export interface Plan {
   files: PlannedFile[];
 }
 
-/** Hash del plan: cambia si cambia cualquier byte de cualquier archivo o acción (RF-05). */
+/** Plan hash: changes if any byte of any file or action changes (RF-05). */
 export function planHash(plan: Plan): string {
   const h = createHash("sha256");
   const sorted = [...plan.files].sort((a, b) =>
@@ -39,9 +39,9 @@ export class UnapprovedPlanError extends Error {
 }
 
 /**
- * Única vía de escritura en el repo del usuario. Exige un plan aprobado cuyo hash coincida
- * con el que la persona aprobó, y solo escribe los archivos de ese plan (RF-06, RNF-03).
- * Nunca borra archivos.
+ * The only way to write to the user's repo. Requires an approved plan whose hash matches
+ * the one the person approved, and writes only the files in that plan (RF-06, RNF-03).
+ * Never deletes files.
  */
 export class Writer {
   private constructor(
@@ -55,24 +55,24 @@ export class Writer {
     approvedHash: string | undefined,
   ): Writer {
     if (!approvedHash)
-      throw new UnapprovedPlanError("no hay plan aprobado: no se escribe nada");
+      throw new UnapprovedPlanError("no approved plan: nothing is written");
     const actual = planHash(plan);
     if (actual !== approvedHash) {
       throw new UnapprovedPlanError(
-        `el plan cambió desde su aprobación (aprobado ${approvedHash.slice(0, 12)}, actual ${actual.slice(0, 12)})`,
+        `the plan changed since it was approved (approved ${approvedHash.slice(0, 12)}, current ${actual.slice(0, 12)})`,
       );
     }
     const seen = new Set<string>();
     for (const f of plan.files) {
       resolveInside(root, f.path);
       if (seen.has(f.path))
-        throw new UnapprovedPlanError(`ruta duplicada en el plan: ${f.path}`);
+        throw new UnapprovedPlanError(`duplicate path in the plan: ${f.path}`);
       seen.add(f.path);
     }
     return new Writer(root, plan);
   }
 
-  /** Escribe los archivos `create` y `merge`. Devuelve las rutas escritas. */
+  /** Writes the `create` and `merge` files. Returns the written paths. */
   async apply(): Promise<string[]> {
     const written: string[] = [];
     for (const f of this.plan.files) {

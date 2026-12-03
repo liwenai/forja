@@ -8,7 +8,7 @@ import {
 
 export const GUARD_PATH = ".claude/hooks/forja-guard.mjs";
 export const GUARD_COMMAND =
-  // biome-ignore lint/suspicious/noTemplateCurlyInString: variable de entorno que expande Claude Code
+  // biome-ignore lint/suspicious/noTemplateCurlyInString: environment variable expanded by Claude Code
   'node "${CLAUDE_PROJECT_DIR}/.claude/hooks/forja-guard.mjs"';
 export const GUARD_MATCHER = "Edit|Write|MultiEdit|NotebookEdit|Bash";
 
@@ -38,7 +38,7 @@ const READ_ONLY_GIT = [
 ];
 const SECURITY_CHECK = "node .forja/bin/check-security.mjs";
 
-/** Regla Bash exacta y con argumentos: `Bash(npm test)`, `Bash(npm test *)`. */
+/** Exact Bash rule and with arguments: `Bash(npm test)`, `Bash(npm test *)`. */
 function bashRules(cmd: string): string[] {
   const c = cmd.trim();
   if (c.endsWith(" *") || c.endsWith(":*")) return [`Bash(${c})`];
@@ -48,8 +48,8 @@ function bashRules(cmd: string): string[] {
 const unique = (xs: string[]): string[] => [...new Set(xs)];
 
 /**
- * `.claude/settings.json` derivado de forja.json (SPEC §7.6, T-14).
- * Los permisos de settings son globales a la sesión; lo específico de cada rol lo aplica forja-guard.
+ * `.claude/settings.json` derived from forja.json (SPEC §7.6, T-14).
+ * Settings permissions are session-wide; forja-guard enforces what is specific to each role.
  */
 export function buildClaudeSettings(m: ForjaManifest): ClaudeSettings {
   const commandList = [
@@ -113,8 +113,8 @@ function isForjaGroup(g: HookGroup): boolean {
 }
 
 /**
- * Une settings existentes con los de Forja sin quitar nada del usuario: añade reglas que falten
- * y reemplaza solo el grupo de hooks de forja-guard. Orden estable para que sea idempotente.
+ * Merges existing settings with Forja's without removing anything of the user's: adds missing rules
+ * and replaces only the forja-guard hook group. Stable order so it is idempotent.
  */
 export function mergeClaudeSettings(
   existing: ClaudeSettings | null,

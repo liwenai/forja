@@ -1,11 +1,11 @@
 import path from "node:path";
 import type { ForjaManifest, Role } from "../core/manifest.js";
 import { coreRoleDefaults } from "../core-content/index.js";
-import type { Diagnostico } from "../diagnose/index.js";
+import type { Diagnosis } from "../diagnose/index.js";
 import type { ContextExtras } from "../templates/context.js";
 import { toId } from "./suggest.js";
 
-/** Versión del contenido del núcleo (independiente de la versión de la CLI). */
+/** Version of the core content (independent of the CLI version). */
 export const FRAMEWORK_VERSION = "0.1.0";
 
 export type Runtime = "claude-code" | "opencode" | "codex";
@@ -53,10 +53,10 @@ export function defaultAudit(
 
 type Cmd = "test" | "build" | "lint" | "audit";
 
-/** Comando final: respuesta explícita (null = ninguno) o, si no hay, lo detectado. */
+/** Final command: explicit answer (null = none) or, if absent, the detected one. */
 function command(
   a: Answers,
-  d: Diagnostico | null,
+  d: Diagnosis | null,
   k: Cmd,
   pm: string | undefined,
 ): string | undefined {
@@ -67,16 +67,16 @@ function command(
   return d?.commands[k]?.command;
 }
 
-/** Runtimes que forja.json ya admite; Codex aún no tiene adaptador. */
+/** Runtimes forja.json already supports; Codex has no adapter yet. */
 function manifestRuntime(r: Runtime): "claude-code" | "opencode" {
-  if (r === "codex") throw new Error("Codex todavía no está soportado");
+  if (r === "codex") throw new Error("Codex is not supported yet");
   return r;
 }
 
-/** answers.json (+ diagnóstico) → forja.json y datos extra de las plantillas. */
+/** answers.json (+ diagnosis) → forja.json and extra template data. */
 export function answersToManifest(
   a: Answers,
-  d: Diagnostico | null,
+  d: Diagnosis | null,
   root: string,
   today: string,
 ): { manifest: ForjaManifest; extras: ContextExtras } {
@@ -111,7 +111,7 @@ export function answersToManifest(
   }));
 
   const manifest: ForjaManifest = {
-    framework: { version: FRAMEWORK_VERSION, language: "es" },
+    framework: { version: FRAMEWORK_VERSION, language: "en" },
     project: { name, domain: a.domain.trim() },
     stack: {
       languages: stack.languages,
@@ -122,7 +122,7 @@ export function answersToManifest(
     roles: [...core, ...specialists],
     qaChecklists: [a.qaChecklist ?? `${toId(name)}-qa`],
     runtimes: [manifestRuntime(a.runtime)],
-    ...(a.releaseTarget && a.releaseTarget !== "ninguno"
+    ...(a.releaseTarget && a.releaseTarget !== "none"
       ? { release: { target: a.releaseTarget } }
       : {}),
     ...(a.optionalTools?.length
@@ -135,15 +135,15 @@ export function answersToManifest(
     users: a.users ?? [],
     priorities: a.priorities ?? {},
     criticalRules: a.criticalRules ?? [],
-    diagnostico: d ? { hash: d.treeHash.slice(0, 12) } : null,
+    diagnosis: d ? { hash: d.treeHash.slice(0, 12) } : null,
   };
   return { manifest, extras };
 }
 
-/** Ruta del contexto persistido del asistente. */
+/** Path of the persisted wizard context. */
 export const CONTEXT_PATH = ".forja/context.json";
 
-/** Contexto persistido: solo lo que influye en archivos gestionados (sin fecha ni diagnóstico). */
+/** Persisted context: only what affects managed files (no date or diagnosis). */
 export function stringifyContext(x: ContextExtras): string {
   const keep = {
     users: x.users ?? [],

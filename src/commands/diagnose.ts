@@ -1,10 +1,10 @@
 import { redact } from "../core/redact.js";
-import type { Diagnostico } from "../diagnose/index.js";
+import type { Diagnosis } from "../diagnose/index.js";
 
 const dash = "—";
 
-/** Bloque "Detectado" del asistente (SPEC §7.0). */
-export function formatDiagnostico(d: Diagnostico): string {
+/** The wizard's "Detected" block (SPEC §7.0). */
+export function formatDiagnosis(d: Diagnosis): string {
   const stack = [
     d.stack.languages.join(", ") || dash,
     d.stack.packageManager,
@@ -17,31 +17,31 @@ export function formatDiagnostico(d: Diagnostico): string {
     return `${k}: ${c ? `${c.command}${c.confidence === "low" ? " (?)" : ""}` : dash}`;
   };
   const ci = d.ci.length
-    ? `${[...new Set(d.ci.map((c) => c.provider))].join(", ")} (${d.ci.length} archivo${d.ci.length > 1 ? "s" : ""})`
+    ? `${[...new Set(d.ci.map((c) => c.provider))].join(", ")} (${d.ci.length} file${d.ci.length > 1 ? "s" : ""})`
     : dash;
   const agents = d.agentConfig.length
     ? d.agentConfig.map((a) => a.path).join(", ")
     : dash;
   const git = d.git.isRepo
-    ? `rama ${d.git.branch ?? "(sin rama)"} · ${d.git.dirty?.length ?? 0} archivo(s) sin commit`
-    : "no es un repositorio git";
+    ? `branch ${d.git.branch ?? "(no branch)"} · ${d.git.dirty?.length ?? 0} uncommitted file(s)`
+    : "not a git repository";
 
   const lines = [
-    "Detectado",
+    "Detected",
     `  Stack       ${stack}${d.stack.monorepo ? " · monorepo" : ""}`,
-    `  Comandos    ${cmd("test")} · ${cmd("build")} · ${cmd("lint")}`,
+    `  Commands    ${cmd("test")} · ${cmd("build")} · ${cmd("lint")}`,
     `  CI          ${ci}`,
     `  Release     ${d.releaseHints.join(", ") || dash}`,
-    `  Agentes     ${agents}`,
-    `  Docs        ${d.docs.length} archivo(s)`,
+    `  Agents      ${agents}`,
+    `  Docs        ${d.docs.length} file(s)`,
     `  Git         ${git}`,
   ];
   if (d.secrets.length) {
-    lines.push(`  ⚠ Secretos  ${d.secrets.length} posible(s):`);
+    lines.push(`  ⚠ Secrets   ${d.secrets.length} possible:`);
     for (const s of d.secrets.slice(0, 10))
       lines.push(`              ${s.file}:${s.line} (${s.kind})`);
     if (d.secrets.length > 10)
-      lines.push(`              … y ${d.secrets.length - 10} más`);
+      lines.push(`              … and ${d.secrets.length - 10} more`);
   }
   return redact(`${lines.join("\n")}\n`);
 }

@@ -1,54 +1,54 @@
-# FEAT-NNNN: <título>
+# FEAT-NNNN: <title>
 
-- **Estado:** borrador | aprobada | implementada | verificada
-- **Nivel:** Feature | Critical
-- **Responsable:** requirement-analyst
-- **Fecha:**
-- **Requerimiento original:** "<texto del usuario>"
+- **Status:** draft | approved | implemented | verified
+- **Level:** Feature | Critical
+- **Owner:** requirement-analyst
+- **Date:**
+- **Original request:** "<user's text>"
 
-## Objetivo
+## Goal
 
-<Qué necesidad resuelve, en una o dos frases.>
+<What need it solves, in one or two sentences.>
 
-## Contexto y alcance
+## Context and scope
 
-<Qué incluye y qué no. Enlaza RF/RNF de `SPEC.md` si aplica.>
+<What is included and what is not. Link RF/RNF from `SPEC.md` if applicable.>
 
-## Actores
+## Actors
 
-- <Actor y qué puede hacer.>
+- <Actor and what they can do.>
 
-## Estados y flujo
+## States and flow
 
-- <Estado inicial → transiciones → estado final.>
+- <Initial state → transitions → final state.>
 
-## Reglas
+## Rules
 
-- <Regla observable.>
+- <Observable rule.>
 
-## Requisitos
+## Requirements
 
-| ID | Requisito | Tipo | Prioridad | En `SPEC.md` |
+| ID | Requirement | Type | Priority | In `SPEC.md` |
 |---|---|---|---|---|
-| RF-NN | <Qué debe hacer el producto> | funcional | P0 | <RF-NN existente, o «nuevo»> |
-| RNF-NN | <Restricción de calidad, seguridad o rendimiento> | no funcional | P0 | <RNF-NN existente, o «nuevo»> |
+| RF-NN | <What the product must do> | functional | P0 | <existing RF-NN, or «new»> |
+| RNF-NN | <Quality, security or performance constraint> | non-functional | P0 | <existing RNF-NN, or «new»> |
 
-Los requisitos nuevos llevan ID provisional con letra (`RF-A`, `RNF-A`…); tras la Puerta 1 el orquestador los registra en `SPEC.md` con el siguiente número libre y actualiza esta tabla y los CA.
+New requirements get a provisional ID with a letter (`RF-A`, `RNF-A`…); after Gate 1 the orchestrator registers them in `SPEC.md` with the next free number and updates this table and the CAs.
 
-## Criterios de aceptación
+## Acceptance criteria
 
-| ID | Requisito | Criterio verificable | Prueba prevista |
+| ID | Requirement | Verifiable criterion | Planned test |
 |---|---|---|---|
-| CA-01 | RF-NN | <Resultado observable> | <Test o comprobación> |
+| CA-01 | RF-NN | <Observable result> | <Test or check> |
 
-## Fuera de alcance
+## Out of scope
 
-- <Exclusión explícita.>
+- <Explicit exclusion.>
 
-## Preguntas pendientes
+## Open questions
 
-- [ ] <Ambigüedad que requiere decisión humana.>
+- [ ] <Ambiguity that needs a human decision.>
 
-## Riesgos y supuestos
+## Risks and assumptions
 
-- <Riesgo, impacto y mitigación.>
+- <Risk, impact and mitigation.>
