@@ -103,7 +103,7 @@ describe("escritura por rol", () => {
   });
 
   it("subagente no escribe fuera del proyecto ni con ../", () => {
-    expect(write("/etc/passwd", "api-dev").action).toBe("deny");
+    expect(write("/etc/hosts", "api-dev").action).toBe("deny");
     expect(write("src/api/../../../x", "api-dev").action).toBe("deny");
   });
 
