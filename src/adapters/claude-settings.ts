@@ -1,4 +1,10 @@
 import type { ForjaManifest } from "../core/manifest.js";
+import {
+  enabledMcpServers,
+  mcpAllowRules,
+  RTK_READ_ONLY,
+  rtkVariants,
+} from "./claude-tools.js";
 
 export const GUARD_PATH = ".claude/hooks/forja-guard.mjs";
 export const GUARD_COMMAND =
@@ -54,18 +60,28 @@ export function buildClaudeSettings(m: ForjaManifest): ClaudeSettings {
     m.commands.audit,
   ].filter((c): c is string => Boolean(c));
   const roleBash = m.roles.flatMap((r) => r.permissions.bash);
+  const enabled = new Set(m.tools?.optional ?? []);
+  const rtk = enabled.has("rtk");
+  const base = [...commandList, ...READ_ONLY_GIT, SECURITY_CHECK, ...roleBash];
   const allow = unique([
-    ...commandList.flatMap(bashRules),
-    ...READ_ONLY_GIT.flatMap(bashRules),
-    ...bashRules(SECURITY_CHECK),
-    ...roleBash.flatMap(bashRules),
+    ...base.flatMap(bashRules),
+    ...(rtk
+      ? [
+          ...unique(base.flatMap(rtkVariants)).flatMap(bashRules),
+          ...RTK_READ_ONLY.flatMap(bashRules),
+        ]
+      : []),
+    ...mcpAllowRules(enabled),
   ]);
+  const servers = enabledMcpServers(enabled);
   return {
+    ...(servers.length ? { enabledMcpjsonServers: servers } : {}),
     permissions: {
       allow,
-      ask: ["Bash(git commit *)"],
+      ask: ["Bash(git commit *)", ...(rtk ? ["Bash(rtk git commit *)"] : [])],
       deny: [
         "Bash(git push *)",
+        ...(rtk ? ["Bash(rtk git push *)"] : []),
         "Bash(git reset --hard *)",
         "Bash(git clean *)",
         "Bash(npm publish *)",
@@ -112,6 +128,15 @@ export function mergeClaudeSettings(
     perms[key] = unique([...mine, ...(generated.permissions?.[key] ?? [])]);
   }
   out.permissions = perms;
+  if (Array.isArray(generated.enabledMcpjsonServers)) {
+    const mine = Array.isArray(existing.enabledMcpjsonServers)
+      ? (existing.enabledMcpjsonServers as string[])
+      : [];
+    out.enabledMcpjsonServers = unique([
+      ...mine,
+      ...(generated.enabledMcpjsonServers as string[]),
+    ]);
+  }
 
   const hooks: Record<string, HookGroup[]> = { ...(existing.hooks ?? {}) };
   for (const [event, groups] of Object.entries(generated.hooks ?? {})) {

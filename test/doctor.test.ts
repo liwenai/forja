@@ -381,3 +381,189 @@ describe("forja doctor (T-23 a T-25)", () => {
     expect(r.ok).toBe(true);
   }, 30_000);
 });
+
+describe("doctor: más ramas", () => {
+  const msgs = async (root: string, id: CheckId) =>
+    (await runDoctor(root)).findings
+      .filter((f) => f.check === id)
+      .map((f) => f.message);
+
+  it("DOC-01: JSON roto y esquema inválido", async () => {
+    const root = await marcoSano();
+    await write(root, "forja.json", "{ roto");
+    expect((await msgs(root, "DOC-01"))[0]).toMatch(/JSON inválido/);
+    await write(
+      root,
+      "forja.json",
+      JSON.stringify({ framework: { version: "0.1.0" } }),
+    );
+    expect((await msgs(root, "DOC-01")).length).toBeGreaterThan(0);
+  });
+
+  it("DOC-05: allow prohibido en settings", async () => {
+    const root = await marcoSano();
+    await edit(root, ".claude/settings.json", (s) => {
+      const j = JSON.parse(s);
+      j.permissions.allow.push("Bash(git push origin main)", "Bash");
+      return JSON.stringify(j, null, 2);
+    });
+    expect(await msgs(root, "DOC-05")).toEqual([
+      "permiso demasiado amplio o prohibido en allow: Bash(git push origin main)",
+      "permiso demasiado amplio o prohibido en allow: Bash",
+    ]);
+  });
+
+  it("DOC-07: make, pnpm y sin package.json", async () => {
+    const root = await marcoSano();
+    await edit(root, "forja.json", (s) => {
+      const m = JSON.parse(s);
+      m.commands = {
+        test: "make test",
+        build: "pnpm compile",
+        lint: "make lint && npm run lint",
+      };
+      m.roles = m.roles.map(
+        (r: { id: string; permissions: { bash: string[] } }) =>
+          r.id === "security-auditor"
+            ? { ...r, permissions: { ...r.permissions, bash: [] } }
+            : r,
+      );
+      return JSON.stringify(m, null, 2);
+    });
+    await write(root, "Makefile", "test:\n\techo ok\n");
+    expect(await msgs(root, "DOC-07")).toEqual([
+      "commands.build «pnpm compile»: package.json no tiene el script «compile»",
+      "commands.lint «make lint && npm run lint»: el Makefile no tiene el target «lint»",
+    ]);
+    await rm(p(root, "package.json"));
+    await rm(p(root, "Makefile"));
+    expect(await msgs(root, "DOC-07")).toContain(
+      "commands.test «make test»: no hay Makefile",
+    );
+  });
+
+  it("DOC-08: settings sin hook ni reglas, archivo ausente y bloque de CLAUDE.md desincronizado", async () => {
+    const root = await marcoSano();
+    await write(
+      root,
+      ".claude/settings.json",
+      JSON.stringify({ permissions: { allow: [] } }),
+    );
+    await rm(p(root, ".claude/skills/qa/SKILL.md"));
+    // forja.json cambia (sin Context7 → con Context7): el bloque de CLAUDE.md sigue como en la base.
+    await edit(root, "forja.json", (s) => {
+      const m = JSON.parse(s);
+      m.tools = { optional: ["context7"] };
+      return JSON.stringify(m, null, 2);
+    });
+    const m = await msgs(root, "DOC-08");
+    expect(m).toContain("falta el hook PreToolUse de forja-guard");
+    expect(
+      m.some((x) => x.startsWith("faltan reglas en permissions.deny")),
+    ).toBe(true);
+    expect(m).toContain("falta; ejecuta forja adopt para regenerarlo");
+  });
+
+  it("DOC-08: núcleo igual a la base pero forja.json distinto → regenerar", async () => {
+    const root = await marcoSano();
+    await edit(root, "forja.json", (s) => {
+      const m = JSON.parse(s);
+      m.commands.test = "npm run lint";
+      return JSON.stringify(m, null, 2);
+    });
+    const m = await msgs(root, "DOC-08");
+    expect(m.some((x) => x.startsWith("no coincide con forja.json"))).toBe(
+      true,
+    );
+  });
+
+  it("DOC-08: sin .forja/context.json lo indica", async () => {
+    const root = await marcoSano();
+    await rm(p(root, CONTEXT_PATH));
+    expect(
+      (await msgs(root, "DOC-08")).some((x) =>
+        x.includes("falta .forja/context.json"),
+      ),
+    ).toBe(true);
+  });
+
+  it("DOC-13: skill con agent inexistente, sin frontmatter y name distinto", async () => {
+    const root = await marcoSano();
+    await edit(root, ".claude/skills/qa/SKILL.md", (s) =>
+      s.replace("agent: qa-reviewer", "agent: nadie"),
+    );
+    await write(root, ".claude/skills/suelta/SKILL.md", "sin frontmatter\n");
+    await write(
+      root,
+      ".claude/skills/otra/SKILL.md",
+      "---\nname: distinta\ndescription: x\n---\n",
+    );
+    await write(root, ".claude/skills/lista/SKILL.md", "---\n- a\n---\n");
+    const m = await msgs(root, "DOC-13");
+    expect(m).toContain("agent «nadie» no existe en .claude/agents/");
+    expect(m.some((x) => x.startsWith("falta el frontmatter"))).toBe(true);
+    expect(m).toContain("name «distinta» no coincide con «otra»");
+    expect(m).toContain("el frontmatter no es un mapa clave: valor");
+  });
+
+  it("DOC-03: duplicados y FEAT inexistente; DOC-04: evidencia mal formada; DOC-06: veredicto y sesión", async () => {
+    const root = await marcoSano();
+    await edit(root, "SPEC.md", (s) =>
+      s.replace("| RNF-90 |", "| RNF-90 | x | P0 |\n| RNF-90 |"),
+    );
+    await edit(root, "TASKS.md", (s) =>
+      s.replace(
+        "## Releases",
+        "- [ ] T-01 Repetida (FEAT-0042) · P1\n  - Evidencia: `npm test` → exit 2 · 2026-12-03 · sha abc1234\n\n## Releases",
+      ),
+    );
+    await edit(
+      root,
+      "TASKS.md",
+      (s) => `${s}| 2026-12-03 | ${"b".repeat(40)} | quizás |  |\n`,
+    );
+    const r = await runDoctor(root);
+    const by = (id: CheckId) =>
+      r.findings.filter((f) => f.check === id).map((f) => f.message);
+    expect(by("DOC-03")).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^RNF-90 duplicado/),
+        expect.stringMatching(/^T-01 duplicada/),
+        "T-01 cita FEAT-0042, que no existe en docs/specs/",
+      ]),
+    );
+    expect(by("DOC-04")).toEqual([
+      "T-01: evidencia inválida (el comando terminó con exit 2)",
+    ]);
+    expect(by("DOC-06")).toEqual([
+      "release sin veredicto válido: «quizás»",
+      "release sin sesión del auditor",
+    ]);
+  });
+
+  it("formato: avisos en verde y check que falla se informa", async () => {
+    const { formatDoctor } = await import("../src/doctor/index.js");
+    const text = formatDoctor({
+      doctorVersion: 1,
+      ok: true,
+      errors: 0,
+      warnings: 1,
+      findings: [
+        {
+          check: "DOC-12",
+          severity: "aviso",
+          file: "a.env",
+          line: 2,
+          message: "posible secreto",
+        },
+      ],
+    });
+    expect(text).toContain("! DOC-12");
+    expect(text).toContain("a.env:2  posible secreto");
+    expect(text).toContain("Resultado: verde (1 aviso)");
+    const root = await marcoSano();
+    await write(root, ".claude/agents/x.md", "---\nname: x\n---\n");
+    await rm(p(root, ".claude/agents/x.md"));
+    expect((await runDoctor(root)).ok).toBe(true);
+  });
+});

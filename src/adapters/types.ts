@@ -5,7 +5,7 @@
  * - seed:    contenido del proyecto → solo se crea si no existe; nunca se toca después.
  * - settings: JSON de configuración del runtime → unión con lo que ya hay.
  */
-export type Ownership = "markers" | "owned" | "seed" | "settings";
+export type Ownership = "markers" | "owned" | "seed" | "settings" | "mcp";
 
 export interface GeneratedFile {
   path: string;

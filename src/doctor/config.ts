@@ -227,7 +227,12 @@ export const checkDerived: Check = async (ctx) => {
 
   const generated = await generateClaudeCode(m, extras);
   for (const g of generated) {
-    if (!g.path.startsWith(".claude/") && g.path !== "CLAUDE.md") continue;
+    if (
+      !g.path.startsWith(".claude/") &&
+      g.path !== "CLAUDE.md" &&
+      g.path !== ".mcp.json"
+    )
+      continue;
     const existing = await ctx.read(g.path);
     const base = await ctx.read(`${BASE_DIR}/${g.path}`);
     if (existing === null) {
@@ -293,6 +298,24 @@ export const checkDerived: Check = async (ctx) => {
         h.hooks?.some((x) => x.command === GUARD_COMMAND),
       );
       if (!hooked) add(g.path, "falta el hook PreToolUse de forja-guard");
+    } else if (g.ownership === "mcp") {
+      let have: { mcpServers?: Record<string, unknown> };
+      try {
+        have = JSON.parse(existing) as typeof have;
+      } catch {
+        add(g.path, "JSON inválido");
+        continue;
+      }
+      const want = Object.keys(
+        (JSON.parse(g.content) as { mcpServers: Record<string, unknown> })
+          .mcpServers,
+      );
+      const missing = want.filter((n) => !have.mcpServers?.[n]);
+      if (missing.length)
+        add(
+          g.path,
+          `faltan servidores MCP de forja.json: ${missing.join(", ")}`,
+        );
     }
   }
 

@@ -27,6 +27,7 @@ import {
 } from "../wizard/answers.js";
 import { runInterview } from "../wizard/interview.js";
 import { CancelledError, type Prompter } from "../wizard/prompter.js";
+import { installedTools } from "../wizard/tools.js";
 
 const exec = promisify(execFile);
 
@@ -45,6 +46,8 @@ export interface AdoptOptions {
   out: (text: string) => void;
   err: (text: string) => void;
   today?: string;
+  /** Para tests: herramientas opcionales "instaladas". Por defecto, las del PATH. */
+  installedTools?: string[];
 }
 
 class UsageError extends Error {}
@@ -238,6 +241,7 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
         readme: readmeFile ? await readText(root, readmeFile) : null,
         ...(previous ? { previous } : {}),
         ...(runtime ? { runtime } : {}),
+        installedTools: o.installedTools ?? installedTools(),
       });
     }
     await writeFile(answersPath, `${JSON.stringify(answers, null, 2)}\n`, {

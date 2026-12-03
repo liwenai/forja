@@ -106,8 +106,15 @@ export function splitCommand(command) {
 }
 
 const WRAPPERS = new Set(["timeout", "time", "nice", "nohup", "stdbuf", "command", "builtin", "exec", "sudo", "env"]);
+// RTK: `rtk test <cmd>`, `rtk err <cmd>` y `rtk summary <cmd>` ejecutan <cmd>; `rtk git …`, `rtk docker …`
+// y demás proxies ejecutan el comando nativo. Se evalúa siempre el comando real.
+const RTK_RUNNERS = new Set(["test", "err", "summary"]);
+const RTK_PROXIES = new Set([
+  "git", "gh", "glab", "pnpm", "docker", "kubectl", "oc", "aws", "psql", "dotnet",
+  "ls", "tree", "grep", "rg", "find", "wc", "wget", "ast-grep",
+]);
 
-/** Quita asignaciones de entorno y envoltorios (`FOO=1 timeout 5 git push` → `git push`). */
+/** Quita asignaciones de entorno y envoltorios (`FOO=1 timeout 5 rtk git push` → `git push`). */
 function normalizeCommand(raw) {
   const words = raw.trim().replace(/^\(+|\)+$/g, "").trim().split(/\s+/).filter(Boolean);
   while (words.length) {
@@ -116,6 +123,13 @@ function normalizeCommand(raw) {
     else if (WRAPPERS.has(w)) {
       words.shift();
       while (words.length && (/^-/.test(words[0]) || /^\d+[smhd]?$/.test(words[0]))) words.shift();
+    } else if (/(^|\/)rtk$/.test(w)) {
+      let i = 1;
+      while (i < words.length && /^-/.test(words[i])) i++;
+      const sub = words[i];
+      if (sub !== undefined && RTK_RUNNERS.has(sub)) words.splice(0, i + 1);
+      else if (sub !== undefined && RTK_PROXIES.has(sub)) words.splice(0, i);
+      else break;
     } else break;
   }
   return words.join(" ");

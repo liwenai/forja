@@ -5,6 +5,7 @@ import {
   mergeClaudeSettings,
   stringifySettings,
 } from "../adapters/claude-settings.js";
+import { mergeMcpConfig } from "../adapters/claude-tools.js";
 import type { GeneratedFile, Ownership } from "../adapters/types.js";
 import { resolveInside } from "../core/paths.js";
 import { type Plan, type PlanAction, planHash } from "../core/writer.js";
@@ -118,6 +119,31 @@ export async function buildPlan(
           ? entry("create", g.content)
           : entry("respect", "", "contenido del proyecto"),
       );
+    } else if (g.ownership === "mcp") {
+      let current: Parameters<typeof mergeMcpConfig>[0] = null;
+      if (existing !== null) {
+        try {
+          current = JSON.parse(existing) as typeof current;
+        } catch {
+          conflicts.push({
+            path: g.path,
+            message: "JSON inválido; corrígelo y repite",
+          });
+          entries.push(entry("respect", "", "JSON inválido"));
+          continue;
+        }
+      }
+      const merged = `${JSON.stringify(mergeMcpConfig(current, JSON.parse(g.content)), null, 2)}\n`;
+      if (existing === null) entries.push(entry("create", merged));
+      else if (merged === existing) entries.push(entry("respect", ""));
+      else
+        entries.push(
+          entry(
+            "merge",
+            merged,
+            "se añaden servidores MCP; los tuyos se conservan",
+          ),
+        );
     } else {
       let current: ClaudeSettings | null = null;
       if (existing !== null) {

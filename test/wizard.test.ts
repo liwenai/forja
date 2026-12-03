@@ -58,6 +58,7 @@ async function wizard(
     out: b.o,
     err: b.e,
     today: "2026-12-03",
+    installedTools: [],
   });
   return { code, ...b };
 }

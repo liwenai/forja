@@ -15,6 +15,8 @@ export interface InterviewInput {
   projectName: string;
   readme: string | null;
   previous?: Partial<Answers>;
+  /** Herramientas opcionales detectadas en el PATH: se preseleccionan en Q-12. */
+  installedTools?: string[];
   /** Runtime ya elegido por --runtime: no se pregunta. */
   runtime?: Answers["runtime"];
 }
@@ -69,12 +71,34 @@ const STACKS: Record<
   },
 };
 
-const TOOLS: Option<"context7" | "codegraph" | "mempalace" | "rtk">[] = [
-  { value: "context7", label: "Context7", hint: "documentación de APIs" },
-  { value: "codegraph", label: "CodeGraph", hint: "símbolos e impacto" },
-  { value: "mempalace", label: "MemPalace", hint: "memoria de decisiones" },
-  { value: "rtk", label: "RTK", hint: "salidas compactas" },
-];
+function toolOptions(
+  installed: readonly string[],
+): Option<"context7" | "codegraph" | "mempalace" | "rtk">[] {
+  const local = (t: string, what: string) =>
+    `${what} · ${installed.includes(t) ? "instalado" : "no encontrado en PATH"}`;
+  return [
+    {
+      value: "context7",
+      label: "Context7",
+      hint: "documentación de APIs · servicio remoto (MCP)",
+    },
+    {
+      value: "codegraph",
+      label: "CodeGraph",
+      hint: local("codegraph", "símbolos e impacto (MCP)"),
+    },
+    {
+      value: "mempalace",
+      label: "MemPalace",
+      hint: local("mempalace", "memoria de decisiones (MCP)"),
+    },
+    {
+      value: "rtk",
+      label: "RTK",
+      hint: local("rtk", "salidas de shell compactas"),
+    },
+  ];
+}
 
 const ID_RE = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
@@ -321,11 +345,12 @@ export async function runInterview(
   }
 
   // Q-12 · herramientas opcionales.
-  const tools = await p.multiselect({
+  type Tool = NonNullable<Answers["optionalTools"]>[number];
+  const tools = await p.multiselect<Tool>({
     id: "Q-12",
     message: "Herramientas opcionales (todas tienen alternativa manual)",
-    options: TOOLS,
-    initial: prev.optionalTools ?? [],
+    options: toolOptions(input.installedTools ?? []),
+    initial: prev.optionalTools ?? ((input.installedTools ?? []) as Tool[]),
   });
   if (tools.length) answers.optionalTools = tools;
 

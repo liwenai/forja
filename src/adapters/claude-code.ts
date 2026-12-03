@@ -19,6 +19,7 @@ import {
   GUARD_PATH,
   stringifySettings,
 } from "./claude-settings.js";
+import { buildMcpConfig, MCP_PATH, mcpToolsFor } from "./claude-tools.js";
 import type { GeneratedFile } from "./types.js";
 
 const CLAUDE_TEMPLATE_DIR = fileURLToPath(
@@ -38,12 +39,16 @@ function claudeAgent(
   description: string,
   capabilities: string[],
   body: string,
+  extraTools: string[] = [],
 ): string {
-  const tools = capabilities.flatMap((c) => {
-    const t = TOOLS[c as Capability];
-    if (!t) throw new Error(`capacidad desconocida en ${id}: ${c}`);
-    return t;
-  });
+  const tools = [
+    ...capabilities.flatMap((c) => {
+      const t = TOOLS[c as Capability];
+      if (!t) throw new Error(`capacidad desconocida en ${id}: ${c}`);
+      return t;
+    }),
+    ...extraTools,
+  ];
   return `---\nname: ${id}\ndescription: ${yaml(description)}\ntools: ${tools.join(", ")}\nmodel: inherit\n---\n${body}`;
 }
 
@@ -106,6 +111,7 @@ export async function generateClaudeCode(
           doc.frontmatter.description as string,
           doc.frontmatter.capabilities as string[],
           doc.body,
+          mcpToolsFor(id, "core", enabledTools),
         ),
         "owned",
       );
@@ -139,7 +145,13 @@ export async function generateClaudeCode(
     ];
     add(
       `.claude/agents/${role.id}.md`,
-      claudeAgent(role.id, role.description, caps, doc.body),
+      claudeAgent(
+        role.id,
+        role.description,
+        caps,
+        doc.body,
+        mcpToolsFor(role.id, "specialist", enabledTools),
+      ),
       "seed",
     );
   }
@@ -165,6 +177,8 @@ export async function generateClaudeCode(
     stringifySettings(buildClaudeSettings(m)),
     "settings",
   );
+  const mcp = buildMcpConfig(enabledTools);
+  if (mcp) add(MCP_PATH, `${JSON.stringify(mcp, null, 2)}\n`, "mcp");
   add("forja.json", `${JSON.stringify(m, null, 2)}\n`, "owned");
 
   const seen = new Set<string>();
