@@ -1,0 +1,104 @@
+{
+  "framework": {
+    "version": "0.1.0",
+    "language": "es"
+  },
+  "project": {
+    "name": "juego",
+    "domain": "Juego de plataformas en el navegador"
+  },
+  "stack": {
+    "languages": []
+  },
+  "commands": {},
+  "roles": [
+    {
+      "id": "requirement-analyst",
+      "kind": "core",
+      "description": "requirement-analyst",
+      "permissions": {
+        "write": [
+          "docs/specs/*/SPEC.md"
+        ],
+        "bash": []
+      }
+    },
+    {
+      "id": "architect",
+      "kind": "core",
+      "description": "architect",
+      "permissions": {
+        "write": [
+          "docs/specs/*/PLAN.md"
+        ],
+        "bash": []
+      }
+    },
+    {
+      "id": "qa-reviewer",
+      "kind": "core",
+      "description": "qa-reviewer",
+      "permissions": {
+        "write": [],
+        "bash": []
+      }
+    },
+    {
+      "id": "security-auditor",
+      "kind": "core",
+      "description": "security-auditor",
+      "permissions": {
+        "write": [],
+        "bash": [
+          "git status *",
+          "git diff *",
+          "git log *",
+          "git show *",
+          "git rev-parse *"
+        ]
+      }
+    },
+    {
+      "id": "physics-dev",
+      "kind": "specialist",
+      "description": "Física",
+      "permissions": {
+        "write": [
+          "src/physics/**"
+        ],
+        "bash": [
+          "npm test",
+          "npm test *"
+        ]
+      }
+    },
+    {
+      "id": "levels-dev",
+      "kind": "specialist",
+      "description": "Niveles",
+      "permissions": {
+        "write": [
+          "src/levels/**"
+        ],
+        "bash": []
+      }
+    }
+  ],
+  "qaChecklists": [
+    "juego-qa"
+  ],
+  "runtimes": [
+    "claude-code"
+  ],
+  "release": {
+    "target": "github-pages"
+  },
+  "tools": {
+    "optional": [
+      "codegraph",
+      "context7",
+      "mempalace",
+      "rtk"
+    ]
+  }
+}

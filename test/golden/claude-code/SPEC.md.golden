@@ -1,0 +1,42 @@
+# SPEC — juego
+
+> Borrador generado por Forja 0.1.0 el 2026-12-03. Los huecos marcados con **[PREGUNTA]** necesitan una decisión antes de planificar features.
+
+## 1. Visión
+
+Juego de plataformas en el navegador
+
+## 2. Usuarios
+
+- jugadores casuales
+
+## 3. Prioridades
+
+| Prioridad | Alcance |
+|---|---|
+| P0 | salto; niveles |
+| P1 | **[PREGUNTA]** |
+| P2 | — |
+| P3 | — |
+
+## 4. Requisitos funcionales
+
+| ID | Requisito | Prioridad | Criterio de aceptación |
+|---|---|---|---|
+| RF-01 | **[PREGUNTA]** | P0 | |
+
+## 5. Requisitos no funcionales
+
+| ID | Requisito | Prioridad |
+|---|---|---|
+| RNF-01 | Sin red en tiempo de ejecución | P0 |
+| RNF-02 | Arte original o con licencia | P0 |
+| RNF-90 | Sin secretos en el repositorio; credenciales por variables de entorno | P0 |
+
+## 6. Arquitectura
+
+- **[PREGUNTA]** Componentes principales y cómo se comunican.
+
+## 7. Fuera de alcance
+
+- **[PREGUNTA]**

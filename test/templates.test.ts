@@ -111,3 +111,25 @@ describe("motor de plantillas", () => {
     for (let i = 0; i < 100; i++) expect(t.render(data)).toBe(first);
   });
 });
+
+describe("contexto: diagnóstico sin sha", () => {
+  it("TASKS.md se genera aunque el repo no tenga commits", async () => {
+    const { buildTemplateContext } = await import("../src/templates/context.js");
+    const { readCoreTemplate } = await import("../src/core-content/index.js");
+    const { render } = await import("../src/templates/engine.js");
+    const ctx = buildTemplateContext(
+      {
+        framework: { version: "0.1.0", language: "es" },
+        project: { name: "x", domain: "x" },
+        stack: { languages: [] },
+        commands: {},
+        roles: [],
+        runtimes: ["claude-code"],
+      },
+      { today: "2026-12-03", diagnostico: { hash: "abc" } },
+    );
+    const out = render(await readCoreTemplate("project/TASKS.md"), ctx);
+    expect(out).toContain("- [ ] T-00 Diagnóstico inicial");
+    expect(out).toContain("Diagnóstico abc del 2026-12-03");
+  });
+});

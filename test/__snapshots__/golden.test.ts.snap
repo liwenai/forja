@@ -1,0 +1,35 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden files (RNF-01) > salida del adaptador Claude Code byte a byte 1`] = `
+"owned    .claude/agents/architect.md
+seed     .claude/agents/levels-dev.md
+seed     .claude/agents/physics-dev.md
+owned    .claude/agents/qa-reviewer.md
+owned    .claude/agents/requirement-analyst.md
+owned    .claude/agents/security-auditor.md
+owned    .claude/hooks/forja-guard.mjs
+settings .claude/settings.json
+owned    .claude/skills/check/SKILL.md
+owned    .claude/skills/docs/SKILL.md
+owned    .claude/skills/feature-development/SKILL.md
+owned    .claude/skills/feature-development/assets/plan-template.md
+owned    .claude/skills/feature-development/assets/spec-template.md
+owned    .claude/skills/feature-development/assets/tasks-template.md
+owned    .claude/skills/feature-development/assets/verification-template.md
+owned    .claude/skills/feature/SKILL.md
+seed     .claude/skills/juego-qa/SKILL.md
+owned    .claude/skills/qa/SKILL.md
+owned    .claude/skills/review-diff/SKILL.md
+owned    .claude/skills/spec/SKILL.md
+owned    .forja/bin/check-security.mjs
+mcp      .mcp.json
+markers  AGENTS.md
+markers  CLAUDE.md
+seed     SPEC.md
+seed     TASKS.md
+markers  docs/framework/delegation.md
+markers  docs/framework/release-gate.md
+markers  docs/framework/tools.md
+markers  docs/specs/README.md
+owned    forja.json"
+`;
