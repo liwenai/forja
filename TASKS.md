@@ -95,8 +95,9 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 - [ ] T-12 Contenido del núcleo v0.1.0, neutral al runtime (RF-11, RF-12, RF-13, RF-26, RF-27) · P0 · dep: T-01
   - `AGENTS.md` (ciclo, seguridad, DoD, protocolo §9 incluido §9.0 "todo prompt de cambio entra al flujo"), `docs/framework/{delegation,release-gate,tools}.md`, `docs/specs/README.md`, 4 plantillas FEAT (SPEC, PLAN, TASKS, VERIFICATION), comandos `/spec /feature /qa /check /review-diff /docs`, skill `feature-development`, definiciones de los 4 subagentes base, plantillas de `SPEC.md` y `TASKS.md` del proyecto.
-  - Incluye el script de chequeo de seguridad de la Puerta 2 (secretos en el diff + auditoría de dependencias si cambiaron), sin dependencias. **Actualizar SPEC §5 con su ruta.**
+  - Incluye el script de chequeo de seguridad de la Puerta 2 (secretos en el diff + auditoría de dependencias si cambiaron), sin dependencias. Ruta: `.forja/bin/check-security.mjs` (SPEC §5).
   - Hecho cuando: revisión humana del contenido aprobada (Puerta 1 de esta tarea) y todas las referencias internas resuelven.
+  - Avance: plantillas en `templates/core/`, 41 tests (render completo/mínimo, marcadores, referencias, privilegios, script de Puerta 2) · pendiente de revisión humana.
 
 - [ ] T-13 Adaptador Claude Code: instrucciones, subagentes, comandos y skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
   - `CLAUDE.md` (orquestador = sesión principal, importa `@AGENTS.md`), `.claude/agents/` (4 base + especialistas de `forja.json`, `tools` mínimos; `qa-reviewer` y `security-auditor` sin Edit/Write), `.claude/skills/` (incluye `/spec` … como skills invocables). Ningún subagente con `Agent` en `tools`.

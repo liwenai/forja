@@ -22,6 +22,12 @@ describe("motor de plantillas", () => {
     );
   });
 
+  it("@number numera desde 01", () => {
+    expect(
+      render("{{#each xs}}RNF-{{@number}} {{/each}}", { xs: ["a", "b"] }),
+    ).toBe("RNF-01 RNF-02 ");
+  });
+
   it("each sobre lista de textos usa .", () => {
     expect(render("{{#each xs}}[{{.}}]{{/each}}", { xs: ["a", "b"] })).toBe(
       "[a][b]",

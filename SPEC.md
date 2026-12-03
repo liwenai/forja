@@ -1,6 +1,6 @@
 # SPEC — Forja
 
-> **Estado:** borrador v0.5 · 2026-12-02 · v0.5: T-01 (FT-NN, veredicto de REF, commit con `ask`) · v0.4: ajustes por T-00 (skills en vez de commands, guard por `agent_type`, DOC-13) · v0.3: primera pregunta = runtime (Claude Code u OpenCode); Claude Code se implementa primero; el prompt libre dispara el flujo completo (§9.0); chequeo de seguridad en todo cambio
+> **Estado:** borrador v0.6 · 2026-12-02 · v0.6: T-12 (`.forja/bin/check-security.mjs`, `commands.audit`, orquestador fuera de `roles`) · v0.5: T-01 (FT-NN, veredicto de REF, commit con `ask`) · v0.4: ajustes por T-00 (skills en vez de commands, guard por `agent_type`, DOC-13) · v0.3: primera pregunta = runtime (Claude Code u OpenCode); Claude Code se implementa primero; el prompt libre dispara el flujo completo (§9.0); chequeo de seguridad en todo cambio
 > **Fuentes:** `IDEA.md`, `diagramas/01-forja-adopcion.jpg`, `diagramas/02-forja-workflow-diario.jpg`, `diagramas/03-forja-resultado.jpg`
 > **Alcance de este documento:** MVP completo (P0) y requisitos de fases posteriores (P1–P3) con el detalle suficiente para planificarlos. Las decisiones tomadas por defecto ante preguntas abiertas están marcadas como **[SUPUESTO]** y se listan en §14.
 
@@ -112,7 +112,8 @@ mi-proyecto/
 ├── opencode.json                     ● agente por defecto + MCP opcionales
 ├── .forja/
 │   ├── base/                         ● copia de las plantillas instaladas (base del merge de 3 vías)
-│   └── diagnostico.json              ● último diagnóstico aprobado
+│   ├── diagnostico.json              ● último diagnóstico aprobado
+│   └── bin/check-security.mjs        ◆ chequeo de seguridad de la Puerta 2 (sin dependencias)
 ├── docs/
 │   ├── framework/                    ◆ anexos extraídos de AGENTS.md
 │   │   ├── delegation.md             ◆ contrato de delegación, subagentes asíncronos
@@ -167,7 +168,8 @@ Validado contra `schema/forja.schema.json` (publicado con la CLI).
     "test": "npm test",
     "build": "npm run build",
     "lint": "npm run lint",
-    "check": "git diff --check"
+    "check": "git diff --check",
+    "audit": "npm audit --audit-level=high"
   },
   "roles": [
     {
@@ -189,7 +191,9 @@ Validado contra `schema/forja.schema.json` (publicado con la CLI).
 
 Reglas:
 
-- Los roles `core` (orchestrator, requirement-analyst, architect, qa-reviewer, security-auditor) los define el núcleo; `forja.json` solo puede **restringir** sus permisos, nunca ampliarlos.
+- Los roles `core` (requirement-analyst, architect, qa-reviewer, security-auditor) los define el núcleo; `forja.json` solo puede **restringir** sus permisos, nunca ampliarlos.
+- El orquestador no figura en `roles`: es la sesión principal, sujeta a los permisos del runtime y a la aprobación humana. En Fast Track implementa él mismo.
+- `commands.audit` (opcional): auditoría de dependencias que la Puerta 2 ejecuta si cambian manifiestos o lockfiles.
 - Ningún permiso `write` puede ser `**` en la raíz ni incluir `.git/**`, `forja.json` o `.forja/**` salvo para el orquestador.
 - Ningún permiso `bash` puede incluir `git commit`, `git push`, comandos de deploy ni comodín `*`.
 

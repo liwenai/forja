@@ -6,7 +6,8 @@
  *   {{yaml ruta}}            escalar YAML entre comillas (frontmatter)
  *   {{json ruta}}            valor JSON
  *   {{raw ruta}}             sin escape (solo para valores generados por Forja)
- *   {{#each ruta}}…{{/each}} itera; dentro, `.` es el elemento y `@index`/`@last` la posición
+ *   {{#each ruta}}…{{/each}} itera; dentro, `.` es el elemento; `@index` (0…), `@number` (01, 02…),
+ *                            `@first` y `@last` dan la posición
  *   {{#if ruta}}…{{else}}…{{/if}}, {{#unless ruta}}…{{/unless}}
  *
  * Una sola pasada: el texto insertado nunca se vuelve a interpretar. Variable ausente = error.
@@ -40,7 +41,7 @@ type Node =
 
 const TAG = /\{\{\s*([#/^]?)\s*([^}]*?)\s*\}\}/g;
 const PATH =
-  /^(\.|@index|@last|@first|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*)$/;
+  /^(\.|@index|@number|@last|@first|[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*)$/;
 
 interface Token {
   text: string;
@@ -162,10 +163,16 @@ interface Scope {
 
 function lookup(scope: Scope, path: string, line: number): unknown {
   if (path === ".") return scope.data;
-  if (path === "@index" || path === "@first" || path === "@last") {
+  if (
+    path === "@index" ||
+    path === "@number" ||
+    path === "@first" ||
+    path === "@last"
+  ) {
     if (scope.index === undefined)
       throw new TemplateError(`${path} fuera de #each`, line);
     if (path === "@index") return scope.index;
+    if (path === "@number") return String(scope.index + 1).padStart(2, "0");
     if (path === "@first") return scope.index === 0;
     return scope.index === (scope.length ?? 0) - 1;
   }

@@ -26,7 +26,13 @@ export interface ForjaManifest {
     packageManager?: string;
     frameworks?: string[];
   };
-  commands: { test?: string; build?: string; lint?: string; check?: string };
+  commands: {
+    test?: string;
+    build?: string;
+    lint?: string;
+    check?: string;
+    audit?: string;
+  };
   roles: Role[];
   qaChecklists?: string[];
   runtimes: Runtime[];

@@ -14,7 +14,9 @@
     "runtimes"
   ],
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "framework": {
       "type": "object",
       "additionalProperties": false,
@@ -24,7 +26,9 @@
           "type": "string",
           "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
         },
-        "language": { "enum": ["es"] }
+        "language": {
+          "enum": ["es"]
+        }
       }
     },
     "project": {
@@ -32,8 +36,16 @@
       "additionalProperties": false,
       "required": ["name", "domain"],
       "properties": {
-        "name": { "type": "string", "minLength": 1, "maxLength": 214 },
-        "domain": { "type": "string", "minLength": 1, "maxLength": 500 }
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 214
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
       }
     },
     "stack": {
@@ -43,13 +55,22 @@
       "properties": {
         "languages": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "uniqueItems": true
         },
-        "packageManager": { "type": "string", "minLength": 1 },
+        "packageManager": {
+          "type": "string",
+          "minLength": 1
+        },
         "frameworks": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 },
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
           "uniqueItems": true
         }
       }
@@ -58,24 +79,41 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "test": { "$ref": "#/definitions/command" },
-        "build": { "$ref": "#/definitions/command" },
-        "lint": { "$ref": "#/definitions/command" },
-        "check": { "$ref": "#/definitions/command" }
+        "test": {
+          "$ref": "#/definitions/command"
+        },
+        "build": {
+          "$ref": "#/definitions/command"
+        },
+        "lint": {
+          "$ref": "#/definitions/command"
+        },
+        "check": {
+          "$ref": "#/definitions/command"
+        },
+        "audit": {
+          "$ref": "#/definitions/command"
+        }
       }
     },
     "roles": {
       "type": "array",
-      "items": { "$ref": "#/definitions/role" }
+      "items": {
+        "$ref": "#/definitions/role"
+      }
     },
     "qaChecklists": {
       "type": "array",
-      "items": { "$ref": "#/definitions/id" },
+      "items": {
+        "$ref": "#/definitions/id"
+      },
       "uniqueItems": true
     },
     "runtimes": {
       "type": "array",
-      "items": { "$ref": "#/definitions/runtime" },
+      "items": {
+        "$ref": "#/definitions/runtime"
+      },
       "minItems": 1,
       "uniqueItems": true
     },
@@ -84,7 +122,10 @@
       "additionalProperties": false,
       "required": ["target"],
       "properties": {
-        "target": { "type": "string", "minLength": 1 }
+        "target": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "tools": {
@@ -93,7 +134,9 @@
       "properties": {
         "optional": {
           "type": "array",
-          "items": { "$ref": "#/definitions/optionalTool" },
+          "items": {
+            "$ref": "#/definitions/optionalTool"
+          },
           "uniqueItems": true
         }
       }
@@ -105,17 +148,33 @@
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
       "maxLength": 64
     },
-    "command": { "type": "string", "minLength": 1, "maxLength": 500 },
-    "runtime": { "enum": ["claude-code", "opencode"] },
-    "optionalTool": { "enum": ["context7", "codegraph", "mempalace", "rtk"] },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "runtime": {
+      "enum": ["claude-code", "opencode"]
+    },
+    "optionalTool": {
+      "enum": ["context7", "codegraph", "mempalace", "rtk"]
+    },
     "role": {
       "type": "object",
       "additionalProperties": false,
       "required": ["id", "kind", "description", "permissions"],
       "properties": {
-        "id": { "$ref": "#/definitions/id" },
-        "kind": { "enum": ["core", "specialist"] },
-        "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "kind": {
+          "enum": ["core", "specialist"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
         "permissions": {
           "type": "object",
           "additionalProperties": false,
@@ -123,12 +182,18 @@
           "properties": {
             "write": {
               "type": "array",
-              "items": { "type": "string", "minLength": 1 },
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
               "uniqueItems": true
             },
             "bash": {
               "type": "array",
-              "items": { "type": "string", "minLength": 1 },
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
               "uniqueItems": true
             }
           }
