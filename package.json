@@ -43,7 +43,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/galvarado/forja.git"
+    "url": "git+https://github.com/liwenai/forja.git"
   },
   "keywords": [
     "claude-code",
@@ -54,5 +54,9 @@
     "spec-driven",
     "ai",
     "cli"
-  ]
+  ],
+  "homepage": "https://github.com/liwenai/forja#readme",
+  "bugs": {
+    "url": "https://github.com/liwenai/forja/issues"
+  }
 }

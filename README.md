@@ -1,6 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png#gh-light-mode-only" alt="Forja" width="420">
-  <img src="assets/logo-dark.png#gh-dark-mode-only" alt="Forja" width="420">
+  <img src="assets/logo.png" alt="Forja" width="440">
 </p>
 
 # Forja
@@ -34,8 +33,7 @@ You: add a double jump to the character
 ## The development workflow Forja sets up
 
 <p align="center">
-  <img src="assets/workflow.svg#gh-light-mode-only" alt="Forja workflow: request, spec and plan, Gate 1 scope, build, Gates 2 to 4 checks, QA and security, Gate 5 commit, push and deploy, Gate 6 release, production">
-  <img src="assets/workflow-dark.svg#gh-dark-mode-only" alt="Forja workflow: request, spec and plan, Gate 1 scope, build, Gates 2 to 4 checks, QA and security, Gate 5 commit, push and deploy, Gate 6 release, production">
+  <img src="assets/workflow.svg" alt="Forja workflow: request, spec and plan, Gate 1 scope, build, Gates 2 to 4 checks, QA and security, Gate 5 commit, push and deploy, Gate 6 release, production">
 </p>
 
 Every requirement is traceable end to end: requirement → task → feature → acceptance criterion → test → commit. Any red gate sends the work back to Build.
@@ -93,7 +91,7 @@ npx forjacli
 
 > The package is named `forjacli`. Don't run `npx forja`: the `forja` package on npm belongs to a different project.
 
-From source: `git clone https://github.com/galvarado/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
+From source: `git clone https://github.com/liwenai/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
 
 ## Usage
 
