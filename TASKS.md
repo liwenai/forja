@@ -176,9 +176,10 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: `npm test` verde en CI en los 3 SO con informe de cobertura.
   - Evidencia: `npm run coverage` → exit 0 (330 tests; merge 98 %, doctor 96 %, adaptadores 96 %; 31 golden) · 2026-12-03 · sha 14854a1
 
-- [ ] T-27 Skill `/forja` para Claude Code (RF-04) · P1 · dep: T-21
+- [x] T-27 Skill `/forja` para Claude Code (RF-04) · P1 · dep: T-21
   - Entrevista conversacional dentro de Claude Code que produce `answers.json` y llama a `forja adopt --answers`.
   - Hecho cuando: sesión de prueba produce el mismo resultado que el asistente CLI con respuestas equivalentes.
+  - Evidencia: `claude -p '/forja adopt …'` → exit 0; respuestas de la skill reproducidas con la CLI → `diff -r` idéntico (docs/research/prueba-flujo.md) · 2026-12-03 · sha 7d7e703
 
 - [x] T-28 Prueba del flujo instalado: prompt → spec → puertas (RF-26, RF-27) · P0 · dep: T-22
   - En un repo generado, escribir un prompt de cambio sin comando: debe clasificarse, producir `FEAT-NNNN/SPEC.md` con RF y CA, y detenerse en la Puerta 1. Con un secreto plantado en el diff, la Puerta 2 debe quedar en rojo. Un subagente especialista que intente escribir fuera de sus patrones debe ser bloqueado.
@@ -219,3 +220,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-13, T-26, T-28 | `npm run coverage` + `claude -p` (prueba-flujo.md) | 0 | 2026-12-03 | 14854a1 |
 | T-29 | `forja doctor` en copia de REF + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
 | T-30 | `npm pack` + instalación aislada + `forja doctor` | 0 | 2026-12-03 | 6698e98 |
+| T-27 | `claude -p /forja` + `diff -r` contra la CLI | 0 | 2026-12-03 | 7d7e703 |
