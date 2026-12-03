@@ -1,0 +1,38 @@
+{
+  "name": "forja",
+  "version": "0.0.0",
+  "description": "Instala y mantiene un marco de desarrollo agéntico gobernado (specs, subagentes con permisos mínimos, puertas de calidad, evidencia).",
+  "type": "module",
+  "bin": {
+    "forja": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "schema"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepack": "npm run build"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "commander": "^15.1.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
