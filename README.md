@@ -25,6 +25,51 @@ You: add a double jump to the character
      → GATE 5: do you approve the commit?          (you push and deploy)
 ```
 
+## The development workflow Forja sets up
+
+```mermaid
+flowchart TD
+  REQ(["💬 You write a request<br/>in natural language"]) --> CLS{"Orchestrator classifies<br/>(when in doubt, escalate)"}
+
+  CLS -->|Fast Track<br/>copy, styles, small fix| FIX["Orchestrator makes the<br/>minimal change + test"]
+  CLS -->|Feature / Critical| SPEC["requirement-analyst<br/>FEAT-N/SPEC.md · RF + acceptance criteria"]
+
+  SPEC --> PLAN["architect<br/>FEAT-N/PLAN.md · impact and risks"]
+  PLAN --> G1{{"🔒 Gate 1 · Scope<br/>you approve spec + plan"}}
+  G1 -. changes .-> SPEC
+  G1 --> IMPL["Specialist subagents<br/>implement + test<br/>only inside their own files"]
+
+  IMPL --> G2{{"⚙️ Gate 2 · Deterministic<br/>tests · build · diff · secrets · audit"}}
+  FIX --> G2
+  G2 -. red .-> IMPL
+  G2 --> G3{{"🔍 Gate 3 · QA<br/>read-only review vs. domain checklist"}}
+  G3 -. findings .-> IMPL
+  G3 --> G4{{"🛡️ Gate 4 · Security<br/>security-auditor · Critical only"}}
+  G4 --> EV["📋 Evidence recorded<br/>command · exit code · date · SHA"]
+  EV --> G5{{"✅ Gate 5 · Commit<br/>you approve it"}}
+  G5 --> PUSH(["You push and deploy"])
+  PUSH --> G6{{"🚀 Gate 6 · Release<br/>audit of the exact SHA"}}
+  G6 -->|AUTHORIZED| PROD(["Production"])
+  G6 -. REJECTED / BLOCKED .-> IMPL
+
+  classDef you fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+  classDef agent fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+  classDef gate fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+  classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
+  class REQ,PUSH you
+  class CLS,FIX,SPEC,PLAN,IMPL,EV agent
+  class G1,G2,G3,G4,G5,G6 gate
+  class PROD done
+```
+
+**What this guarantees**
+
+- **No code without an approved scope:** Feature and Critical work starts with a formal spec and plan, and stops at Gate 1 until you approve them.
+- **Least privilege, enforced:** each subagent can only write its own files and run its own commands. The `forja-guard` hook blocks everything else, including `git push` in any form.
+- **Evidence, not claims:** a task closes only with a command that actually ran, with its exit code, date and SHA. `forja doctor` flags any task without it.
+- **You stay in control:** a person closes gates 1 and 5. Forja and its agents never push or deploy.
+- **Traceable end to end:** requirement → task → feature → acceptance criterion → test → commit.
+
 ## Supported agents
 
 | Agent | Status | What Forja generates |
