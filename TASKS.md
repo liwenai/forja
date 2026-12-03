@@ -127,25 +127,30 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H4 · Asistente interactivo
 
-- [ ] T-18 Marco del asistente (RF-22, RNF-14) · P0 · dep: T-02, T-04
+- [x] T-18 Marco del asistente (RF-22, RNF-14) · P0 · dep: T-02, T-04
   - Flujo con `@clack/prompts`; ayuda con `?`; cancelación en cualquier paso sin escribir; respuestas en el temporal; `--resume`; ofrecer guardar `answers.json` al final.
   - Hecho cuando: test con stdin scriptado que cancela en cada paso y verifica repo intacto.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [ ] T-19 Catálogo de preguntas Q-00…Q-14 (RF-04, RF-24) · P0 · dep: T-09, T-18
+- [x] T-19 Catálogo de preguntas Q-00…Q-14 (RF-04, RF-24) · P0 · dep: T-09, T-18
   - Q-00 runtime primero (Claude Code activo; OpenCode visible como "próximamente"); reglas de omisión y valores por defecto de SPEC §7.0; confirmación en bloque de lo detectado; resumen de subagentes a crear.
   - Hecho cuando: en `node-simple/` el asistente hace ≤ 8 preguntas; cada pregunta tiene valor por defecto.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [ ] T-20 Sugeridor de especialistas (RF-25, Q-08) · P0 · dep: T-05
+- [x] T-20 Sugeridor de especialistas (RF-25, Q-08) · P0 · dep: T-05
   - Propone subagentes especialistas y sus patrones de escritura a partir de la estructura de carpetas; editable; verifica que dos especialistas no compartan escritura.
   - Hecho cuando: fixture con `src/physics`, `src/levels` sugiere `physics-dev` y `level-dev` sin solapes.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [ ] T-21 Modo no interactivo (RF-23) · P0 · dep: T-19
+- [x] T-21 Modo no interactivo (RF-23) · P0 · dep: T-19
   - `--answers <archivo>`, `--runtime <id>`; sin TTY y sin respuestas → código 2 con la lista de lo que falta.
   - Hecho cuando: golden files idénticos entre modo interactivo y `--answers` equivalente.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
-- [ ] T-22 Comandos `forja`, `forja init` y `forja adopt` de punta a punta (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
+- [x] T-22 Comandos `forja`, `forja init` y `forja adopt` de punta a punta (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
   - `npx forja` decide init/adopt y lo confirma; ambos terminan ejecutando `doctor`.
   - Hecho cuando: init en `vacio/` y adopt en `con-claude-md/` terminan con `doctor` verde; abortar en la aprobación deja el repo intacto.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
 ## H5 · Doctor
 
@@ -195,3 +200,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-12 | revisión humana del contenido del núcleo | — | 2026-12-02 | 6f9180c |
 | T-14, T-15 | `npm run lint && npm run typecheck && npm test` (257 tests) | 0 | 2026-12-02 | c447c1c |
 | T-16, T-17 | `npm run lint && npm run typecheck && npm test` (269 tests) | 0 | 2026-12-02 | 4e1390e |
+| T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + adopt real con la CLI compilada en un clon | 0 | 2026-12-03 | 0142adf |
