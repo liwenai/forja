@@ -25,7 +25,7 @@ Prompt: `add double jump to the character` (without `/spec`).
 
 Result: only `docs/specs/FEAT-0001-double-jump/` is new; code and tests untouched.
 
-Finding and fix: the first run produced 7 `CA-NN` but no `RF`, because the spec template (inherited from REF) had no requirements section. A "Requirements" section was added with provisional IDs and acceptance criteria that cite their requirement; the orchestrator registers the new ones in `SPEC.md` after Gate 1. Second run: `RF-A`, `RF-B`, `RNF-A`, `RNF-B` + reused `RNF-01`, 11 linked criteria. Cost: 0.73 and 0.84 USD.
+Finding and fix: the first run produced 7 `CA-NN` but no `RF`, because the spec template (inherited from the reference project) had no requirements section. A "Requirements" section was added with provisional IDs and acceptance criteria that cite their requirement; the orchestrator registers the new ones in `SPEC.md` after Gate 1. Second run: `RF-A`, `RF-B`, `RNF-A`, `RNF-B` + reused `RNF-01`, 11 linked criteria. Cost: 0.73 and 0.84 USD.
 
 ## Case 2 · secret in the diff → Gate 2 red
 

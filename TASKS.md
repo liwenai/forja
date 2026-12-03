@@ -21,7 +21,7 @@
 | H3 · Generation  | T-10 … T-17 | Plan, diff and write on the `forja/adopt` branch for Claude Code                    |
 | H4 · Wizard      | T-18 … T-22 | `npx forjacli` complete, interactive and with `--answers`                           |
 | H5 · Doctor      | T-23 … T-25 | `forja doctor` green/red with DOC-01…DOC-13                                         |
-| H6 · Validation  | T-26 … T-30 | Golden files, prompt → spec flow tested, acceptance on _reference project_       |
+| H6 · Validation  | T-26 … T-30 | Golden files, prompt → spec flow tested, acceptance on the reference project         |
 
 Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
@@ -34,7 +34,7 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Done when: `docs/research/claude-code-formats.md` with a minimal example of each format, a link to the official docs and the date consulted. Differences with SPEC §7.6 noted as proposed SPEC changes.
   - Evidence: `docs/research/claude-code-formats.md` · code.claude.com sources consulted, changes applied in SPEC v0.4 · 2026-12-02 · sha 3cb7dc6
 
-- [x] T-01 Inventory the _reference project_ framework as the source of core v0.1.0 (RF-11) · P0 · dep: —
+- [x] T-01 Inventory the reference project's framework as the source of core v0.1.0 (RF-11) · P0 · dep: —
   - Done when: `docs/research/reference-inventory.md` lists each source file (AGENTS.md, agents, commands, skill, 4 templates, checklist J01–J08) and classifies it as core ◆, domain-specific ◇ or dropped, with a reason.
   - Evidence: `docs/research/reference-inventory.md` · read AGENTS.md, 8 agents, 6 commands, 5 skills and 4 templates · 2026-12-02 · sha 0489124
 
@@ -186,9 +186,9 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Done when: `docs/research/flow-test.md` with a summarized transcript and the resulting files of the 3 cases.
   - Evidence: `claude -p` × 4 → exit 0 · 3 cases green (docs/research/flow-test.md) · 2026-12-03 · sha 14854a1
 
-- [x] T-29 Acceptance: `adopt` on a copy of _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
+- [x] T-29 Acceptance: `adopt` on a copy of the reference project (OBJ-1) · P0 · dep: T-26, T-28
   - Done when: `doctor` green; no existing file altered outside marked blocks (diff reviewed); Claude Code loads subagents and commands.
-  - Evidence: `forja doctor` on the adopted REF copy → exit 0 (green, 27 warnings); `claude -p` loads 7 subagents, 8 skills and 3 MCP (docs/research/reference-acceptance.md) · 2026-12-03 · sha 9d2c550
+  - Evidence: `forja doctor` on the adopted reference project copy → exit 0 (green, 27 warnings); `claude -p` loads 7 subagents, 8 skills and 3 MCP (docs/research/reference-acceptance.md) · 2026-12-03 · sha 9d2c550
 
 - [x] T-30 User documentation and release preparation (OBJ-2) · P1 · dep: T-29
   - README with installation, typical use (`npx forjacli`), a flow example and the manual alternative to optional tools; package ready for `npm publish`. **Publishing is done by a person.**
@@ -200,7 +200,7 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 - [ ] T-31 OpenCode adapter: `opencode.json` and `.opencode/` from `forja.json` (RF-09) · P0 · dep: T-30
   - Agents, commands and skills with the per-role permissions from `forja.json`; Q-00 enables OpenCode; DOC-08 compares `.opencode/`.
-  - Done when: `forja adopt --runtime opencode` on a copy of _reference project_ generates a framework equivalent to its own and `doctor` is green.
+  - Done when: `forja adopt --runtime opencode` on a copy of the reference project generates a framework equivalent to its own and `doctor` is green.
 
 - [ ] T-32 Codex adapter: `AGENTS.md`-based framework with the same specs, gates and evidence (RF-17) · P2 · dep: T-31
   - Q-00 enables Codex; per-role permissions and security check equivalent to Claude Code's where Codex allows it; DOC-08 compares its derived files.
@@ -226,6 +226,6 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + real adopt with the built CLI on a clone | 0 | 2026-12-03 | 0142adf |
 | T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
 | T-13, T-26, T-28 | `npm run coverage` + `claude -p` (flow-test.md) | 0 | 2026-12-03 | 14854a1 |
-| T-29 | `forja doctor` on the REF copy + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
+| T-29 | `forja doctor` on the reference project copy + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
 | T-30 | `npm pack` + isolated install + `forja doctor` | 0 | 2026-12-03 | 6698e98 |
 | T-27 | `claude -p /forja` + `diff -r` against the CLI | 0 | 2026-12-03 | 7d7e703 |

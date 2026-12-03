@@ -1,6 +1,6 @@
-# Inventory of the *reference project* framework (T-01)
+# Inventory of the reference project's framework (T-01)
 
-> Source: `~/Projects/reference-project/` (read-only) · 2026-12-02
+> Source: the reference project, a 2D platform game built with OpenCode (read-only) · 2026-12-02
 > Goal: decide what goes into the Forja v0.1.0 core (◆), what stays as a domain example (◇) and what is dropped (✗).
 > No game content is copied into Forja; the ◆ items are generalized (project name, commands and domain become variables).
 
@@ -48,34 +48,34 @@
 
 ## Generalization needed
 
-- "reference project" → `{{project.name}}`; "new mechanic, screen, level, HUD" → per-vertical or generic list ("behavior, screen, endpoint or contract").
+- The project name → `{{project.name}}`; "new mechanic, screen, level, HUD" → per-vertical or generic list ("behavior, screen, endpoint or contract").
 - `npm test`, `npm run build` → `{{commands.test}}`, `{{commands.build}}`; when missing → explicit blocking instruction.
 - `security-auditor` permissions: allowlist derived from the stack (`npm audit`, `pip-audit`, `cargo audit`…), `rtk …` variants only if RTK was chosen.
 - `security-auditor` items 5–6 (no network at runtime, licensed art) → critical domain rules (Q-09).
 - `model: opencode-go/glm-5.3` → no fixed model (`inherit`).
 
-## What REF lacks and Forja adds
+## What the reference project lacks and Forja adds
 
-| Missing in REF | Forja |
+| Missing in the reference project | Forja |
 |---|---|
 | Security check at Gate 2 for every change | RF-27 |
 | Entry through a free-form prompt without `/spec` | §9.0 |
-| Technical write barrier per role (in REF these are OpenCode permissions; Claude has none per subagent) | `forja-guard.mjs` |
+| Technical write barrier per role (there these are OpenCode permissions; Claude has none per subagent) | `forja-guard.mjs` |
 | Automatic consistency validation | `forja doctor` |
 | Marked blocks to update without overwriting | §6.4 |
 
 ## Differences with the SPEC to resolve
 
-| Topic | REF | SPEC v0.4 | Proposal |
+| Topic | Reference project | SPEC v0.4 | Proposal |
 |---|---|---|---|
 | Feature task IDs | `FT-NN` in `FEAT/TASKS.md` | `T-NN` | Use `FT-NN` in the feature; `T-NN` in the root backlog |
-| Verdict format | REF's own headers: verdict / scope / findings / residual risks / tests run | own §6.3 | Adopt REF's structure; `doctor` parses it (English `VERDICT:` in Forja) |
+| Verdict format | Its own headers: verdict / scope / findings / residual risks / tests run | own §6.3 | Adopt its structure; `doctor` parses it (English `VERDICT:` in Forja) |
 | Orchestrator commit and push | `ask` (the agent proposes, the person approves in the dialog) | `deny` for every agent | **Decision pending** (see below) |
 | QA without shell | qa-reviewer without shell; the orchestrator runs tests | same | no change |
 
 ### Decision pending: commit at Gate 5
 
 - **deny:** no agent can run `git commit`; the person types it. Maximum guarantee, more friction.
-- **ask (like REF):** the orchestrator prepares the commit and Claude Code asks the person to confirm before running it. The person still closes the gate. Subagents: always `deny`. `push` and deploy: always `deny`.
+- **ask (like the reference project):** the orchestrator prepares the commit and Claude Code asks the person to confirm before running it. The person still closes the gate. Subagents: always `deny`. `push` and deploy: always `deny`.
 
 > Decided: **ask** (see SPEC §9.1).

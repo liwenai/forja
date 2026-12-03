@@ -1,7 +1,7 @@
 # SPEC — Forja
 
-> **Status:** draft v0.7 · 2026-12-03 · v0.7: everything in English (CLI, generated framework, docs); Codex listed as a coming runtime · v0.6: T-12 (`.forja/bin/check-security.mjs`, `commands.audit`, orchestrator outside `roles`) · v0.5: T-01 (FT-NN, REF verdict format, commit with `ask`) · v0.4: changes from T-00 (skills instead of commands, guard by `agent_type`, DOC-13) · v0.3: first question = runtime; Claude Code implemented first; a free-form prompt triggers the full flow (§9.0); security check on every change
-> **Sources:** `IDEA.md`, `diagrams/01-forja-adoption.jpg`, `diagrams/02-forja-daily-workflow.jpg`, `diagrams/03-forja-result.jpg`
+> **Status:** draft v0.7 · 2026-12-03 · v0.7: everything in English (CLI, generated framework, docs); Codex listed as a coming runtime · v0.6: T-12 (`.forja/bin/check-security.mjs`, `commands.audit`, orchestrator outside `roles`) · v0.5: T-01 (FT-NN, reference project verdict format, commit with `ask`) · v0.4: changes from T-00 (skills instead of commands, guard by `agent_type`, DOC-13) · v0.3: first question = runtime; Claude Code implemented first; a free-form prompt triggers the full flow (§9.0); security check on every change
+> **Sources:** `IDEA.md` (including its adoption, daily workflow and result diagrams)
 > **Scope of this document:** full MVP (P0) and requirements of later phases (P1–P3) in enough detail to plan them. Decisions taken by default on open questions are marked **[ASSUMPTION]** and listed in §14.
 
 ---
@@ -21,7 +21,7 @@ Forja **proposes and the person decides**: it never commits, pushes or deploys.
 
 | ID    | Goal                                                    | Success measure (MVP)                                                                                                     |
 | ----- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| OBJ-1 | Adopt the framework in an existing repo without breaking anything | `forja adopt` on _reference project_ ends with `forja doctor` green and zero user files overwritten          |
+| OBJ-1 | Adopt the framework in an existing repo without breaking anything | `forja adopt` on the reference project ends with `forja doctor` green and zero user files overwritten          |
 | OBJ-2 | Start a new project with the framework ready            | `forja init` in an empty folder leaves a repo with `doctor` green and `/spec` usable in the chosen runtime                |
 | OBJ-3 | Keep the framework consistent over time                 | `forja doctor` detects 100 % of the cases in the fixture suite (§11)                                                      |
 
@@ -219,7 +219,7 @@ Mandatory traceability chain: **RF → T → FEAT → CA → FT → test → com
   - Evidence: `npm run build` → exit 0 · 2026-12-02 · sha 3f9c2e1
 ```
 
-Release verdict (structure inherited from *reference project*; issued by `security-auditor`, and the orchestrator copies it into TASKS.md with the session id):
+Release verdict (structure inherited from the reference project; issued by `security-auditor`, and the orchestrator copies it into TASKS.md with the session id):
 
 ```text
 VERDICT: AUTHORIZED | REJECTED | BLOCKED
@@ -355,7 +355,7 @@ New project.
 
 ### 7.2 `forja adopt` (P0)
 
-Existing project. Phases (diagram 01):
+Existing project. Phases (IDEA.md, adoption diagram):
 
 | Phase         | Who                                     | Writes to the repo        | Output                                                   |
 | ------------- | --------------------------------------- | ------------------------- | -------------------------------------------------------- |
@@ -501,7 +501,7 @@ Generates the same framework for Cursor or Codex from `forja.json`, or adds an M
 
 ## 9. Work protocol installed by the core
 
-The CLI does not run this: it is the content Forja writes into `AGENTS.md`, agents and commands (diagram 02).
+The CLI does not run this: it is the content Forja writes into `AGENTS.md`, agents and commands (IDEA.md, daily workflow diagram).
 
 ### 9.0 Entry: from prompt to formal specification
 
@@ -593,7 +593,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
   - `upgrade-conflict/` → edited ◆ block (P1).
 - **Golden files:** output of `init`/`adopt`/adapter compared byte for byte (RNF-01).
 - **Invariants:** tree hash identical after diagnose/plan/doctor; second run with no changes.
-- **MVP acceptance:** `forja adopt` on a copy of _reference project_ → `doctor` green, no existing file altered outside marked blocks, the runtime loads the agents.
+- **MVP acceptance:** `forja adopt` on a copy of the reference project → `doctor` green, no existing file altered outside marked blocks, the runtime loads the agents.
 
 ---
 
@@ -612,7 +612,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 
 | Phase     | Scope                                                                                                                                                                                                       | RF                                    |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| **MVP-1** | Interactive `init`, `adopt`, `doctor` **for Claude Code**; subagents; prompt → spec → gates flow; _reference project_ as the `adopt` test case. In Q-00, OpenCode and Codex appear as "coming soon"       | RF-01…RF-08, RF-10…RF-13, RF-21…RF-27 |
+| **MVP-1** | Interactive `init`, `adopt`, `doctor` **for Claude Code**; subagents; prompt → spec → gates flow; the reference project as the `adopt` test case. In Q-00, OpenCode and Codex appear as "coming soon"       | RF-01…RF-08, RF-10…RF-13, RF-21…RF-27 |
 | **MVP-2** | OpenCode adapter; Q-00 enables OpenCode                                                                                                                                                                     | RF-09                                 |
 | **P1**    | `upgrade` with three-way merge, `add agent/skill`, `doctor` in CI                                                                                                                                           | RF-14…RF-16                           |
 | **P2**    | Codex and Cursor adapters; templates per vertical                                                                                                                                                           | RF-17, RF-18                          |
@@ -631,7 +631,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 | S-3 | **Decided:** TypeScript + Node ≥ 20, npm package `forjacli`, command `forja`                                                                           | —                                                    |
 | S-4 | Diagnosis and interview are stored in a temp directory outside the repo until approval, to satisfy "nothing is written before approving"               | Store them in `.forja/`, ignored by git              |
 | S-5 | **Decided:** the CLI is interactive by default; the `/forja` skill is optional and feeds `--answers`                                                   | —                                                    |
-| S-9 | **Decided:** commit with `ask` in the orchestrator (like REF); subagents cannot commit; push/deploy always by the person                                | —                                                    |
+| S-9 | **Decided:** commit with `ask` in the orchestrator (like the reference project); subagents cannot commit; push/deploy always by the person                                | —                                                    |
 | S-8 | Prompts library: `@clack/prompts`                                                                                                                       | `inquirer` / `enquirer`                              |
 | S-6 | `doctor` does not run tests or build; it only checks consistency                                                                                        | `--run` flag that runs the Gate 2 commands           |
 | S-7 | A previous `AGENTS.md` is kept whole in a `forja:user id=legacy` block                                                                                  | Propose a per-section migration in the plan          |
@@ -648,7 +648,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 - [ ] Exact format of OpenCode agents, commands, skills and permissions (frontmatter, `opencode.json`), checked against its current docs. Blocks RF-09.
 - [ ] Codex instruction and permission model. Blocks RF-17 for Codex.
 - [x] Current Claude Code format → `docs/research/claude-code-formats.md` (T-00).
-- [x] Actual content of the _reference project_ framework as the source of core v0.1.0 → `docs/research/reference-inventory.md` (T-01).
+- [x] Actual content of the reference project's framework as the source of core v0.1.0 → `docs/research/reference-inventory.md` (T-01).
 
 ---
 
@@ -656,7 +656,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 
 | Goal         | RF                                       | Component                                  | Tests                                                                                  |
 | ------------ | ---------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| OBJ-1        | RF-02, RF-03, RF-05, RF-06, RF-07, RF-08 | CLI adopt, diagnose, plan, apply           | `with-*` fixtures, hash invariant, REF acceptance                                      |
+| OBJ-1        | RF-02, RF-03, RF-05, RF-06, RF-07, RF-08 | CLI adopt, diagnose, plan, apply           | `with-*` fixtures, hash invariant, reference project acceptance                                      |
 | OBJ-2        | RF-01, RF-04, RF-11                      | CLI init, /forja skill, templates          | `empty/` fixture, golden files                                                         |
 | OBJ-3        | RF-10                                    | CLI doctor                                 | one fixture per DOC-XX, `healthy-framework/`                                           |
 | OBJ-1, OBJ-2 | RF-09, RF-21, RF-12, RF-13               | OpenCode and Claude Code adapters, core    | loading in the runtimes, AGENTS.md review                                              |

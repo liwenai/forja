@@ -18,7 +18,7 @@ Coding agents (OpenCode, Claude Code, Cursor, Codex…) already write a good sha
 
 ## The core idea
 
-There is a way of working that works, proven on a real project: _reference project_, with 8 specified features and releases audited before publishing. Forja turns it into a **reusable framework** and a **tool that applies it**.
+There is a way of working that works, proven on a real project, with 8 specified features and releases audited before publishing. Forja turns it into a **reusable framework** and a **tool that applies it**.
 
 The framework has two parts:
 
@@ -35,7 +35,19 @@ The framework has two parts:
 
 ### 1. Adoption
 
-![Adoption workflow](diagrams/01-forja-adoption.jpg)
+```mermaid
+flowchart TD
+  N["New project<br/>$ npx forjacli init"] -->|no previous code| I
+  E["Existing project<br/>$ npx forjacli adopt"] --> D["① Diagnosis (read-only)<br/>stack · scripts · tests · CI · git status<br/>existing agent config · docs · possible secrets<br/>→ diagnosis.json"]
+  D --> I["② Interview<br/>domain · users · P0–P3 priorities<br/>specialist roles · critical domain rules<br/>runtime and release target"]
+  I --> P["③ Adaptation proposal<br/>forja-plan.md + full diff<br/>create · merge · keep<br/>conflicts and broken references"]
+  P --> A{{"You approve or edit the plan<br/>nothing is written before this point"}}
+  A -.->|adjust| P
+  A -->|approved| W["④ Write on branch forja/adopt<br/>core ◆ AGENTS.md, agents, skills, templates<br/>derived ● forja.json, runtime files<br/>existing → merged by marked blocks, never overwritten<br/>draft SPEC.md · TASKS.md with T-00 closed + evidence"]
+  W --> DR["⑤ forja doctor<br/>references · permissions · IDs · scripts → green/red"]
+  DR -.->|red: fix| W
+  DR -->|green| R(["Ready to work with /spec"])
+```
 
 - **`forja init`** creates the framework in a new project, from an interview.
 - **`forja adopt`** works on an existing project:
@@ -48,7 +60,36 @@ The framework has two parts:
 
 ### 2. Daily work
 
-![Daily workflow](diagrams/02-forja-daily-workflow.jpg)
+```mermaid
+flowchart TD
+  Q["Request in natural language"] --> C["Orchestrator classifies<br/>(when in doubt, escalate)"]
+  C --> FT["Fast Track<br/>copy, styles, fixes · ≤ 2 files"]
+  C --> F["Feature<br/>new mechanic, screen, behavior or contract"]
+  C --> CR["Critical<br/>architecture, security, dependencies, data, deploy"]
+  FT --> O["Orchestrator implements<br/>minimal change + relevant test"]
+  O --> G2a{{"Gate 2 · Deterministic<br/>test · build · diff --check · security"}}
+  G2a --> EV1["Evidence in TASKS.md<br/>no FEAT folder"]
+  F --> RA["requirement-analyst<br/>FEAT-N/SPEC.md"]
+  CR --> RA
+  RA --> AR["architect<br/>FEAT-N/PLAN.md · impact and risks"]
+  AR --> G1{{"Gate 1 · Scope<br/>you approve spec + plan"}}
+  G1 -.->|changes| RA
+  G1 --> T["FEAT-N/TASKS.md<br/>one writer per file"]
+  T --> SP["Specialists implement + tests<br/>permissions limited to their files"]
+  SP --> G2{{"Gate 2 · Deterministic<br/>test · build · diff --check · security"}}
+  G2 -.->|red| SP
+  G2 --> QA["qa-reviewer (read-only)<br/>stable diff + domain checklist"]
+  QA --> G3{{"Gate 3 · QA<br/>no blocking findings"}}
+  G3 -.->|findings| SP
+  G3 --> G4{{"Gate 4 · Security<br/>security-auditor, Critical only"}}
+  G4 --> EV2["Real evidence<br/>VERIFICATION.md + TASKS.md [x]"]
+  EV1 --> G5{{"Gate 5 · You approve the commit"}}
+  EV2 --> G5
+  G5 --> PU["Push / deploy (person)"]
+  PU --> G6{{"Gate 6 · Release<br/>security-auditor on the exact SHA"}}
+  G6 -->|AUTHORIZED| PR(["Production"])
+  G6 -.->|REJECTED / BLOCKED| SP
+```
 
 Each request is classified:
 
@@ -69,7 +110,21 @@ Depending on the classification, the request goes through **six gates**:
 
 ### 3. Result and maintenance
 
-![Result in the repository](diagrams/03-forja-result.jpg)
+```text
+my-project/
+├── AGENTS.md              ◆ short core: cycle, security, DoD, protocol
+├── SPEC.md                ◇ vision, RF/RNF, P0–P3, architecture
+├── TASKS.md               ◇ T-XX backlog, dependencies, evidence log
+├── forja.json             ● manifest: framework version, stack, commands, runtimes
+├── docs/
+│   ├── framework/         ◆ delegation.md · release-gate.md · tools.md
+│   └── specs/
+│       ├── README.md      ◆ FEAT-XXXX convention
+│       └── FEAT-0001-slug/ ◇ SPEC.md · PLAN.md · TASKS.md · VERIFICATION.md
+└── <runtime files>        ● e.g. CLAUDE.md + .claude/ (agents, skills, settings, guard hook)
+
+◆ core (same everywhere)   ● derived from the repo   ◇ interview / user
+```
 
 - **`forja doctor`** detects broken references, requirements without tasks, tasks closed without evidence, excessive permissions and releases without a verdict.
 - **`forja upgrade`** updates the core with a three-way merge and does not touch your sections.
@@ -107,7 +162,7 @@ Depending on the classification, the request goes through **six gates**:
 
 | Phase   | Scope                                                                                                     |
 | ------- | --------------------------------------------------------------------------------------------------------- |
-| **MVP** | `init`, `adopt` and `doctor`; _reference project_ as the `adopt` test case                             |
+| **MVP** | `init`, `adopt` and `doctor`; a real project as the `adopt` test case                             |
 | **P1**  | `upgrade` with three-way merge, `add agent/skill` and `doctor` as a CI step                               |
 | **P2**  | More runtime adapters (Claude Code, OpenCode, Cursor, Codex); templates per vertical (games, APIs, SaaS)  |
 | **P3**  | Catalog of domain checklists and flow metrics (time per gate, QA rework)                                  |
@@ -121,4 +176,4 @@ Depending on the classification, the request goes through **six gates**:
 
 ---
 
-_Origin: framework developed and validated on the reference project project (OpenCode 2, 8 features, audited release gates)._
+_Origin: framework developed and validated on a real project (OpenCode 2, 8 features, audited release gates)._

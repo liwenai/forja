@@ -15,7 +15,7 @@ export interface McpServer {
   [k: string]: unknown;
 }
 
-/** MCP servers (the same ones reference project uses in OpenCode). RTK is not MCP: it is a shell proxy. */
+/** MCP servers (the same ones the reference project uses in OpenCode). RTK is not MCP: it is a shell proxy. */
 export const MCP_SERVERS: Partial<Record<OptionalTool, McpServer>> = {
   context7: { type: "http", url: "https://mcp.context7.com/mcp" },
   codegraph: { type: "stdio", command: "codegraph", args: ["serve", "--mcp"] },
