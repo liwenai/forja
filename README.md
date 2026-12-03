@@ -1,117 +1,118 @@
 # Forja
 
-Forja instala y mantiene en tu repositorio un marco de **desarrollo agéntico gobernado** para Claude Code:
+Forja installs and maintains a **governed agentic development** framework for Claude Code in your repository:
 
-- Tu pedido se convierte en una **spec formal** antes de escribir código.
-- Hay **subagentes** con permisos mínimos.
-- Cada cambio pasa por **6 puertas de calidad** con **evidencia verificable**.
+- Your request becomes a **formal spec** before any code is written.
+- Work is done by **subagents** with least-privilege permissions.
+- Every change goes through **6 quality gates** backed by **verifiable evidence**.
 
 ```text
-Tú:  agrega doble salto al personaje
-     → Clase: Feature
-     → requirement-analyst escribe docs/specs/FEAT-0001-doble-salto/SPEC.md (RF, CA)
-     → architect escribe PLAN.md
-     → PUERTA 1: ¿apruebas spec y plan?          (no hay código todavía)
-     → physics-dev implementa y prueba solo sus archivos
-     → PUERTA 2: tests, build, diff y chequeo de seguridad
-     → PUERTA 3: qa-reviewer revisa el diff
-     → PUERTA 5: ¿apruebas el commit?            (push y deploy los haces tú)
+You: add a double jump to the character
+     → Class: Feature
+     → requirement-analyst writes docs/specs/FEAT-0001-double-jump/SPEC.md (RF, CA)
+     → architect writes PLAN.md
+     → GATE 1: do you approve the spec and plan?   (no code yet)
+     → physics-dev implements and tests only its own files
+     → GATE 2: tests, build, diff and security check
+     → GATE 3: qa-reviewer reviews the diff
+     → GATE 5: do you approve the commit?          (you push and deploy)
 ```
 
-> Estado: MVP-1 (Claude Code). OpenCode llega en MVP-2. Paquete npm: `forjacli`; comando: `forja`.
+> Status: MVP-1 (Claude Code). OpenCode support is planned for MVP-2. npm package: `forjacli`; command: `forja`.
+> The CLI prompts and the generated framework (agents, skills, docs) are currently in Spanish.
 
-## Qué deja en tu repo
+## What it adds to your repo
 
-| Archivo | Para qué |
+| File | Purpose |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | Protocolo del proyecto. La sesión principal de Claude Code actúa como orquestador. |
-| `.claude/agents/` | `requirement-analyst`, `architect`, `qa-reviewer`, `security-auditor` y los especialistas que elijas. Cada uno tiene solo las herramientas que necesita y ninguno puede lanzar otros subagentes. |
-| `.claude/skills/` | `/spec`, `/feature`, `/qa`, `/check`, `/review-diff`, `/docs` (con Context7) y la checklist de QA de tu dominio. |
-| `.claude/settings.json` | Permisos derivados de tus comandos. El commit pide confirmación; push, publish y deploy están prohibidos. |
-| `.claude/hooks/forja-guard.mjs` | La barrera real: cada subagente solo escribe sus archivos y solo ejecuta sus comandos. |
-| `.forja/bin/check-security.mjs` | Puerta 2: busca secretos en el diff y audita dependencias si cambiaron. |
-| `.mcp.json` | Context7, CodeGraph y MemPalace, si los eliges. |
-| `forja.json` | La fuente de verdad: roles, permisos, comandos y herramientas. |
-| `SPEC.md`, `TASKS.md`, `docs/` | Solo se crean si no existen. Lo tuyo no se pisa. |
+| `AGENTS.md`, `CLAUDE.md` | The project protocol. The main Claude Code session acts as the orchestrator. |
+| `.claude/agents/` | `requirement-analyst`, `architect`, `qa-reviewer`, `security-auditor` and the specialists you choose. Each one gets only the tools it needs, and none can launch other subagents. |
+| `.claude/skills/` | `/spec`, `/feature`, `/qa`, `/check`, `/review-diff`, `/docs` (with Context7) and a QA checklist for your domain. |
+| `.claude/settings.json` | Permissions derived from your commands. Commits require confirmation; push, publish and deploy are denied. |
+| `.claude/hooks/forja-guard.mjs` | The actual enforcement: each subagent can only write its own files and run its own commands. |
+| `.forja/bin/check-security.mjs` | Gate 2: scans the diff for secrets and audits dependencies when they change. |
+| `.mcp.json` | Context7, CodeGraph and MemPalace, if you choose them. |
+| `forja.json` | The source of truth: roles, permissions, commands and tools. |
+| `SPEC.md`, `TASKS.md`, `docs/` | Created only if they don't exist. Your content is never overwritten. |
 
-Forja **nunca hace commit**. Escribe en una rama `forja/adopt` y te deja revisar con `git diff`.
+Forja **never commits**. It writes to a `forja/adopt` branch so you can review everything with `git diff`.
 
-## Instalación
+## Installation
 
-Requiere Node.js ≥ 20 y git.
+Requires Node.js ≥ 20 and git.
 
 ```bash
-npm install -g forjacli   # instala el comando `forja`
-# o sin instalar:
+npm install -g forjacli   # installs the `forja` command
+# or without installing:
 npx forjacli
 ```
 
-> El paquete se llama `forjacli`. No uses `npx forja`: el paquete `forja` de npm pertenece a otro proyecto.
+> The package is named `forjacli`. Don't run `npx forja`: the `forja` package on npm belongs to a different project.
 
-Desde el código fuente: `git clone https://github.com/galvarado/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
+From source: `git clone https://github.com/galvarado/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
 
-## Uso
-
-```bash
-forja                # asistente: decide entre proyecto nuevo o adoptar el existente
-forja adopt          # adopta el marco en un proyecto con código
-forja init           # proyecto nuevo en un directorio vacío
-forja diagnose       # qué detecta Forja, sin escribir nada
-forja doctor         # revisa la coherencia del marco (13 puntos de control)
-```
-
-**Cómo funciona el asistente:**
-
-1. Primero pregunta si el setup es para Claude Code u OpenCode.
-2. Muestra lo que detectó (stack, comandos, CI) y solo pregunta lo que falta.
-3. Sugiere especialistas según tus carpetas y te enseña el plan: qué se crea, qué se fusiona y qué se respeta.
-4. Puedes ver el diff y editar tus respuestas. Nada se escribe hasta que lo apruebas.
-5. Después de aprobar, abre Claude Code en el proyecto y **acepta la confianza de la carpeta**. Sin ella, Claude Code ignora los permisos `allow` y los servidores MCP pre-aprobados (el guard y los `deny` sí se aplican). Luego escribe tu primer requerimiento, con o sin `/spec`.
-
-**Sin terminal interactiva (CI o scripts):**
+## Usage
 
 ```bash
-forja adopt --answers respuestas.json                 # muestra el plan y su hash
-forja adopt --answers respuestas.json --approve <hash> # escribe solo si el plan no cambió
-forja doctor --json                                    # exit 0 en verde, 1 en rojo
+forja                # wizard: chooses between a new project and adopting an existing one
+forja adopt          # adopts the framework in a project that already has code
+forja init           # new project in an empty directory
+forja diagnose       # shows what Forja detects, without writing anything
+forja doctor         # checks the framework for consistency (13 checks)
 ```
 
-Campos mínimos de `respuestas.json`: `answersVersion` (1), `runtime` (`claude-code`), `mode` (`adopt` o `init`) y `domain`. El esquema completo está en [`schema/answers.schema.json`](schema/answers.schema.json).
+**How the wizard works:**
 
-## Herramientas opcionales
+1. It first asks whether the setup is for Claude Code or OpenCode.
+2. It shows what it detected (stack, commands, CI) and only asks for what's missing.
+3. It suggests specialists based on your folders and shows the plan: what will be created, merged and kept as is.
+4. You can view the diff and edit your answers. Nothing is written until you approve.
+5. After approving, open Claude Code in the project and **trust the folder**. Without that, Claude Code ignores the `allow` permissions and the pre-approved MCP servers (the guard and the `deny` rules still apply). Then write your first request, with or without `/spec`.
 
-Ninguna es obligatoria y todas tienen alternativa manual. El asistente detecta las que tienes instaladas y las preselecciona.
+**Without an interactive terminal (CI or scripts):**
 
-| Herramienta | Qué configura Forja | Qué haces tú | Sin ella |
+```bash
+forja adopt --answers answers.json                  # shows the plan and its hash
+forja adopt --answers answers.json --approve <hash> # writes only if the plan hasn't changed
+forja doctor --json                                 # exit 0 when green, 1 when red
+```
+
+Required fields in `answers.json`: `answersVersion` (1), `runtime` (`claude-code`), `mode` (`adopt` or `init`) and `domain`. The full schema is in [`schema/answers.schema.json`](schema/answers.schema.json).
+
+## Optional tools
+
+None of them is required, and each has a manual alternative. The wizard detects the ones you have installed and preselects them.
+
+| Tool | What Forja sets up | What you do | Without it |
 |---|---|---|---|
-| Context7 | Servidor MCP remoto. Lo usan `architect`, `security-auditor`, los especialistas y `/docs`. | Nada. | Documentación oficial o local. |
-| CodeGraph | Servidor MCP `codegraph serve --mcp`, en modo lectura para todos los subagentes. | `codegraph init` y añadir `.codegraph/` a `.gitignore`. | `grep`, `glob` y lecturas dirigidas. |
-| MemPalace | Servidor MCP `mempalace-mcp`. Buscar está permitido; guardar pide confirmación. | `mempalace init`. | Leer `SPEC.md`, `TASKS.md` y la documentación. |
-| RTK | Permite `rtk test`, `rtk err` y `rtk git …` sobre tus comandos permitidos. | Instalar `rtk`. | Los comandos originales. |
+| Context7 | Remote MCP server, used by `architect`, `security-auditor`, specialists and `/docs`. | Nothing. | Official or local documentation. |
+| CodeGraph | MCP server `codegraph serve --mcp`, read-only for every subagent. | Run `codegraph init` and add `.codegraph/` to `.gitignore`. | `grep`, `glob` and targeted reads. |
+| MemPalace | MCP server `mempalace-mcp`. Searching is allowed; saving asks for confirmation. | Run `mempalace init`. | Reading `SPEC.md`, `TASKS.md` and the docs. |
+| RTK | Allows `rtk test`, `rtk err` and `rtk git …` for your allowed commands. | Install `rtk`. | The original commands. |
 
-`forja-guard` evalúa siempre el comando real que hay detrás de RTK: `rtk git push` está tan prohibido como `git push`.
+`forja-guard` always checks the real command behind RTK: `rtk git push` is denied just like `git push`.
 
-## Seguridad
+## Security
 
-- **Subagentes:** nunca hacen commit, push ni deploy. El orquestador prepara el commit y Claude Code te pide confirmación.
-- **El guard** bloquea en cualquier forma:
-  - push y despliegue, también `git -C . push` o `timeout 5 git push`;
-  - `reset --hard`, `rm -rf` y `audit fix --force`;
-  - escrituras en `.git`, `forja.json` y la propia configuración del marco.
-- **`diagnose` y `doctor`** solo leen.
-- **Secretos:** solo se informan como archivo, línea y tipo, nunca el valor.
+- **Subagents** never commit, push or deploy. The orchestrator prepares the commit and Claude Code asks you to confirm it.
+- **The guard** blocks, in any form:
+  - push and deploy, including `git -C . push` or `timeout 5 git push`;
+  - `reset --hard`, `rm -rf` and `audit fix --force`;
+  - writes to `.git`, `forja.json` and the framework's own configuration.
+- **`diagnose` and `doctor`** are read-only.
+- **Secrets** are reported only as file, line and type, never their value.
 
-## Desarrollo
+## Development
 
 ```bash
 npm install
 npm run lint && npm run typecheck && npm test
-npm run coverage   # umbral ≥ 90 % en merge, doctor y adaptadores
+npm run coverage   # ≥ 90 % threshold for merge, doctor and adapters
 npm run build && node dist/cli.js --help
 ```
 
-La especificación está en [SPEC.md](SPEC.md) y el plan en [TASKS.md](TASKS.md). Las pruebas con Claude Code real están en [docs/research/prueba-flujo.md](docs/research/prueba-flujo.md) y [docs/research/aceptacion-reference.md](docs/research/aceptacion-reference.md).
+The specification is in [SPEC.md](SPEC.md) and the plan in [TASKS.md](TASKS.md) (both in Spanish). End-to-end tests with real Claude Code sessions are documented in [docs/research/prueba-flujo.md](docs/research/prueba-flujo.md) and [docs/research/aceptacion-reference.md](docs/research/aceptacion-reference.md).
 
-## Licencia
+## License
 
 [MIT](LICENSE)
