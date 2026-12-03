@@ -10,6 +10,7 @@ export interface SecretFinding {
 }
 
 const MAX_BYTES = 1024 * 1024;
+const CONCURRENCY = 32;
 const ENV_FILE = /^\.env(\..+)?$/;
 const ENV_TEMPLATE = /\.(example|sample|template|dist|defaults)$/;
 const PLACEHOLDER =
@@ -43,32 +44,40 @@ export async function detectSecrets(
   const add = (f: SecretFinding) =>
     findings.set(`${f.file}:${f.line}:${f.kind}`, f);
 
-  for (const file of files) {
+  const scan = async (file: string): Promise<void> => {
     const name = basename(file);
     if (ENV_FILE.test(name) && !ENV_TEMPLATE.test(name))
       add({ file, line: 1, kind: "env-file" });
-    if (SKIP_EXT.test(name)) continue;
+    if (SKIP_EXT.test(name)) return;
 
     const abs = path.join(root, ...file.split("/"));
     let buf: Buffer;
     try {
-      if ((await stat(abs)).size > MAX_BYTES) continue;
+      if ((await stat(abs)).size > MAX_BYTES) return;
       buf = await readFile(abs);
     } catch {
-      continue;
+      return;
     }
-    if (buf.includes(0)) continue; // binario
+    if (buf.includes(0)) return; // binario
     const text = buf.toString("utf8");
 
     for (const { kind, re } of SECRET_PATTERNS) {
-      re.lastIndex = 0;
       for (const m of text.matchAll(re)) {
         if (kind === "generic-secret" && !looksLikeSecretValue(m[2] ?? ""))
           continue;
         add({ file, line: lineOf(text, m.index ?? 0), kind });
       }
     }
-  }
+  };
+
+  // Lecturas en paralelo con límite: en Windows el coste dominante es la E/S por archivo.
+  let next = 0;
+  const worker = async () => {
+    while (next < files.length) await scan(files[next++] as string);
+  };
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker),
+  );
 
   return [...findings.values()].sort((a, b) =>
     a.file < b.file
