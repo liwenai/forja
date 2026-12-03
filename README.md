@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
+    <img src="assets/logo.png" alt="Forja" width="420">
+  </picture>
+</p>
+
 # Forja
 
 Forja installs and maintains a **governed agentic development** framework for **Claude Code, OpenCode and Codex** in your repository:
