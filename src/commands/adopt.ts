@@ -11,6 +11,7 @@ import { UnapprovedPlanError } from "../core/writer.js";
 import { GIT_ENV, listFiles, readJson, readText } from "../diagnose/files.js";
 import { detectGit } from "../diagnose/gitinfo.js";
 import { type Diagnostico, diagnose } from "../diagnose/index.js";
+import { BASELINE_PATH, computeBaseline } from "../doctor/trace.js";
 import { ApplyError, applyPlan } from "../plan/apply.js";
 import {
   type AdoptionPlan,
@@ -119,6 +120,15 @@ async function makePlan(
           {
             path: ".forja/diagnostico.json",
             content: `${JSON.stringify(diag, null, 2)}\n`,
+          },
+        ]
+      : []),
+    // La línea base se fija en la primera adopción y no se recalcula: lo cerrado después se exige completo.
+    ...(diag && (await readText(root, BASELINE_PATH)) === null
+      ? [
+          {
+            path: BASELINE_PATH,
+            content: `${JSON.stringify(await computeBaseline((p) => readText(root, p), await listFiles(root, diag.git.isRepo)), null, 2)}\n`,
           },
         ]
       : []),

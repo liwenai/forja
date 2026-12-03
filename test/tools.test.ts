@@ -89,6 +89,22 @@ describe("herramientas opcionales en Claude Code", () => {
     ).toBe(false);
   });
 
+  it("especialista de solo lectura: sin Edit ni Write", async () => {
+    const m = manifest([]);
+    m.roles.push({
+      id: "game-designer",
+      kind: "specialist",
+      description: "Analiza",
+      permissions: { write: [], bash: [] },
+    });
+    const f = (await generateClaudeCode(m, extras)).find(
+      (x) => x.path === ".claude/agents/game-designer.md",
+    );
+    expect(parseNeutral(f?.content ?? "").frontmatter.tools).toBe(
+      "Read, Glob, Grep",
+    );
+  });
+
   it("cada subagente recibe solo sus herramientas MCP", async () => {
     const files = await generateClaudeCode(manifest(), extras);
     const tools = (id: string) =>

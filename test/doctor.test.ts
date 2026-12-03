@@ -567,3 +567,132 @@ describe("doctor: más ramas", () => {
     expect((await runDoctor(root)).ok).toBe(true);
   });
 });
+
+describe("doctor: tareas en tabla, rangos y línea base", () => {
+  it("tareas en tabla con rangos de RF cuentan como trazabilidad", async () => {
+    const { citedIds, parseTasks } = await import("../src/doctor/trace.js");
+    expect(citedIds("RF-01–05, RNF-01 y RF-07-RF-08 · FEAT-0002")).toEqual(
+      expect.arrayContaining([
+        "RF-01",
+        "RF-03",
+        "RF-05",
+        "RNF-01",
+        "RF-07",
+        "RF-08",
+        "FEAT-0002",
+      ]),
+    );
+    const t = parseTasks(
+      "| Estado | Tarea |\n|---|---|\n| [x] | T-04 Salto | T-03 | RF-03, RF-04 | ok |\n",
+    );
+    expect(t[0]).toMatchObject({ id: "T-04", done: true, row: true });
+  });
+
+  it("RF definido solo en la spec de una feature: aviso", async () => {
+    const root = await marcoSano();
+    await write(
+      root,
+      "docs/specs/FEAT-0005-campana/SPEC.md",
+      "| ID | P | Req |\n|---|---|---|\n| **RF-19** | P0 | Historia |\n",
+    );
+    for (const f of ["PLAN.md", "TASKS.md", "VERIFICATION.md"])
+      await write(root, `docs/specs/FEAT-0005-campana/${f}`, "# x\n");
+    await edit(root, "TASKS.md", (s) =>
+      s.replace(
+        "## Releases",
+        "- [ ] T-02 Selector (RF-19, RF-99) · P1\n\n## Releases",
+      ),
+    );
+    const f = (await runDoctor(root)).findings.filter(
+      (x) => x.check === "DOC-03",
+    );
+    expect(f).toEqual([
+      expect.objectContaining({
+        severity: "aviso",
+        message:
+          "T-02 cita RF-19, definido en FEAT-0005 pero no registrado en SPEC.md",
+      }),
+      expect.objectContaining({
+        severity: "error",
+        message: "T-02 cita RF-99, que no está definido en SPEC.md",
+      }),
+    ]);
+  });
+
+  it("lo cerrado antes de adoptar es aviso; lo cerrado después, error; la base no se recalcula", async () => {
+    const { runAdopt } = await import("../src/commands/adopt.js");
+    const files = {
+      ...FIXTURES["node-simple"],
+      "SPEC.md":
+        "# S\n\n| ID | P | Req |\n|---|---|---|\n| RF-01 | P0 | Salto |\n",
+      "TASKS.md":
+        "# T\n\n| Estado | Tarea | Req |\n|---|---|---|\n| [x] | T-01 Salto | RF-01 | hecho |\n| [ ] | T-02 Otro | RF-01 | |\n",
+    };
+    const root = await makeFixture(files, { commit: true });
+    roots.push(root);
+    const ans = path.join(root, "..", `ans-${path.basename(root)}.json`);
+    await writeFile(
+      ans,
+      JSON.stringify({
+        answersVersion: 1,
+        runtime: "claude-code",
+        mode: "adopt",
+        domain: "x",
+      }),
+    );
+    const run = async (approve?: string) => {
+      const out: string[] = [];
+      const code = await runAdopt({
+        root,
+        mode: "adopt",
+        answers: ans,
+        branch: `forja/a${Math.random().toString(36).slice(2, 7)}`,
+        allowDirty: true,
+        ...(approve ? { approve } : {}),
+        interactive: false,
+        prompter: null,
+        out: (t) => out.push(t),
+        err: (t) => out.push(t),
+      });
+      return { code, out: out.join("") };
+    };
+    const plan = await run();
+    await run(/--approve ([0-9a-f]{64})/.exec(plan.out)?.[1]);
+    git(root, ["add", "-A"]);
+    git(root, [
+      "-c",
+      "user.email=t@t",
+      "-c",
+      "user.name=t",
+      "commit",
+      "-qm",
+      "f",
+    ]);
+    let r = await runDoctor(root);
+    const t01 = r.findings.find((f) => f.message.startsWith("T-01"));
+    expect(t01).toMatchObject({ check: "DOC-04", severity: "aviso" });
+    expect(r.findings.filter((f) => f.check === "DOC-03")).toEqual([]);
+
+    await edit(root, "TASKS.md", (s) =>
+      s.replace("| [ ] | T-02", "| [x] | T-02"),
+    );
+    git(root, [
+      "-c",
+      "user.email=t@t",
+      "-c",
+      "user.name=t",
+      "commit",
+      "-qam",
+      "cierra T-02",
+    ]);
+    const baseBefore = await read(root, ".forja/baseline.json");
+    expect(JSON.parse(baseBefore).tasks).toEqual(["T-01"]);
+    const again = await run();
+    await run(/--approve ([0-9a-f]{64})/.exec(again.out)?.[1]);
+    expect(await read(root, ".forja/baseline.json")).toBe(baseBefore);
+    r = await runDoctor(root);
+    expect(r.findings.find((f) => f.message.startsWith("T-02"))).toMatchObject({
+      severity: "error",
+    });
+  });
+});

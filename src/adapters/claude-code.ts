@@ -140,7 +140,7 @@ export async function generateClaudeCode(
     const doc = parseNeutral(render(specialistTpl, { ...ctx, role }));
     const caps = [
       "read",
-      "write",
+      ...(role.permissions.write.length ? ["write"] : []),
       ...(role.permissions.bash.length ? ["shell"] : []),
     ];
     add(
