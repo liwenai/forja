@@ -39,10 +39,10 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H1 · Cimientos
 
-- [ ] T-02 Scaffold del repo (RNF-10) · P0 · dep: —
+- [x] T-02 Scaffold del repo (RNF-10) · P0 · dep: —
   - TypeScript, ESM, Node ≥ 20, vitest, linter, `bin: forja`, `@clack/prompts` (S-8), CI con Linux/macOS/Windows.
   - Hecho cuando: `npx forja --version` y `npm test` pasan en CI en los 3 sistemas.
-  - Avance local (Linux, Node 22): `npm run lint && npm run typecheck && npm test && npm run build` → exit 0 · 2026-12-02 · sin commit. Pendiente: CI en los 3 SO tras el push.
+  - Evidencia: CI run 47036187543 (ubuntu, macos, windows × Node 20, 22) → success · 2026-12-02 · sha d4000bd
 
 - [x] T-03 Esquemas JSON y validación (RF-04, §6.1) · P0 · dep: T-02
   - `forja.schema.json`, `answers.schema.json`, `diagnostico.schema.json`. Reglas de §6.1: roles core solo restringibles; `write` sin `**` raíz, `.git/**`, `forja.json`, `.forja/**`; `bash` sin commit/push/deploy ni `*`.
@@ -56,24 +56,29 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H2 · Diagnóstico (solo lectura)
 
-- [ ] T-05 Detectar stack (RF-03) · P0 · dep: T-03, T-04
+- [x] T-05 Detectar stack (RF-03) · P0 · dep: T-03, T-04
   - Lenguajes, gestor de paquetes, frameworks (Node, Python como mínimo) y monorepos.
   - Hecho cuando: fixtures `node-simple/`, `python-simple/`, `monorepo/` detectados correctamente.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [ ] T-06 Detectar comandos, tests y CI (RF-03, DOC-07) · P0 · dep: T-05
+- [x] T-06 Detectar comandos, tests y CI (RF-03, DOC-07) · P0 · dep: T-05
   - Scripts de `package.json`, `Makefile`, `pyproject.toml`; comando de test/build/lint; workflows de GitHub Actions y GitLab CI; destino de release probable (Q-11).
   - Hecho cuando: cada fixture produce los comandos esperados en `diagnostico.json`.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [ ] T-07 Detectar git, configuración de agentes y docs (RF-03, Q-13, Q-14) · P0 · dep: T-04
+- [x] T-07 Detectar git, configuración de agentes y docs (RF-03, Q-13, Q-14) · P0 · dep: T-04
   - Rama, cambios sin commit, `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.opencode/`, `.cursor/`, docs existentes.
   - Hecho cuando: fixtures `con-agents-md/`, `con-claude-md/`, `con-dot-claude/` reportados con sus rutas.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [ ] T-08 Detectar posibles secretos sin exponer valores (RF-03, RNF-07, DOC-12) · P0 · dep: T-04
+- [x] T-08 Detectar posibles secretos sin exponer valores (RF-03, RNF-07, DOC-12) · P0 · dep: T-04
   - Patrones de claves comunes y `.env` versionados. Solo ruta, línea y tipo.
   - Hecho cuando: fixture `secreto-versionado/` detectado y test que busca el valor del secreto en toda la salida (stdout, JSON, temporal) y no lo encuentra.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
-- [ ] T-09 Ensamblar `diagnostico.json` e invariante de solo lectura (RF-02, RNF-02) · P0 · dep: T-05 … T-08
+- [x] T-09 Ensamblar `diagnostico.json` e invariante de solo lectura (RF-02, RNF-02) · P0 · dep: T-05 … T-08
   - Hecho cuando: test que compara el hash del árbol antes y después del diagnóstico en todos los fixtures; `diagnostico.json` valida contra esquema y vive solo en el temporal.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (105 tests) · 2026-12-02 · sha 44ef8fa
 
 ## H3 · Generación para Claude Code
 
@@ -174,3 +179,5 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | Tarea | Comando | Exit | Fecha | SHA |
 | ----- | ------- | ---- | ----- | --- |
 | —     | —       | —    | —     | —   |
+| T-02 | CI run 47036187543, 3 SO × Node 20/22 | 0 | 2026-12-02 | d4000bd |
+| T-05…T-09 | `npm run lint && npm run typecheck && npm test` (105 tests) | 0 | 2026-12-02 | 44ef8fa |
