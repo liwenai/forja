@@ -1,6 +1,6 @@
 {
-  "name": "forja",
-  "version": "0.0.0",
+  "name": "forjacli",
+  "version": "0.1.0",
   "description": "Instala y mantiene un marco de desarrollo agéntico gobernado (specs, subagentes con permisos mínimos, puertas de calidad, evidencia).",
   "type": "module",
   "bin": {
@@ -27,7 +27,6 @@
     "coverage": "vitest run --coverage"
   },
   "license": "MIT",
-  "private": true,
   "dependencies": {
     "@clack/prompts": "^1.9.0",
     "ajv": "^8.20.0",

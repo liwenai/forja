@@ -9,7 +9,7 @@ Conduces el asistente de Forja como conversación. **Nada se escribe en el repos
 
 ## 0. Requisitos
 
-Ejecuta `forja --version`. Si falla, explica que hay que instalar la CLI de Forja (ver su README) y detente. No uses `npx forja`: el paquete `forja` de npm es de otro proyecto.
+Ejecuta `forja --version`. Si falla, explica que hay que instalar la CLI con `npm install -g forjacli` y detente. No uses `npx forja`: el paquete `forja` de npm es de otro proyecto.
 
 ## 1. Diagnóstico
 

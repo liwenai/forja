@@ -82,7 +82,7 @@ Forja **propone y la persona decide**: nunca hace commit, push ni deploy.
 
 | Componente                    | Responsabilidad                                                                                                                                              | Determinista                                  |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| **CLI** (`npx forja …`)       | Asistente interactivo (§7.0), diagnóstico, cálculo del plan y diff, escritura, fusión, `doctor`, `upgrade`                                                   | Sí: misma entrada → misma salida, byte a byte |
+| **CLI** (`npx forjacli …`)       | Asistente interactivo (§7.0), diagnóstico, cálculo del plan y diff, escritura, fusión, `doctor`, `upgrade`                                                   | Sí: misma entrada → misma salida, byte a byte |
 | **Skill `/forja`** (opcional) | Desde dentro del agente: entrevista más rica, redacción del `SPEC.md` inicial, propuesta razonada. Produce `answers.json` que la CLI consume con `--answers` | No (requiere criterio)                        |
 | **Plantillas del núcleo**     | Marco descrito una vez, de forma neutral al runtime                                                                                                          | Sí                                            |
 | **`forja.json`**              | Fuente de verdad: versión del marco, stack, comandos, roles, permisos, runtimes                                                                              | —                                             |
@@ -266,7 +266,7 @@ Convenciones comunes:
 
 ### 7.0 Asistente interactivo (P0)
 
-`npx forja` sin argumentos abre el asistente: detecta si el directorio está vacío (→ `init`) o tiene código (→ `adopt`) y lo confirma con la persona. `forja init` y `forja adopt` usan el mismo asistente.
+`npx forjacli` sin argumentos abre el asistente: detecta si el directorio está vacío (→ `init`) o tiene código (→ `adopt`) y lo confirma con la persona. `forja init` y `forja adopt` usan el mismo asistente.
 
 **Principio: preguntar solo lo necesario.** Primero se deriva todo lo posible del repo; solo se pregunta lo que falta o lo que tiene confianza baja. Lo detectado se muestra para confirmar en bloque, no pregunta a pregunta.
 

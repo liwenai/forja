@@ -19,7 +19,7 @@
 | H1 · Cimientos   | T-02 … T-04 | Repo con CLI vacía, esquemas y utilidades probadas                                 |
 | H2 · Diagnóstico | T-05 … T-09 | `forja adopt` muestra el bloque "Detectado" sin escribir nada                      |
 | H3 · Generación  | T-10 … T-17 | Plan, diff y escritura en rama `forja/adopt` para Claude Code                      |
-| H4 · Asistente   | T-18 … T-22 | `npx forja` completo, interactivo y con `--answers`                                |
+| H4 · Asistente   | T-18 … T-22 | `npx forjacli` completo, interactivo y con `--answers`                                |
 | H5 · Doctor      | T-23 … T-25 | `forja doctor` verde/rojo con DOC-01…DOC-13                                        |
 | H6 · Validación  | T-26 … T-30 | Golden files, flujo prompt → spec probado, aceptación sobre _reference project_ |
 
@@ -42,7 +42,7 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 - [x] T-02 Scaffold del repo (RNF-10) · P0 · dep: —
   - TypeScript, ESM, Node ≥ 20, vitest, linter, `bin: forja`, `@clack/prompts` (S-8), CI con Linux/macOS/Windows.
-  - Hecho cuando: `npx forja --version` y `npm test` pasan en CI en los 3 sistemas.
+  - Hecho cuando: `npx forjacli --version` y `npm test` pasan en CI en los 3 sistemas.
   - Evidencia: CI run 47036187543 (ubuntu, macos, windows × Node 20, 22) → success · 2026-12-02 · sha d4000bd
 
 - [x] T-03 Esquemas JSON y validación (RF-04, §6.1) · P0 · dep: T-02
@@ -148,7 +148,7 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
 - [x] T-22 Comandos `forja`, `forja init` y `forja adopt` de punta a punta (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
-  - `npx forja` decide init/adopt y lo confirma; ambos terminan ejecutando `doctor`.
+  - `npx forjacli` decide init/adopt y lo confirma; ambos terminan ejecutando `doctor`.
   - Hecho cuando: init en `vacio/` y adopt en `con-claude-md/` terminan con `doctor` verde; abortar en la aprobación deja el repo intacto.
   - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
@@ -191,10 +191,10 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Evidencia: `forja doctor` sobre copia adoptada de REF → exit 0 (verde, 27 avisos); `claude -p` carga 7 subagentes, 8 skills y 3 MCP (docs/research/aceptacion-reference.md) · 2026-12-03 · sha 9d2c550
 
 - [x] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
-  - README con instalación, uso típico (`npx forja`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
+  - README con instalación, uso típico (`npx forjacli`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
   - Hecho cuando: `npm pack` genera un paquete que funciona con `npx` desde un directorio limpio.
   - Evidencia: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` en directorio limpio → exit 0 (verde) · 2026-12-03 · sha 6698e98
-  - Pendiente de la persona: nombre del paquete en npm (`forja` está ocupado) y quitar `private`; la publicación la hace la persona.
+  - Paquete `forjacli` 0.1.0 (MIT), comando `forja`; `npx forjacli` verificado con el tarball. Pendiente de la persona: `npm publish`.
 
 ## MVP-2 · OpenCode
 

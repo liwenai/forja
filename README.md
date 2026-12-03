@@ -18,7 +18,7 @@ Tú:  agrega doble salto al personaje
      → PUERTA 5: ¿apruebas el commit?            (push y deploy los haces tú)
 ```
 
-> Estado: MVP-1 (Claude Code). OpenCode llega en MVP-2. El nombre del paquete en npm está por decidir. Mientras tanto, instala desde el repositorio (ver [Instalación](#instalación)).
+> Estado: MVP-1 (Claude Code). OpenCode llega en MVP-2. Paquete npm: `forjacli`; comando: `forja`.
 
 ## Qué deja en tu repo
 
@@ -41,12 +41,14 @@ Forja **nunca hace commit**. Escribe en una rama `forja/adopt` y te deja revisar
 Requiere Node.js ≥ 20 y git.
 
 ```bash
-git clone https://github.com/galvarado/forja.git
-cd forja && npm install && npm pack
-npm install -g ./forja-0.0.0.tgz   # instala el comando `forja`
+npm install -g forjacli   # instala el comando `forja`
+# o sin instalar:
+npx forjacli
 ```
 
-> No uses `npx forja`: el paquete `forja` de npm pertenece a otro proyecto.
+> El paquete se llama `forjacli`. No uses `npx forja`: el paquete `forja` de npm pertenece a otro proyecto.
+
+Desde el código fuente: `git clone https://github.com/galvarado/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
 
 ## Uso
 
