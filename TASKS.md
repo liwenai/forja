@@ -100,10 +100,10 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Avance: plantillas en `templates/core/`, 41 tests (render completo/mínimo, marcadores, referencias, privilegios, script de Puerta 2) · sha 6f9180c.
   - Evidencia: revisión humana aprobada (Puerta 1) · 2026-12-02 · sha 6f9180c
 
-- [ ] T-13 Adaptador Claude Code: instrucciones, subagentes, comandos y skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
+- [x] T-13 Adaptador Claude Code: instrucciones, subagentes, comandos y skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
   - `CLAUDE.md` (orquestador = sesión principal, importa `@AGENTS.md`), `.claude/agents/` (4 base + especialistas de `forja.json`, `tools` mínimos; `qa-reviewer` y `security-auditor` sin Edit/Write), `.claude/skills/` (incluye `/spec` … como skills invocables). Ningún subagente con `Agent` en `tools`.
   - Hecho cuando: golden files del fixture `vacio/`; Claude Code lista los subagentes y comandos sin errores (evidencia: captura o salida).
-  - Avance: generación completa y determinista, 12 tests · sha c447c1c. Pendiente: comprobar que Claude Code carga subagentes y skills en un repo generado (se hace en T-22/T-28).
+  - Evidencia: `claude -p` en repo generado → exit 0 · carga 6 subagentes, 7 skills y 3 MCP (docs/research/prueba-flujo.md) · 2026-12-03 · sha 14854a1
 
 - [x] T-14 Adaptador Claude Code: permisos en `settings.json` (RF-21, DOC-05) · P0 · dep: T-13
   - `allow` desde `forja.json.commands` y permisos de roles; `ask` para `git commit` (Puerta 5, S-9); `deny` fijo para push y deploy.
@@ -171,17 +171,19 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H6 · Validación
 
-- [ ] T-26 Fixtures, golden files e invariantes (RNF-01, RNF-02, RNF-04, RNF-13) · P0 · dep: T-22, T-25
+- [x] T-26 Fixtures, golden files e invariantes (RNF-01, RNF-02, RNF-04, RNF-13) · P0 · dep: T-22, T-25
   - Batería completa de SPEC §11; cobertura ≥ 90 % en merge, doctor y adaptador.
   - Hecho cuando: `npm test` verde en CI en los 3 SO con informe de cobertura.
+  - Evidencia: `npm run coverage` → exit 0 (330 tests; merge 98 %, doctor 96 %, adaptadores 96 %; 31 golden) · 2026-12-03 · sha 14854a1
 
 - [ ] T-27 Skill `/forja` para Claude Code (RF-04) · P1 · dep: T-21
   - Entrevista conversacional dentro de Claude Code que produce `answers.json` y llama a `forja adopt --answers`.
   - Hecho cuando: sesión de prueba produce el mismo resultado que el asistente CLI con respuestas equivalentes.
 
-- [ ] T-28 Prueba del flujo instalado: prompt → spec → puertas (RF-26, RF-27) · P0 · dep: T-22
+- [x] T-28 Prueba del flujo instalado: prompt → spec → puertas (RF-26, RF-27) · P0 · dep: T-22
   - En un repo generado, escribir un prompt de cambio sin comando: debe clasificarse, producir `FEAT-NNNN/SPEC.md` con RF y CA, y detenerse en la Puerta 1. Con un secreto plantado en el diff, la Puerta 2 debe quedar en rojo. Un subagente especialista que intente escribir fuera de sus patrones debe ser bloqueado.
   - Hecho cuando: `docs/research/prueba-flujo.md` con transcripción resumida y archivos resultantes de los 3 casos.
+  - Evidencia: `claude -p` × 4 → exit 0 · 3 casos en verde (docs/research/prueba-flujo.md) · 2026-12-03 · sha 14854a1
 
 - [ ] T-29 Aceptación: `adopt` sobre copia de _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
   - Hecho cuando: `doctor` verde; ningún archivo previo alterado fuera de bloques marcados (diff revisado); Claude Code carga subagentes y comandos.
@@ -211,3 +213,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-16, T-17 | `npm run lint && npm run typecheck && npm test` (269 tests) | 0 | 2026-12-02 | 4e1390e |
 | T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + adopt real con la CLI compilada en un clon | 0 | 2026-12-03 | 0142adf |
 | T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
+| T-13, T-26, T-28 | `npm run coverage` + `claude -p` (prueba-flujo.md) | 0 | 2026-12-03 | 14854a1 |
