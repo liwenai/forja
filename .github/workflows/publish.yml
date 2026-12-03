@@ -2,7 +2,7 @@ name: publish
 
 # Publishes to npm when a version tag is pushed (e.g. `git tag v0.2.0 && git push liwenai v0.2.0`).
 # Uses npm trusted publishing (OIDC): no npm token is stored in GitHub, and provenance is generated automatically.
-# Setup on npmjs.com: forjacli → Settings → Trusted publishing → GitHub Actions:
+# Setup on npmjs.com: @liwen-ai/forja → Settings → Trusted publishing → GitHub Actions:
 #   user: liwenai · repository: forja · workflow: publish.yml · allowed actions: npm publish
 
 on:

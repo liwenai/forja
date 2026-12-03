@@ -19,7 +19,7 @@
 | H1 · Foundations | T-02 … T-04 | Repo with empty CLI, schemas and tested utilities                                   |
 | H2 · Diagnosis   | T-05 … T-09 | `forja adopt` shows the "Detected" block without writing anything                   |
 | H3 · Generation  | T-10 … T-17 | Plan, diff and write on the `forja/adopt` branch for Claude Code                    |
-| H4 · Wizard      | T-18 … T-22 | `npx forjacli` complete, interactive and with `--answers`                           |
+| H4 · Wizard      | T-18 … T-22 | `npx @liwen-ai/forja` complete, interactive and with `--answers`                           |
 | H5 · Doctor      | T-23 … T-25 | `forja doctor` green/red with DOC-01…DOC-13                                         |
 | H6 · Validation  | T-26 … T-30 | Golden files, prompt → spec flow tested, acceptance on the reference project         |
 
@@ -42,7 +42,7 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 - [x] T-02 Repo scaffold (RNF-10) · P0 · dep: —
   - TypeScript, ESM, Node ≥ 20, vitest, linter, `bin: forja`, `@clack/prompts` (S-8), CI on Linux/macOS/Windows.
-  - Done when: `npx forjacli --version` and `npm test` pass in CI on all 3 systems.
+  - Done when: `npx @liwen-ai/forja --version` and `npm test` pass in CI on all 3 systems.
   - Evidence: CI run 47036187543 (ubuntu, macos, windows × Node 20, 22) → success · 2026-12-02 · sha d4000bd
 
 - [x] T-03 JSON schemas and validation (RF-04, §6.1) · P0 · dep: T-02
@@ -148,7 +148,7 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
 - [x] T-22 `forja`, `forja init` and `forja adopt` commands end to end (RF-01, RF-02, RF-06) · P0 · dep: T-17, T-19, T-20, T-21
-  - `npx forjacli` decides init/adopt and confirms it; both end by running `doctor`.
+  - `npx @liwen-ai/forja` decides init/adopt and confirms it; both end by running `doctor`.
   - Done when: init in `empty/` and adopt in `with-claude-md/` end with a green `doctor`; aborting at approval leaves the repo intact.
   - Evidence: `npm run lint && npm run typecheck && npm test` → exit 0 (282 tests) · 2026-12-03 · sha 0142adf
 
@@ -191,10 +191,10 @@ Critical path: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Evidence: `forja doctor` on the adopted reference project copy → exit 0 (green, 27 warnings); `claude -p` loads 7 subagents, 8 skills and 3 MCP (docs/research/reference-acceptance.md) · 2026-12-03 · sha 9d2c550
 
 - [x] T-30 User documentation and release preparation (OBJ-2) · P1 · dep: T-29
-  - README with installation, typical use (`npx forjacli`), a flow example and the manual alternative to optional tools; package ready for `npm publish`. **Publishing is done by a person.**
+  - README with installation, typical use (`npx @liwen-ai/forja`), a flow example and the manual alternative to optional tools; package ready for `npm publish`. **Publishing is done by a person.**
   - Done when: `npm pack` produces a package that works with `npx` from a clean directory.
   - Evidence: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` in a clean directory → exit 0 (green) · 2026-12-03 · sha 6698e98
-  - Package `forjacli` 0.1.0 (MIT), command `forja`; `npx forjacli` verified with the tarball. Pending for the person: `npm publish`.
+  - Package `@liwen-ai/forja` 0.1.0 (MIT), command `forja`; `npx @liwen-ai/forja` verified with the tarball. Pending for the person: `npm publish`.
 
 ## MVP-2 · OpenCode and Codex
 

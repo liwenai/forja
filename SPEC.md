@@ -87,7 +87,7 @@ Forja **proposes and the person decides**: it never commits, pushes or deploys.
 
 | Component                      | Responsibility                                                                                                                                              | Deterministic                                 |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **CLI** (`npx forjacli …`)     | Interactive wizard (§7.0), diagnosis, plan and diff computation, writing, merge, `doctor`, `upgrade`                                                        | Yes: same input → same output, byte for byte  |
+| **CLI** (`npx @liwen-ai/forja …`)     | Interactive wizard (§7.0), diagnosis, plan and diff computation, writing, merge, `doctor`, `upgrade`                                                        | Yes: same input → same output, byte for byte  |
 | **`/forja` skill** (optional)  | From inside the agent: richer interview, drafting the initial `SPEC.md`, reasoned proposal. Produces `answers.json` that the CLI consumes with `--answers`   | No (needs judgment)                           |
 | **Core templates**             | Framework described once, runtime-neutral                                                                                                                   | Yes                                           |
 | **`forja.json`**               | Source of truth: framework version, stack, commands, roles, permissions, runtimes                                                                           | —                                             |
@@ -97,7 +97,7 @@ Forja **proposes and the person decides**: it never commits, pushes or deploys.
 
 ### 4.2 Tech stack
 
-- Node.js ≥ 20, TypeScript, ESM, distributed on npm as `forjacli` (command `forja`).
+- Node.js ≥ 20, TypeScript, ESM, distributed on npm as `@liwen-ai/forja` (command `forja`).
 - No native dependencies. Minimal dependencies: interactive prompts library (S-8), argument parser, JSON Schema validator, YAML parser.
 - Tests: vitest + repository fixtures built in code (`test/helpers/fixtures.ts`).
 - Works on Linux, macOS and Windows (normalized paths).
@@ -271,7 +271,7 @@ Common conventions:
 
 ### 7.0 Interactive wizard (P0)
 
-`npx forjacli` with no arguments opens the wizard: it detects whether the directory is empty (→ `init`) or has code (→ `adopt`) and confirms it with the person. `forja init` and `forja adopt` use the same wizard.
+`npx @liwen-ai/forja` with no arguments opens the wizard: it detects whether the directory is empty (→ `init`) or has code (→ `adopt`) and confirms it with the person. `forja init` and `forja adopt` use the same wizard.
 
 **Principle: ask only what is needed.** First derive everything possible from the repo; only ask what is missing or has low confidence. What was detected is shown for bulk confirmation, not question by question.
 
@@ -633,7 +633,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | S-1 | **Decided:** Claude Code first (MVP-1), then OpenCode (MVP-2) and Codex; runtime chosen in the first question                                          | —                                                    |
 | S-2 | **Decided:** core and CLI in English (`framework.language: "en"`)                                                                                       | —                                                    |
-| S-3 | **Decided:** TypeScript + Node ≥ 20, npm package `forjacli`, command `forja`                                                                           | —                                                    |
+| S-3 | **Decided:** TypeScript + Node ≥ 20, npm package `@liwen-ai/forja`, command `forja`                                                                           | —                                                    |
 | S-4 | Diagnosis and interview are stored in a temp directory outside the repo until approval, to satisfy "nothing is written before approving"               | Store them in `.forja/`, ignored by git              |
 | S-5 | **Decided:** the CLI is interactive by default; the `/forja` skill is optional and feeds `--answers`                                                   | —                                                    |
 | S-9 | **Decided:** commit with `ask` in the orchestrator (like the reference project); subagents cannot commit; push/deploy always by the person                                | —                                                    |
@@ -643,7 +643,7 @@ A task is done only if: it has an associated RF/FEAT, its CAs have tests, Gate 2
 
 ### 14.2 Open (from the idea document)
 
-- [x] Final name: Forja (npm `forjacli`).
+- [x] Final name: Forja (npm `@liwen-ai/forja`).
 - [x] MVP runtimes: Claude Code first, then OpenCode and Codex.
 - [x] Core language: English (see S-2).
 - [x] License: MIT.

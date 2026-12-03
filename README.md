@@ -61,7 +61,7 @@ Context7, CodeGraph and MemPalace are MCP servers; RTK is a shell proxy. Pick th
 
 All three share the same core: `AGENTS.md`, `forja.json`, specs, quality gates and `forja doctor`. The wizard's first question is which agent you're setting up.
 
-> npm package: `forjacli`; command: `forja`.
+> npm package: `@liwen-ai/forja`; command: `forja`.
 
 ## What it adds to your repo
 
@@ -84,14 +84,14 @@ Forja **never commits**. It writes to a `forja/adopt` branch so you can review e
 Requires Node.js ≥ 20 and git.
 
 ```bash
-npm install -g forjacli   # installs the `forja` command
+npm install -g @liwen-ai/forja   # installs the `forja` command
 # or without installing:
-npx forjacli
+npx @liwen-ai/forja
 ```
 
-> The package is named `forjacli`. Don't run `npx forja`: the `forja` package on npm belongs to a different project.
+> The package is named `@liwen-ai/forja`. Don't run `npx forja`: the `forja` package on npm belongs to a different project.
 
-From source: `git clone https://github.com/liwenai/forja.git && cd forja && npm install && npm pack && npm install -g ./forjacli-0.1.0.tgz`.
+From source: `git clone https://github.com/liwenai/forja.git && cd forja && npm install && npm pack && npm install -g ./liwen-ai-forja-0.1.0.tgz`.
 
 ## Usage
 

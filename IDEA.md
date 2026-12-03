@@ -37,8 +37,8 @@ The framework has two parts:
 
 ```mermaid
 flowchart TD
-  N["New project<br/>$ npx forjacli init"] -->|no previous code| I
-  E["Existing project<br/>$ npx forjacli adopt"] --> D["① Diagnosis (read-only)<br/>stack · scripts · tests · CI · git status<br/>existing agent config · docs · possible secrets<br/>→ diagnosis.json"]
+  N["New project<br/>$ npx @liwen-ai/forja init"] -->|no previous code| I
+  E["Existing project<br/>$ npx @liwen-ai/forja adopt"] --> D["① Diagnosis (read-only)<br/>stack · scripts · tests · CI · git status<br/>existing agent config · docs · possible secrets<br/>→ diagnosis.json"]
   D --> I["② Interview<br/>domain · users · P0–P3 priorities<br/>specialist roles · critical domain rules<br/>runtime and release target"]
   I --> P["③ Adaptation proposal<br/>forja-plan.md + full diff<br/>create · merge · keep<br/>conflicts and broken references"]
   P --> A{{"You approve or edit the plan<br/>nothing is written before this point"}}
@@ -169,7 +169,7 @@ my-project/
 
 ## Open questions at the time
 
-- [x] Final name: Forja (npm package `forjacli`).
+- [x] Final name: Forja (npm package `@liwen-ai/forja`).
 - [x] MVP runtime: Claude Code first; OpenCode and Codex next.
 - [x] Core language: English.
 - [x] License: MIT.

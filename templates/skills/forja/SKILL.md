@@ -9,7 +9,7 @@ You run the Forja wizard as a conversation. **Nothing is written to the reposito
 
 ## 0. Requirements
 
-Run `forja --version`. If it fails, explain that the CLI must be installed with `npm install -g forjacli` and stop. Do not use `npx forja`: the `forja` package on npm belongs to a different project.
+Run `forja --version`. If it fails, explain that the CLI must be installed with `npm install -g @liwen-ai/forja` and stop. Do not use `npx forja`: the `forja` package on npm belongs to a different project.
 
 ## 1. Diagnosis
 
