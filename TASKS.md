@@ -189,9 +189,11 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: `doctor` verde; ningún archivo previo alterado fuera de bloques marcados (diff revisado); Claude Code carga subagentes y comandos.
   - Evidencia: `forja doctor` sobre copia adoptada de REF → exit 0 (verde, 27 avisos); `claude -p` carga 7 subagentes, 8 skills y 3 MCP (docs/research/aceptacion-reference.md) · 2026-12-03 · sha 9d2c550
 
-- [ ] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
+- [x] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
   - README con instalación, uso típico (`npx forja`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
   - Hecho cuando: `npm pack` genera un paquete que funciona con `npx` desde un directorio limpio.
+  - Evidencia: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` en directorio limpio → exit 0 (verde) · 2026-12-03 · sha 6698e98
+  - Pendiente de la persona: nombre del paquete en npm (`forja` está ocupado) y quitar `private`; la publicación la hace la persona.
 
 ## MVP-2 · OpenCode
 
@@ -216,3 +218,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
 | T-13, T-26, T-28 | `npm run coverage` + `claude -p` (prueba-flujo.md) | 0 | 2026-12-03 | 14854a1 |
 | T-29 | `forja doctor` en copia de REF + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
+| T-30 | `npm pack` + instalación aislada + `forja doctor` | 0 | 2026-12-03 | 6698e98 |
