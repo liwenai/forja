@@ -34,8 +34,9 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: `docs/research/claude-code-formats.md` con ejemplo mínimo de cada formato, enlace a la documentación oficial y fecha de consulta. Diferencias con SPEC §7.6 anotadas como cambios propuestos al SPEC.
   - Evidencia: `docs/research/claude-code-formats.md` · fuentes code.claude.com consultadas · 2026-12-02 · cambios aplicados en SPEC v0.4
 
-- [ ] T-01 Inventariar el marco de _reference project_ como fuente del núcleo v0.1.0 (RF-11) · P0 · dep: —
+- [x] T-01 Inventariar el marco de _reference project_ como fuente del núcleo v0.1.0 (RF-11) · P0 · dep: —
   - Hecho cuando: `docs/research/reference-inventario.md` lista cada archivo de origen (AGENTS.md, agentes, comandos, skill, 4 plantillas, checklist J01–J08) y lo clasifica como núcleo ◆, específico del dominio ◇ o descartado, con motivo.
+  - Evidencia: `docs/research/reference-inventario.md` · lectura de AGENTS.md, 8 agentes, 6 comandos, 5 skills y 4 plantillas · 2026-12-02
 
 ## H1 · Cimientos
 
