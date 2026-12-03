@@ -154,17 +154,20 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H5 · Doctor
 
-- [ ] T-23 Marco de `doctor` + DOC-01, DOC-02, DOC-09 (RF-10) · P0 · dep: T-03, T-11
+- [x] T-23 Marco de `doctor` + DOC-01, DOC-02, DOC-09 (RF-10) · P0 · dep: T-03, T-11
   - Salida agrupada con archivo y línea, `--json`, códigos de salida.
   - Hecho cuando: un fixture rojo por check y `marco-sano/` verde.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
 
-- [ ] T-24 Checks de trazabilidad: DOC-03, DOC-04, DOC-06, DOC-11 (RF-10, §6.2, §6.3) · P0 · dep: T-23
+- [x] T-24 Checks de trazabilidad: DOC-03, DOC-04, DOC-06, DOC-11 (RF-10, §6.2, §6.3) · P0 · dep: T-23
   - Parser de IDs RF/RNF/T/FEAT/CA, evidencia y veredicto de release en Markdown.
   - Hecho cuando: un fixture rojo por check; sin falsos positivos en `marco-sano/`.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
 
-- [ ] T-25 Checks de configuración: DOC-05, DOC-07, DOC-08, DOC-10, DOC-12, DOC-13 (RF-10, RNF-05) · P0 · dep: T-14, T-23
+- [x] T-25 Checks de configuración: DOC-05, DOC-07, DOC-08, DOC-10, DOC-12, DOC-13 (RF-10, RNF-05) · P0 · dep: T-14, T-23
   - DOC-08 compara `.claude/` y bloque ● de `CLAUDE.md` contra lo que generaría `forja.json`.
   - Hecho cuando: un fixture rojo por check; `doctor` < 2 s en repo sintético de 5 000 archivos.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (303 tests; un fixture rojo por DOC-XX, marco-sano verde, 5 000 archivos < 2 s) · 2026-12-03 · sha 834ea0e
 
 ## H6 · Validación
 
@@ -207,3 +210,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-14, T-15 | `npm run lint && npm run typecheck && npm test` (257 tests) | 0 | 2026-12-02 | c447c1c |
 | T-16, T-17 | `npm run lint && npm run typecheck && npm test` (269 tests) | 0 | 2026-12-02 | 4e1390e |
 | T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + adopt real con la CLI compilada en un clon | 0 | 2026-12-03 | 0142adf |
+| T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
