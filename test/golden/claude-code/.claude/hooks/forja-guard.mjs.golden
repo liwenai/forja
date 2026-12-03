@@ -182,7 +182,7 @@ export function decide(input, root, manifest) {
   if (!isWrite && tool !== "Bash") return { action: "allow" };
 
   if (!manifest || !Array.isArray(manifest.roles)) {
-    return { action: "deny", reason: "no se pudo leer forja.json; ejecuta `npx forja doctor`" };
+    return { action: "deny", reason: "no se pudo leer forja.json; ejecuta `forja doctor`" };
   }
   const role = agent ? manifest.roles.find((r) => r && r.id === agent) : null;
 
