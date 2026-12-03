@@ -1,13 +1,18 @@
 import { Command, CommanderError } from "commander";
+import { runAdopt } from "./commands/adopt.js";
 import { formatDiagnostico } from "./commands/diagnose.js";
 import { ExitCode } from "./core/exit-codes.js";
 import { redact } from "./core/redact.js";
 import { diagnose } from "./diagnose/index.js";
 import { VERSION } from "./version.js";
+import { ClackPrompter, type Prompter } from "./wizard/prompter.js";
 
 export interface Io {
   out: (text: string) => void;
   err: (text: string) => void;
+  /** ¿Hay terminal interactiva? Por defecto, stdin y stdout son TTY. */
+  interactive?: boolean;
+  prompter?: Prompter;
 }
 
 const defaultIo: Io = {
@@ -20,7 +25,61 @@ function notImplemented(io: Io, name: string): never {
   throw new CommanderError(ExitCode.Usage, "forja.notImplemented", "");
 }
 
+interface WizardOpts {
+  answers?: string;
+  approve?: string;
+  runtime?: string;
+  resume?: boolean;
+  branch?: string;
+  allowDirty?: boolean;
+}
+
+/** Código de salida que fija la acción del comando (commander no lo propaga). */
+let actionCode: number = ExitCode.Ok;
+
 export function createProgram(io: Io = defaultIo): Command {
+  const interactive =
+    io.interactive ??
+    (Boolean(process.stdin.isTTY) && Boolean(process.stdout.isTTY));
+  const wizard =
+    (mode: "init" | "adopt" | null, root: string) =>
+    async (opts: WizardOpts) => {
+      actionCode = await runAdopt({
+        root,
+        mode,
+        ...(opts.answers ? { answers: opts.answers } : {}),
+        ...(opts.approve ? { approve: opts.approve } : {}),
+        ...(opts.runtime ? { runtime: opts.runtime } : {}),
+        ...(opts.resume ? { resume: true } : {}),
+        branch: opts.branch ?? "forja/adopt",
+        ...(opts.allowDirty ? { allowDirty: true } : {}),
+        interactive,
+        prompter: interactive ? (io.prompter ?? new ClackPrompter()) : null,
+        out: io.out,
+        err: io.err,
+      });
+    };
+  const wizardOptions = (c: Command, adopt: boolean): Command => {
+    c.option(
+      "--answers <archivo>",
+      "respuestas sin preguntar (modo no interactivo)",
+    )
+      .option(
+        "--approve <hash>",
+        "aprueba el plan con ese hash y escribe (modo no interactivo)",
+      )
+      .option("--runtime <id>", "runtime destino: claude-code | opencode");
+    if (adopt) {
+      c.option("--resume", "retoma una adopción interrumpida")
+        .option("--branch <nombre>", "rama de escritura", "forja/adopt")
+        .option(
+          "--allow-dirty",
+          "sigue con cambios sin commit en archivos que forja no toca",
+        );
+    }
+    return c;
+  };
+
   const program = new Command()
     .name("forja")
     .description(
@@ -28,32 +87,27 @@ export function createProgram(io: Io = defaultIo): Command {
     )
     .version(VERSION, "-v, --version", "muestra la versión")
     .helpOption("-h, --help", "muestra la ayuda")
+    .enablePositionalOptions()
     .exitOverride()
     .configureOutput({ writeOut: io.out, writeErr: io.err });
 
-  program
-    .command("init")
-    .description("crea el marco en un proyecto nuevo (asistente interactivo)")
-    .option(
-      "--answers <archivo>",
-      "respuestas sin preguntar (modo no interactivo)",
-    )
-    .option("--runtime <id>", "runtime destino: claude-code | opencode")
-    .action(() => notImplemented(io, "init"));
+  wizardOptions(
+    program
+      .command("init")
+      .description(
+        "crea el marco en un proyecto nuevo (asistente interactivo)",
+      ),
+    false,
+  ).action(wizard("init", "."));
 
-  program
-    .command("adopt")
-    .description(
-      "adopta el marco en un proyecto existente (asistente interactivo)",
-    )
-    .option(
-      "--answers <archivo>",
-      "respuestas sin preguntar (modo no interactivo)",
-    )
-    .option("--runtime <id>", "runtime destino: claude-code | opencode")
-    .option("--resume", "retoma una adopción interrumpida")
-    .option("--branch <nombre>", "rama de escritura", "forja/adopt")
-    .action(() => notImplemented(io, "adopt"));
+  wizardOptions(
+    program
+      .command("adopt")
+      .description(
+        "adopta el marco en un proyecto existente (asistente interactivo)",
+      ),
+    true,
+  ).action(wizard("adopt", "."));
 
   program
     .command("diagnose")
@@ -75,6 +129,8 @@ export function createProgram(io: Io = defaultIo): Command {
     .option("--json", "salida legible por máquina")
     .action(() => notImplemented(io, "doctor"));
 
+  wizardOptions(program, true).action(wizard(null, "."));
+
   return program;
 }
 
@@ -84,9 +140,10 @@ export async function main(
   io: Io = defaultIo,
 ): Promise<number> {
   const program = createProgram(io);
+  actionCode = ExitCode.Ok;
   try {
     await program.parseAsync([...argv], { from: "user" });
-    return ExitCode.Ok;
+    return actionCode;
   } catch (error) {
     if (error instanceof CommanderError) {
       if (
