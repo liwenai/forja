@@ -1,8 +1,6 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-    <img src="assets/logo.png" alt="Forja" width="420">
-  </picture>
+  <img src="assets/logo.png#gh-light-mode-only" alt="Forja" width="420">
+  <img src="assets/logo-dark.png#gh-dark-mode-only" alt="Forja" width="420">
 </p>
 
 # Forja
@@ -27,48 +25,24 @@ You: add a double jump to the character
 
 ## The development workflow Forja sets up
 
-```mermaid
-flowchart TD
-  REQ(["💬 You write a request<br/>in natural language"]) --> CLS{"Orchestrator classifies<br/>(when in doubt, escalate)"}
+<p align="center">
+  <img src="assets/workflow.svg#gh-light-mode-only" alt="Forja workflow: request, spec and plan, Gate 1 scope, build, Gates 2 to 4 checks, QA and security, Gate 5 commit, push and deploy, Gate 6 release, production">
+  <img src="assets/workflow-dark.svg#gh-dark-mode-only" alt="Forja workflow: request, spec and plan, Gate 1 scope, build, Gates 2 to 4 checks, QA and security, Gate 5 commit, push and deploy, Gate 6 release, production">
+</p>
 
-  CLS -->|Fast Track<br/>copy, styles, small fix| FIX["Orchestrator makes the<br/>minimal change + test"]
-  CLS -->|Feature / Critical| SPEC["requirement-analyst<br/>FEAT-N/SPEC.md · RF + acceptance criteria"]
+Every requirement is traceable end to end: requirement → task → feature → acceptance criterion → test → commit. Any red gate sends the work back to Build.
 
-  SPEC --> PLAN["architect<br/>FEAT-N/PLAN.md · impact and risks"]
-  PLAN --> G1{{"🔒 Gate 1 · Scope<br/>you approve spec + plan"}}
-  G1 -. changes .-> SPEC
-  G1 --> IMPL["Specialist subagents<br/>implement + test<br/>only inside their own files"]
+## Context7, CodeGraph and MemPalace, wired in for you
 
-  IMPL --> G2{{"⚙️ Gate 2 · Deterministic<br/>tests · build · diff · secrets · audit"}}
-  FIX --> G2
-  G2 -. red .-> IMPL
-  G2 --> G3{{"🔍 Gate 3 · QA<br/>read-only review vs. domain checklist"}}
-  G3 -. findings .-> IMPL
-  G3 --> G4{{"🛡️ Gate 4 · Security<br/>security-auditor · Critical only"}}
-  G4 --> EV["📋 Evidence recorded<br/>command · exit code · date · SHA"]
-  EV --> G5{{"✅ Gate 5 · Commit<br/>you approve it"}}
-  G5 --> PUSH(["You push and deploy"])
-  PUSH --> G6{{"🚀 Gate 6 · Release<br/>audit of the exact SHA"}}
-  G6 -->|AUTHORIZED| PROD(["Production"])
-  G6 -. REJECTED / BLOCKED .-> IMPL
+Forja doesn't just generate agents: it connects them to the tools that make them better, with the right permissions for each role.
 
-  classDef you fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef agent fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-  classDef gate fill:#ffedd5,stroke:#ea580c,color:#7c2d12
-  classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
-  class REQ,PUSH you
-  class CLS,FIX,SPEC,PLAN,IMPL,EV agent
-  class G1,G2,G3,G4,G5,G6 gate
-  class PROD done
-```
+| | What your agents get | How Forja wires it |
+|---|---|---|
+| **[Context7](https://context7.com)** | Up-to-date, version-specific library docs instead of guesses from training data. | Registers the MCP server, pre-approves it and adds a `/docs` skill; `architect`, `security-auditor` and the specialists can use it. |
+| **[CodeGraph](https://github.com/colbymchenry/codegraph)** | A map of your codebase: symbols, callers and dependencies, without reading file after file. | Registers `codegraph serve --mcp` as a read-only tool for every subagent, including `qa-reviewer`. |
+| **[MemPalace](https://github.com/MemPalace/mempalace)** | Long-term project memory: past decisions and context that survive between sessions. | Registers `mempalace-mcp`; searching is allowed, saving always asks you first. |
 
-**What this guarantees**
-
-- **No code without an approved scope:** Feature and Critical work starts with a formal spec and plan, and stops at Gate 1 until you approve them.
-- **Least privilege, enforced:** each subagent can only write its own files and run its own commands. The `forja-guard` hook blocks everything else, including `git push` in any form.
-- **Evidence, not claims:** a task closes only with a command that actually ran, with its exit code, date and SHA. `forja doctor` flags any task without it.
-- **You stay in control:** a person closes gates 1 and 5. Forja and its agents never push or deploy.
-- **Traceable end to end:** requirement → task → feature → acceptance criterion → test → commit.
+Pick them in the wizard (installed tools are preselected). `forja doctor` checks they stay configured, and every tool has a documented manual alternative, so none is required. Memory and docs are treated as data: they never change scope or permissions.
 
 ## Supported agents
 
@@ -140,7 +114,7 @@ forja doctor --json                                 # exit 0 when green, 1 when 
 
 Required fields in `answers.json`: `answersVersion` (1), `runtime` (`claude-code`), `mode` (`adopt` or `init`) and `domain`. The full schema is in [`schema/answers.schema.json`](schema/answers.schema.json).
 
-## Optional tools
+## Setting up the tools
 
 None of them is required, and each has a manual alternative. The wizard detects the ones you have installed and preselects them.
 
