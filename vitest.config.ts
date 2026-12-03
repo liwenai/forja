@@ -4,6 +4,8 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     environment: "node",
+    // Los tests de integración crean repos git y adoptan el marco: en Windows con cobertura tardan más de 5 s.
+    testTimeout: 30_000,
     coverage: {
       provider: "v8",
       include: ["src/**"],
