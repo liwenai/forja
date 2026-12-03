@@ -83,13 +83,15 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 
 ## H3 · Generación para Claude Code
 
-- [ ] T-10 Motor de plantillas determinista (RNF-01, §12) · P0 · dep: T-03
+- [x] T-10 Motor de plantillas determinista (RNF-01, §12) · P0 · dep: T-03
   - Sustitución con escape obligatorio de valores del usuario; sin evaluación de código; orden estable; finales de línea normalizados.
   - Hecho cuando: misma entrada → mismos bytes en 100 ejecuciones; test de inyección (valores con `{{`, `<!--`, backticks, `$()`) se escribe literal.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
 
-- [ ] T-11 Bloques marcados y fusión (RF-07, §6.4, DOC-09) · P0 · dep: T-10
+- [x] T-11 Bloques marcados y fusión (RF-07, §6.4, DOC-09) · P0 · dep: T-10
   - Parser y validador de `forja:core` / `forja:user`; decisiones crear / fusionar / respetar; contenido previo de `AGENTS.md`/`CLAUDE.md` en bloque `forja:user id=legado`.
   - Hecho cuando: fixtures de fusión preservan byte a byte todo lo que está fuera de bloques ◆; marcadores desbalanceados → error claro.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (147 tests) · 2026-12-02 · sha 77f102e
 
 - [ ] T-12 Contenido del núcleo v0.1.0, neutral al runtime (RF-11, RF-12, RF-13, RF-26, RF-27) · P0 · dep: T-01
   - `AGENTS.md` (ciclo, seguridad, DoD, protocolo §9 incluido §9.0 "todo prompt de cambio entra al flujo"), `docs/framework/{delegation,release-gate,tools}.md`, `docs/specs/README.md`, 4 plantillas FEAT (SPEC, PLAN, TASKS, VERIFICATION), comandos `/spec /feature /qa /check /review-diff /docs`, skill `feature-development`, definiciones de los 4 subagentes base, plantillas de `SPEC.md` y `TASKS.md` del proyecto.
@@ -182,3 +184,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | —     | —       | —    | —     | —   |
 | T-02 | CI run 47036187543, 3 SO × Node 20/22 | 0 | 2026-12-02 | d4000bd |
 | T-05…T-09 | `npm run lint && npm run typecheck && npm test` (105 tests) | 0 | 2026-12-02 | 44ef8fa |
+| T-10, T-11 | `npm run lint && npm run typecheck && npm test` (147 tests) | 0 | 2026-12-02 | 77f102e |
