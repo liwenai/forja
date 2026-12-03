@@ -115,13 +115,15 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: tests con entradas simuladas del hook: escritura permitida pasa, fuera de patrón se bloquea, `forja.json` ilegible bloquea.
   - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
 
-- [ ] T-16 Plan y diff (RF-05, RF-06) · P0 · dep: T-11, T-13, T-14
+- [x] T-16 Plan y diff (RF-05, RF-06) · P0 · dep: T-11, T-13, T-14
   - Calcula crear / fusionar / respetar por archivo, conflictos y referencias rotas; genera `forja-plan.md`, diff completo y hash del plan.
   - Hecho cuando: cada archivo del diff aparece clasificado; el hash cambia si cambia cualquier byte del plan.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
 
-- [ ] T-17 Escritura en rama propia (RF-07, RF-08, RNF-03, RNF-04) · P0 · dep: T-16
+- [x] T-17 Escritura en rama propia (RF-07, RF-08, RNF-03, RNF-04) · P0 · dep: T-16
   - Exige repo git y plan aprobado (hash); aborta si hay cambios sin commit en archivos afectados (`--allow-dirty` acotado); crea `forja/adopt` (o `--branch`); escribe; guarda `.forja/base/` y `.forja/diagnostico.json`; `TASKS.md` del proyecto con T-00 Diagnóstico cerrada y evidencia. Nunca hace commit.
   - Hecho cuando: test de idempotencia (segunda ejecución sin cambios); test que confirma que no hay commits nuevos; rama existente → código 2.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (269 tests) · 2026-12-02 · sha 4e1390e
 
 ## H4 · Asistente interactivo
 
@@ -192,3 +194,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-10, T-11 | `npm run lint && npm run typecheck && npm test` (147 tests) | 0 | 2026-12-02 | 77f102e |
 | T-12 | revisión humana del contenido del núcleo | — | 2026-12-02 | 6f9180c |
 | T-14, T-15 | `npm run lint && npm run typecheck && npm test` (257 tests) | 0 | 2026-12-02 | c447c1c |
+| T-16, T-17 | `npm run lint && npm run typecheck && npm test` (269 tests) | 0 | 2026-12-02 | 4e1390e |
