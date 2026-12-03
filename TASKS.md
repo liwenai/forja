@@ -185,8 +185,9 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: `docs/research/prueba-flujo.md` con transcripción resumida y archivos resultantes de los 3 casos.
   - Evidencia: `claude -p` × 4 → exit 0 · 3 casos en verde (docs/research/prueba-flujo.md) · 2026-12-03 · sha 14854a1
 
-- [ ] T-29 Aceptación: `adopt` sobre copia de _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
+- [x] T-29 Aceptación: `adopt` sobre copia de _reference project_ (OBJ-1) · P0 · dep: T-26, T-28
   - Hecho cuando: `doctor` verde; ningún archivo previo alterado fuera de bloques marcados (diff revisado); Claude Code carga subagentes y comandos.
+  - Evidencia: `forja doctor` sobre copia adoptada de REF → exit 0 (verde, 27 avisos); `claude -p` carga 7 subagentes, 8 skills y 3 MCP (docs/research/aceptacion-reference.md) · 2026-12-03 · sha 9d2c550
 
 - [ ] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
   - README con instalación, uso típico (`npx forja`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
@@ -214,3 +215,4 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-18..T-22 | `npm run lint && npm run typecheck && npm test` (282 tests) + adopt real con la CLI compilada en un clon | 0 | 2026-12-03 | 0142adf |
 | T-23..T-25 | `npm run lint && npm run typecheck && npm test` (303 tests) | 0 | 2026-12-03 | 834ea0e |
 | T-13, T-26, T-28 | `npm run coverage` + `claude -p` (prueba-flujo.md) | 0 | 2026-12-03 | 14854a1 |
+| T-29 | `forja doctor` en copia de REF + `claude -p` | 0 | 2026-12-03 | 9d2c550 |
