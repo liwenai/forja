@@ -1,5 +1,8 @@
 import { Command, CommanderError } from "commander";
+import { formatDiagnostico } from "./commands/diagnose.js";
 import { ExitCode } from "./core/exit-codes.js";
+import { redact } from "./core/redact.js";
+import { diagnose } from "./diagnose/index.js";
 import { VERSION } from "./version.js";
 
 export interface Io {
@@ -51,6 +54,20 @@ export function createProgram(io: Io = defaultIo): Command {
     .option("--resume", "retoma una adopción interrumpida")
     .option("--branch <nombre>", "rama de escritura", "forja/adopt")
     .action(() => notImplemented(io, "adopt"));
+
+  program
+    .command("diagnose")
+    .description("muestra qué detecta forja en el proyecto, sin escribir nada")
+    .argument("[ruta]", "raíz del proyecto", ".")
+    .option("--json", "salida legible por máquina")
+    .action(async (ruta: string, opts: { json?: boolean }) => {
+      const d = await diagnose(ruta);
+      io.out(
+        opts.json
+          ? redact(`${JSON.stringify(d, null, 2)}\n`)
+          : formatDiagnostico(d),
+      );
+    });
 
   program
     .command("doctor")

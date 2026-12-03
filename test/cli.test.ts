@@ -43,3 +43,25 @@ describe("cli", () => {
     expect(io.stderr).toContain("aún no implementado");
   });
 });
+
+describe("forja diagnose", () => {
+  it("imprime el bloque Detectado y sale con 0", async () => {
+    const io = capture();
+    expect(await main(["diagnose", "."], io)).toBe(ExitCode.Ok);
+    expect(io.stdout).toContain("Detectado");
+    expect(io.stdout).toContain("typescript");
+  });
+
+  it("--json produce un diagnóstico parseable", async () => {
+    const io = capture();
+    expect(await main(["diagnose", ".", "--json"], io)).toBe(ExitCode.Ok);
+    expect(JSON.parse(io.stdout).diagnosticoVersion).toBe(1);
+  });
+
+  it("ruta inexistente sale con código 2", async () => {
+    const io = capture();
+    expect(await main(["diagnose", "/no/existe/forja"], io)).toBe(
+      ExitCode.Usage,
+    );
+  });
+});
