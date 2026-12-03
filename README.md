@@ -5,7 +5,9 @@
 
 # Forja
 
-Forja installs and maintains a **governed agentic development** framework for **Claude Code, OpenCode and Codex** in your repository:
+> **Forja sets up a repository so AI coding agents can only change it through an approved spec, least-privilege roles and verified gates, and checks that it stays that way.**
+
+One command installs it (`forja adopt` or `forja init`), one command checks it (`forja doctor`). Available for **Claude Code**; **OpenCode** and **Codex** are next:
 
 - Your request becomes a **formal spec** before any code is written.
 - Work is done by **subagents** with least-privilege permissions.
@@ -22,6 +24,12 @@ You: add a double jump to the character
      → GATE 3: qa-reviewer reviews the diff
      → GATE 5: do you approve the commit?          (you push and deploy)
 ```
+
+## What Forja is not
+
+- **Not an agent.** Your agent (Claude Code, OpenCode, Codex) does the work; Forja defines the rules it works under.
+- **Not a platform.** No server, no account, no telemetry. It's a local CLI that writes files to your repo and checks them.
+- **Not runtime monitoring.** Per-agent credentials, rate limits, spend tracking and session logs belong to your agent runtime or your infrastructure.
 
 ## The development workflow Forja sets up
 

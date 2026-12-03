@@ -8,6 +8,10 @@
 
 ## 1. Vision
 
+> **Goal:** Forja sets up a repository so AI coding agents can only change it through an approved spec, least-privilege roles and verified gates, and checks that it stays that way.
+
+Every feature of Forja must serve this goal. Anything that does not — running agents, hosting services, monitoring live sessions, managing credentials or spend — is out of scope (§1.2).
+
 **Forja** installs and maintains, in a new or existing project, a framework for building software with AI agents:
 
 - specs before code,
@@ -30,6 +34,7 @@ Forja **proposes and the person decides**: it never commits, pushes or deploys.
 - It is not a coding agent and does not replace OpenCode / Claude Code / Cursor / Codex.
 - It does not run deployments or manage CI beyond offering `doctor` as a CI step (P1).
 - It hosts no services: it is a local CLI plus a skill for the agent.
+- It does not monitor agents at runtime: per-agent credentials, rate limits, kill switches, session logs and spend belong to the agent runtime or the infrastructure.
 - It does not generate the user's application code.
 
 ---
