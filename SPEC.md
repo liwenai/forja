@@ -1,6 +1,6 @@
 # SPEC — Forja
 
-> **Estado:** borrador v0.4 · 2026-12-02 · v0.4: ajustes por T-00 (skills en vez de commands, guard por `agent_type`, DOC-13) · v0.3: primera pregunta = runtime (Claude Code u OpenCode); Claude Code se implementa primero; el prompt libre dispara el flujo completo (§9.0); chequeo de seguridad en todo cambio
+> **Estado:** borrador v0.5 · 2026-12-02 · v0.5: T-01 (FT-NN, veredicto de REF, commit con `ask`) · v0.4: ajustes por T-00 (skills en vez de commands, guard por `agent_type`, DOC-13) · v0.3: primera pregunta = runtime (Claude Code u OpenCode); Claude Code se implementa primero; el prompt libre dispara el flujo completo (§9.0); chequeo de seguridad en todo cambio
 > **Fuentes:** `IDEA.md`, `diagramas/01-forja-adopcion.jpg`, `diagramas/02-forja-workflow-diario.jpg`, `diagramas/03-forja-resultado.jpg`
 > **Alcance de este documento:** MVP completo (P0) y requisitos de fases posteriores (P1–P3) con el detalle suficiente para planificarlos. Las decisiones tomadas por defecto ante preguntas abiertas están marcadas como **[SUPUESTO]** y se listan en §14.
 
@@ -200,11 +200,12 @@ Reglas:
 | Requisito funcional    | `RF-NN`                                  | SPEC.md           |
 | Requisito no funcional | `RNF-NN`                                 | SPEC.md           |
 | Tarea                  | `T-NN` (T-00 reservada para Diagnóstico) | TASKS.md          |
+| Tarea de feature       | `FT-NN`                                  | FEAT/TASKS.md     |
 | Feature                | `FEAT-NNNN-slug`                         | docs/specs/       |
 | Criterio de aceptación | `FEAT-NNNN/CA-NN`                        | FEAT/SPEC.md      |
 | Prioridad              | `P0`–`P3`                                | SPEC.md, TASKS.md |
 
-Cadena de trazabilidad obligatoria: **RF → T → FEAT → CA → prueba → commit**.
+Cadena de trazabilidad obligatoria: **RF → T → FEAT → CA → FT → prueba → commit**.
 
 ### 6.3 Formato de evidencia (TASKS.md y VERIFICATION.md)
 
@@ -214,15 +215,16 @@ Cadena de trazabilidad obligatoria: **RF → T → FEAT → CA → prueba → co
   - Evidencia: `npm run build` → exit 0 · 2026-12-02 · sha 3f9c2e1
 ```
 
-Veredicto de release:
+Veredicto de release (formato heredado de *reference project*; lo emite `security-auditor` y el orquestador lo copia en TASKS.md con el sessionID):
 
-```markdown
-## Release
-
-- SHA: 3f9c2e1a… (completo, 40 caracteres)
-- Veredicto: AUTORIZADO | RECHAZADO | BLOQUEADO
-- Auditor: security-auditor · sessionID ses_…
-- Fecha: 2026-12-02
+```text
+VEREDICTO: AUTORIZADO | RECHAZADO | BLOQUEADO
+ALCANCE: <SHA completo, 40 caracteres>, <rama>, <destino>
+HALLAZGOS:
+- [severidad] archivo:línea — evidencia, impacto y remediación
+RIESGOS RESIDUALES:
+PRUEBAS EJECUTADAS:
+SESIÓN: <sessionID o agent_id>
 ```
 
 Una tarea `[x]` sin al menos una línea `Evidencia:` válida es un error de `doctor`.
@@ -437,14 +439,15 @@ Ambos parten de la misma descripción neutral (plantillas + `forja.json`). Solo 
 | Skills                            | `.opencode/skills/`                   | `.claude/skills/<nombre>/SKILL.md`                                                                                                                                              |
 | Permisos de comando               | permisos del agente / `opencode.json` | `.claude/settings.json` → `permissions.allow` / `deny` (p. ej. `Bash(npm test)`)                                                                                                |
 | Permisos de escritura por archivo | permisos del agente                   | `tools` restringidos por subagente + hook `PreToolUse` (`forja-guard.mjs`) que identifica el rol por `agent_type` y bloquea `Edit`/`Write`/`NotebookEdit` fuera de sus patrones |
-| Prohibidos siempre                | commit, push, deploy                  | `deny`: `Bash(git commit *)`, `Bash(git push *)`, deploy + el guard inspecciona `Bash` (los deny se esquivan con `git -C . push`)                                               |
+| Commit (Puerta 5)                 | `ask` en el orquestador               | `ask`: `Bash(git commit *)`: el orquestador lo prepara y la persona confirma en el diálogo. Subagentes: el guard lo bloquea |
+| Prohibidos siempre                | push, deploy                          | `deny`: `Bash(git push *)`, deploy + el guard inspecciona `Bash` (los deny se esquivan con `git -C . push`) |
 
 Notas Claude Code:
 
 - **Orquestador = sesión principal.** Las puertas 1 y 5 exigen a la persona en la conversación, así que el orquestador no es un archivo en `.claude/agents/`: es el rol que `CLAUDE.md` asigna a la sesión principal. Ningún subagente generado incluye `Agent` en `tools`: solo el orquestador delega. Ella clasifica, delega en los subagentes, corre la Puerta 2 y registra evidencia. En OpenCode sí se genera `orchestrator.md`.
 - **Subagentes que crea Forja** en `.claude/agents/`: `requirement-analyst`, `architect`, `qa-reviewer`, `security-auditor` + un archivo por especialista de Q-08. Cada uno con `description` que indica cuándo usarlo, `tools` mínimos y patrones de escritura en `forja.json`.
 - Los roles de solo lectura (`qa-reviewer`, `security-auditor`) no reciben `Edit`/`Write`.
-- `forja-guard.mjs` lee `forja.json`, no tiene dependencias y falla cerrado: si no puede decidir, bloquea. Rol = `agent_type` de la entrada del hook; sin `agent_type` = orquestador. Bloquea commit/push/deploy en `Bash` en cualquier forma. Bloquea con `exit 2` y motivo en stderr.
+- `forja-guard.mjs` lee `forja.json`, no tiene dependencias y falla cerrado: si no puede decidir, bloquea. Rol = `agent_type` de la entrada del hook; sin `agent_type` = orquestador. En `Bash`: push y deploy bloqueados en cualquier forma; commit bloqueado en subagentes y forzado a `ask` (confirmación humana) en el orquestador, también en formas como `git -C . commit`. Bloquea con `exit 2` y motivo en stderr; fuerza confirmación con `permissionDecision: "ask"`.
 - Los permisos de `settings.json` son globales a la sesión; lo específico de cada rol vive en `tools` del subagente y en el guard.
 - `CLAUDE.md` existente: su contenido pasa a un bloque `forja:user id=legado` (Q-13).
 - Formatos verificados en `docs/research/claude-code-formats.md` (T-00, 2026-12-02).
@@ -537,7 +540,7 @@ Si hay duda, se sube de nivel.
 8. **Puerta 3 · QA**: sin hallazgos bloqueantes. Hallazgos → vuelve a 5.
 9. **Puerta 4 · Seguridad**: `security-auditor`, solo en Critical.
 10. Evidencia real: `VERIFICATION.md` + `TASKS.md [x]`.
-11. **Puerta 5 · Commit**: lo aprueba la persona; ningún agente hace commit solo.
+11. **Puerta 5 · Commit**: el orquestador prepara el commit y la persona lo confirma en el diálogo de permisos (`ask`); ningún subagente puede hacer commit.
 12. Push a main / deploy (persona).
 13. **Puerta 6 · Release**: `security-auditor` sobre el SHA exacto; `AUTORIZADO` + sessionID en TASKS.md. Rechazado/bloqueado → corrección; cualquier cambio = nueva auditoría.
 
@@ -591,7 +594,7 @@ Una tarea está hecha solo si: tiene RF/FEAT asociado, sus CA tienen prueba, la 
 
 - La CLI no ejecuta comandos del proyecto salvo los listados en `forja.json` y solo cuando la persona lo pide (`doctor` **no** los ejecuta: solo comprueba que existen).
 - Permisos del núcleo con mínimo privilegio (§6.1); `forja.json` solo puede restringirlos.
-- Ningún agente generado tiene permiso de commit, push o deploy.
+- Ningún subagente puede hacer commit, push o deploy. El orquestador solo hace commit con confirmación humana explícita (`ask`, Puerta 5); push y deploy los hace siempre la persona.
 - Diagnóstico de secretos: solo ruta, línea y tipo.
 - `answers.json` producido por el agente se valida contra esquema; los campos de texto se escriben como datos (escapados), nunca se interpretan como plantilla o comando.
 - Las plantillas se distribuyen dentro del paquete npm; `upgrade` verifica la integridad del paquete descargado.
@@ -621,6 +624,7 @@ Una tarea está hecha solo si: tiene RF/FEAT asociado, sus CA tienen prueba, la 
 | S-3 | TypeScript + Node ≥ 20, paquete npm `forja`                                                                                                             | Verificar disponibilidad del nombre en npm           |
 | S-4 | El diagnóstico y la entrevista se guardan en un directorio temporal fuera del repo hasta la aprobación, para cumplir "nada se escribe antes de aprobar" | Guardarlos en `.forja/` ignorado por git             |
 | S-5 | **Decidido:** la CLI es interactiva por defecto; la skill `/forja` es opcional y alimenta `--answers`                                                   | —                                                    |
+| S-9 | **Decidido:** commit con `ask` en el orquestador (como REF); subagentes sin commit; push/deploy siempre por la persona | — |
 | S-8 | Librería de prompts: `@clack/prompts`                                                                                                                   | `inquirer` / `enquirer`                              |
 | S-6 | `doctor` no ejecuta tests ni build; solo verifica coherencia                                                                                            | Flag `--run` que ejecute los comandos de la Puerta 2 |
 | S-7 | Un `AGENTS.md` previo se conserva íntegro en un bloque `forja:user id=legado`                                                                           | Proponer migración por secciones en el plan          |
