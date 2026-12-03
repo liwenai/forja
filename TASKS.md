@@ -32,11 +32,11 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 - [x] T-00 Verificar formatos vigentes de Claude Code (RF-21) · P0 · dep: —
   - Frontmatter de subagentes (`name`, `description`, `tools`, `model`), `.claude/commands/`, `.claude/skills/<n>/SKILL.md`, sintaxis de `permissions.allow/deny` en `settings.json`, entrada/salida de hooks `PreToolUse`, importación `@AGENTS.md` en `CLAUDE.md`, y confirmar que un subagente no puede lanzar subagentes.
   - Hecho cuando: `docs/research/claude-code-formats.md` con ejemplo mínimo de cada formato, enlace a la documentación oficial y fecha de consulta. Diferencias con SPEC §7.6 anotadas como cambios propuestos al SPEC.
-  - Evidencia: `docs/research/claude-code-formats.md` · fuentes code.claude.com consultadas · 2026-12-02 · cambios aplicados en SPEC v0.4
+  - Evidencia: `docs/research/claude-code-formats.md` · fuentes code.claude.com consultadas, cambios aplicados en SPEC v0.4 · 2026-12-02 · sha 3cb7dc6
 
 - [x] T-01 Inventariar el marco de _reference project_ como fuente del núcleo v0.1.0 (RF-11) · P0 · dep: —
   - Hecho cuando: `docs/research/reference-inventario.md` lista cada archivo de origen (AGENTS.md, agentes, comandos, skill, 4 plantillas, checklist J01–J08) y lo clasifica como núcleo ◆, específico del dominio ◇ o descartado, con motivo.
-  - Evidencia: `docs/research/reference-inventario.md` · lectura de AGENTS.md, 8 agentes, 6 comandos, 5 skills y 4 plantillas · 2026-12-02
+  - Evidencia: `docs/research/reference-inventario.md` · lectura de AGENTS.md, 8 agentes, 6 comandos, 5 skills y 4 plantillas · 2026-12-02 · sha 0489124
 
 ## H1 · Cimientos
 
@@ -186,6 +186,12 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 - [ ] T-30 Documentación de usuario y preparación de publicación (OBJ-2) · P1 · dep: T-29
   - README con instalación, uso típico (`npx forja`), ejemplo de flujo y alternativa manual de herramientas opcionales; paquete listo para `npm publish`. **La publicación la hace una persona.**
   - Hecho cuando: `npm pack` genera un paquete que funciona con `npx` desde un directorio limpio.
+
+## MVP-2 · OpenCode
+
+- [ ] T-31 Adaptador OpenCode: `opencode.json` y `.opencode/` desde `forja.json` (RF-09) · P0 · dep: T-30
+  - Agentes, comandos y skills con los permisos por rol de `forja.json`; Q-00 habilita OpenCode; DOC-08 compara `.opencode/`.
+  - Hecho cuando: `forja adopt --runtime opencode` sobre una copia de _reference project_ genera un marco equivalente al suyo y `doctor` queda verde.
 
 ---
 

@@ -34,13 +34,7 @@ describe("cli", () => {
 
   it("comando desconocido sale con código 2", async () => {
     const io = capture();
-    expect(await main(["no-existe"], io)).toBe(ExitCode.Usage);
-  });
-
-  it("comandos aún no implementados salen con código 2", async () => {
-    const io = capture();
-    expect(await main(["doctor"], io)).toBe(ExitCode.Usage);
-    expect(io.stderr).toContain("aún no implementado");
+    expect(await main(["nada"], io)).toBe(ExitCode.Usage);
   });
 });
 

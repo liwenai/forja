@@ -19,7 +19,12 @@ import {
   planMarkdown,
   planSummary,
 } from "../plan/plan.js";
-import { type Answers, answersToManifest } from "../wizard/answers.js";
+import {
+  type Answers,
+  answersToManifest,
+  CONTEXT_PATH,
+  stringifyContext,
+} from "../wizard/answers.js";
 import { runInterview } from "../wizard/interview.js";
 import { CancelledError, type Prompter } from "../wizard/prompter.js";
 
@@ -103,14 +108,18 @@ async function makePlan(
     if (sha) extras.diagnostico.sha = sha;
   }
   const generated = await generateClaudeCode(manifest, extras);
-  const state = diag
-    ? [
-        {
-          path: ".forja/diagnostico.json",
-          content: `${JSON.stringify(diag, null, 2)}\n`,
-        },
-      ]
-    : [];
+  const state = [
+    // Datos del asistente que no viven en forja.json; doctor los usa para regenerar (DOC-08).
+    { path: CONTEXT_PATH, content: stringifyContext(extras) },
+    ...(diag
+      ? [
+          {
+            path: ".forja/diagnostico.json",
+            content: `${JSON.stringify(diag, null, 2)}\n`,
+          },
+        ]
+      : []),
+  ];
   return buildPlan(root, generated, state);
 }
 

@@ -2,8 +2,10 @@ import { Command, CommanderError } from "commander";
 import { runAdopt } from "./commands/adopt.js";
 import { formatDiagnostico } from "./commands/diagnose.js";
 import { ExitCode } from "./core/exit-codes.js";
+import { Output, shouldUseColor } from "./core/output.js";
 import { redact } from "./core/redact.js";
 import { diagnose } from "./diagnose/index.js";
+import { formatDoctor, runDoctor } from "./doctor/index.js";
 import { VERSION } from "./version.js";
 import { ClackPrompter, type Prompter } from "./wizard/prompter.js";
 
@@ -19,11 +21,6 @@ const defaultIo: Io = {
   out: (text) => process.stdout.write(text),
   err: (text) => process.stderr.write(text),
 };
-
-function notImplemented(io: Io, name: string): never {
-  io.err(`forja ${name}: aún no implementado.\n`);
-  throw new CommanderError(ExitCode.Usage, "forja.notImplemented", "");
-}
 
 interface WizardOpts {
   answers?: string;
@@ -126,8 +123,24 @@ export function createProgram(io: Io = defaultIo): Command {
   program
     .command("doctor")
     .description("valida la coherencia del marco (solo lectura)")
+    .argument("[ruta]", "raíz del proyecto", ".")
     .option("--json", "salida legible por máquina")
-    .action(() => notImplemented(io, "doctor"));
+    .action(async (ruta: string, opts: { json?: boolean }) => {
+      const report = await runDoctor(ruta);
+      if (opts.json)
+        io.out(
+          redact(`${JSON.stringify(report, null, 2)}
+`),
+        );
+      else {
+        const o = new Output({
+          write: io.out,
+          color: io.interactive ?? shouldUseColor(),
+        });
+        io.out(redact(formatDoctor(report, (t, st) => o.style(t, st))));
+      }
+      actionCode = report.ok ? ExitCode.Ok : ExitCode.Findings;
+    });
 
   wizardOptions(program, true).action(wizard(null, "."));
 

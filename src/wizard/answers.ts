@@ -133,3 +133,17 @@ export function answersToManifest(
   };
   return { manifest, extras };
 }
+
+/** Ruta del contexto persistido del asistente. */
+export const CONTEXT_PATH = ".forja/context.json";
+
+/** Contexto persistido: solo lo que influye en archivos gestionados (sin fecha ni diagnóstico). */
+export function stringifyContext(x: ContextExtras): string {
+  const keep = {
+    users: x.users ?? [],
+    priorities: x.priorities ?? {},
+    criticalRules: x.criticalRules ?? [],
+    ...(x.qaItems ? { qaItems: x.qaItems } : {}),
+  };
+  return `${JSON.stringify(keep, null, 2)}\n`;
+}
