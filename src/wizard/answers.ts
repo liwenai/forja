@@ -8,7 +8,7 @@ import { toId } from "./suggest.js";
 /** Versión del contenido del núcleo (independiente de la versión de la CLI). */
 export const FRAMEWORK_VERSION = "0.1.0";
 
-export type Runtime = "claude-code" | "opencode";
+export type Runtime = "claude-code" | "opencode" | "codex";
 
 export interface Answers {
   answersVersion: 1;
@@ -67,6 +67,12 @@ function command(
   return d?.commands[k]?.command;
 }
 
+/** Runtimes que forja.json ya admite; Codex aún no tiene adaptador. */
+function manifestRuntime(r: Runtime): "claude-code" | "opencode" {
+  if (r === "codex") throw new Error("Codex todavía no está soportado");
+  return r;
+}
+
 /** answers.json (+ diagnóstico) → forja.json y datos extra de las plantillas. */
 export function answersToManifest(
   a: Answers,
@@ -115,7 +121,7 @@ export function answersToManifest(
     commands,
     roles: [...core, ...specialists],
     qaChecklists: [a.qaChecklist ?? `${toId(name)}-qa`],
-    runtimes: [a.runtime],
+    runtimes: [manifestRuntime(a.runtime)],
     ...(a.releaseTarget && a.releaseTarget !== "ninguno"
       ? { release: { target: a.releaseTarget } }
       : {}),

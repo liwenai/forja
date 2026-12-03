@@ -196,11 +196,15 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Evidencia: `npm pack` + `npm install -g --prefix <tmp>` + `forja adopt`/`forja doctor` en directorio limpio → exit 0 (verde) · 2026-12-03 · sha 6698e98
   - Paquete `forjacli` 0.1.0 (MIT), comando `forja`; `npx forjacli` verificado con el tarball. Pendiente de la persona: `npm publish`.
 
-## MVP-2 · OpenCode
+## MVP-2 · OpenCode y Codex
 
 - [ ] T-31 Adaptador OpenCode: `opencode.json` y `.opencode/` desde `forja.json` (RF-09) · P0 · dep: T-30
   - Agentes, comandos y skills con los permisos por rol de `forja.json`; Q-00 habilita OpenCode; DOC-08 compara `.opencode/`.
   - Hecho cuando: `forja adopt --runtime opencode` sobre una copia de _reference project_ genera un marco equivalente al suyo y `doctor` queda verde.
+
+- [ ] T-32 Adaptador Codex: marco basado en `AGENTS.md` con las mismas specs, puertas y evidencia (RF-17) · P2 · dep: T-31
+  - Q-00 habilita Codex; permisos por rol y chequeo de seguridad equivalentes a los de Claude Code donde Codex lo permita; DOC-08 compara sus derivados.
+  - Hecho cuando: `forja adopt --runtime codex` sobre una copia del juego de prueba genera un marco que Codex carga y `doctor` queda verde.
 
 ---
 

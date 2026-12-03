@@ -159,9 +159,12 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
       throw new UsageError(`no existe el directorio ${o.root}`);
     });
     const empty = await isEmptyProject(root);
-    if (o.runtime && o.runtime !== "claude-code" && o.runtime !== "opencode") {
+    if (
+      o.runtime &&
+      !["claude-code", "opencode", "codex"].includes(o.runtime)
+    ) {
       throw new UsageError(
-        `runtime desconocido: ${o.runtime} (claude-code | opencode)`,
+        `runtime desconocido: ${o.runtime} (claude-code | opencode | codex)`,
       );
     }
 
@@ -179,14 +182,20 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
             hint: "próximamente",
             disabled: true,
           },
+          {
+            value: "codex",
+            label: "Codex",
+            hint: "próximamente",
+            disabled: true,
+          },
         ],
         initial: "claude-code",
       });
     }
 
-    if (runtime === "opencode") {
+    if (runtime === "opencode" || runtime === "codex") {
       throw new UsageError(
-        "OpenCode llega en la siguiente versión (MVP-2); por ahora solo claude-code",
+        `${runtime === "opencode" ? "OpenCode llega en la siguiente versión (MVP-2)" : "Codex llega en una versión posterior"}; por ahora solo claude-code`,
       );
     }
 

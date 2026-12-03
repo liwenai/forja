@@ -1,6 +1,6 @@
 # Forja
 
-Forja installs and maintains a **governed agentic development** framework for Claude Code in your repository:
+Forja installs and maintains a **governed agentic development** framework for **Claude Code, OpenCode and Codex** in your repository:
 
 - Your request becomes a **formal spec** before any code is written.
 - Work is done by **subagents** with least-privilege permissions.
@@ -18,8 +18,17 @@ You: add a double jump to the character
      → GATE 5: do you approve the commit?          (you push and deploy)
 ```
 
-> Status: MVP-1 (Claude Code). OpenCode support is planned for MVP-2. npm package: `forjacli`; command: `forja`.
-> The CLI prompts and the generated framework (agents, skills, docs) are currently in Spanish.
+## Supported agents
+
+| Agent | Status | What Forja generates |
+|---|---|---|
+| Claude Code | ✅ Available | `CLAUDE.md`, `.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, `forja-guard` hook, `.mcp.json` |
+| OpenCode | 🚧 Planned (next release) | `opencode.json` and `.opencode/` agents, commands and skills, with the same per-role permissions |
+| Codex | 🚧 Planned | `AGENTS.md`-based setup with the same specs, gates and evidence |
+
+All three share the same core: `AGENTS.md`, `forja.json`, specs, quality gates and `forja doctor`. The wizard's first question is which agent you're setting up.
+
+> npm package: `forjacli`; command: `forja`. The CLI prompts and the generated framework (agents, skills, docs) are currently in Spanish.
 
 ## What it adds to your repo
 
@@ -63,7 +72,7 @@ forja doctor         # checks the framework for consistency (13 checks)
 
 **How the wizard works:**
 
-1. It first asks whether the setup is for Claude Code or OpenCode.
+1. It first asks which agent the setup is for: Claude Code (available), OpenCode or Codex (coming soon).
 2. It shows what it detected (stack, commands, CI) and only asks for what's missing.
 3. It suggests specialists based on your folders and shows the plan: what will be created, merged and kept as is.
 4. You can view the diff and edit your answers. Nothing is written until you approve.

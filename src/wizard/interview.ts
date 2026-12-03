@@ -127,6 +127,12 @@ export async function runInterview(
           hint: "próximamente",
           disabled: true,
         },
+        {
+          value: "codex",
+          label: "Codex",
+          hint: "próximamente",
+          disabled: true,
+        },
       ],
       initial: prev.runtime ?? "claude-code",
     }));
