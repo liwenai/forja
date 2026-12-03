@@ -103,14 +103,17 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 - [ ] T-13 Adaptador Claude Code: instrucciones, subagentes, comandos y skills (RF-21, RF-25) · P0 · dep: T-00, T-10, T-12
   - `CLAUDE.md` (orquestador = sesión principal, importa `@AGENTS.md`), `.claude/agents/` (4 base + especialistas de `forja.json`, `tools` mínimos; `qa-reviewer` y `security-auditor` sin Edit/Write), `.claude/skills/` (incluye `/spec` … como skills invocables). Ningún subagente con `Agent` en `tools`.
   - Hecho cuando: golden files del fixture `vacio/`; Claude Code lista los subagentes y comandos sin errores (evidencia: captura o salida).
+  - Avance: generación completa y determinista, 12 tests · sha c447c1c. Pendiente: comprobar que Claude Code carga subagentes y skills en un repo generado (se hace en T-22/T-28).
 
-- [ ] T-14 Adaptador Claude Code: permisos en `settings.json` (RF-21, DOC-05) · P0 · dep: T-13
+- [x] T-14 Adaptador Claude Code: permisos en `settings.json` (RF-21, DOC-05) · P0 · dep: T-13
   - `allow` desde `forja.json.commands` y permisos de roles; `ask` para `git commit` (Puerta 5, S-9); `deny` fijo para push y deploy.
   - Hecho cuando: test de traducción 1:1 por rol; `git commit` en `ask`; `git push` siempre en `deny`.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
 
-- [ ] T-15 Hook `forja-guard.mjs` (RF-21, §12) · P0 · dep: T-00, T-14
+- [x] T-15 Hook `forja-guard.mjs` (RF-21, §12) · P0 · dep: T-00, T-14
   - Lee `forja.json`; rol por `agent_type` (sin él = orquestador); bloquea `Edit`/`Write`/`NotebookEdit` fuera de los patrones del rol push/deploy en `Bash` en cualquier forma (`git -C . push`); commit bloqueado en subagentes y forzado a `ask` en el orquestador; falla cerrado; sin dependencias.
   - Hecho cuando: tests con entradas simuladas del hook: escritura permitida pasa, fuera de patrón se bloquea, `forja.json` ilegible bloquea.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (257 tests) · 2026-12-02 · sha c447c1c
 
 - [ ] T-16 Plan y diff (RF-05, RF-06) · P0 · dep: T-11, T-13, T-14
   - Calcula crear / fusionar / respetar por archivo, conflictos y referencias rotas; genera `forja-plan.md`, diff completo y hash del plan.
@@ -187,3 +190,5 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
 | T-02 | CI run 47036187543, 3 SO × Node 20/22 | 0 | 2026-12-02 | d4000bd |
 | T-05…T-09 | `npm run lint && npm run typecheck && npm test` (105 tests) | 0 | 2026-12-02 | 44ef8fa |
 | T-10, T-11 | `npm run lint && npm run typecheck && npm test` (147 tests) | 0 | 2026-12-02 | 77f102e |
+| T-12 | revisión humana del contenido del núcleo | — | 2026-12-02 | 6f9180c |
+| T-14, T-15 | `npm run lint && npm run typecheck && npm test` (257 tests) | 0 | 2026-12-02 | c447c1c |
