@@ -44,13 +44,15 @@ Ruta crítica: T-00 → T-12 → T-13 → T-16 → T-17 → T-22 → T-29.
   - Hecho cuando: `npx forja --version` y `npm test` pasan en CI en los 3 sistemas.
   - Avance local (Linux, Node 22): `npm run lint && npm run typecheck && npm test && npm run build` → exit 0 · 2026-12-02 · sin commit. Pendiente: CI en los 3 SO tras el push.
 
-- [ ] T-03 Esquemas JSON y validación (RF-04, §6.1) · P0 · dep: T-02
+- [x] T-03 Esquemas JSON y validación (RF-04, §6.1) · P0 · dep: T-02
   - `forja.schema.json`, `answers.schema.json`, `diagnostico.schema.json`. Reglas de §6.1: roles core solo restringibles; `write` sin `**` raíz, `.git/**`, `forja.json`, `.forja/**`; `bash` sin commit/push/deploy ni `*`.
   - Hecho cuando: tests con casos válidos e inválidos por regla; mensajes de error con ruta del campo.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
 
-- [ ] T-04 Utilidades base (RNF-01, RNF-02, RNF-07, RNF-12) · P0 · dep: T-02
+- [x] T-04 Utilidades base (RNF-01, RNF-02, RNF-07, RNF-12) · P0 · dep: T-02
   - Capa de escritura única (toda escritura pasa por un `Writer` que exige plan aprobado), normalización de rutas, hash del árbol de trabajo, directorio temporal fuera del repo, códigos de salida 0/1/2, salida con `NO_COLOR`, redacción de secretos en logs.
   - Hecho cuando: test que demuestra que sin plan aprobado el `Writer` lanza error; hash estable entre SO.
+  - Evidencia: `npm run lint && npm run typecheck && npm test` → exit 0 (79 tests) · 2026-12-02 · sha a83d339
 
 ## H2 · Diagnóstico (solo lectura)
 
