@@ -174,6 +174,38 @@ describe("interactive wizard (T-19, T-21)", () => {
     expect(await read(root, "SPEC.md")).toContain("front desk");
   });
 
+  it("a fresh repo with only README, LICENSE and .gitignore counts as new and keeps them", async () => {
+    const scaffold = {
+      "README.md": "# SkillRadar\n",
+      LICENSE: "MIT\n",
+      ".gitignore": "node_modules\n",
+    };
+    for (const commit of [true, false]) {
+      const root = await repo(scaffold, { git: true, commit });
+      const p = new ScriptedPrompter({
+        "Q-05": "Skill tracking",
+        "Q-06": "engineers",
+        approve: "apply",
+      });
+      const r = await wizard(root, p);
+      expect(r.err.join("")).toBe("");
+      expect(r.code).toBe(0);
+      expect(p.asked).not.toContain("Q-14");
+      expect(await read(root, "README.md")).toBe("# SkillRadar\n");
+      expect(await read(root, ".gitignore")).toBe("node_modules\n");
+      expect(JSON.parse(await read(root, "forja.json")).project.domain).toBe(
+        "Skill tracking",
+      );
+    }
+  });
+
+  it("init refuses a directory with code", async () => {
+    const root = await repo(FIXTURES["node-simple"]);
+    const r = await wizard(root, new ScriptedPrompter({}), "init");
+    expect(r.code).toBe(2);
+    expect(r.err.join("")).toContain("forja init needs an empty directory");
+  });
+
   it("cancelling at any question writes nothing", async () => {
     const root = await repo(FIXTURES["node-simple"]);
     const before = await hashTree(root);

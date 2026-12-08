@@ -60,9 +60,17 @@ const REQUIRED_ANSWERS = [
   "domain",
 ];
 
+/**
+ * Files a fresh repository is created with (`git init`, a GitHub template): a project with only these
+ * still counts as new. Forja never writes any of them, so `init` leaves them as they are.
+ */
+const SCAFFOLD_FILE =
+  /^(readme|license|licence|copying)(\.(md|txt|rst))?$|^\.git(ignore|attributes)$/i;
+
 async function isEmptyProject(root: string): Promise<boolean> {
-  const entries = (await readdir(root)).filter((e) => e !== ".git");
-  return entries.length === 0;
+  return (await readdir(root)).every(
+    (e) => e === ".git" || SCAFFOLD_FILE.test(e),
+  );
 }
 
 async function loadAnswersFile(file: string): Promise<Answers> {
@@ -225,7 +233,7 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
     }
     if (mode === "init" && !empty)
       throw new UsageError(
-        "forja init needs an empty directory; use forja adopt",
+        "forja init needs an empty directory (only .git, README, LICENSE, .gitignore, .gitattributes); use forja adopt",
       );
 
     if (p && o.interactive)
@@ -285,7 +293,11 @@ export async function runAdopt(o: AdoptOptions): Promise<number> {
     await savePlan(plan);
 
     const branch = mode === "adopt" ? o.branch : null;
-    const allowDirty = o.allowDirty || answers.dirtyTree === "allow-untouched";
+    // In init the only files present are scaffold files Forja never touches, committed or not.
+    const allowDirty =
+      o.allowDirty ||
+      answers.dirtyTree === "allow-untouched" ||
+      mode === "init";
 
     if (!o.interactive || !p) {
       if (!o.approve) {

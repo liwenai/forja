@@ -352,7 +352,7 @@ Common conventions:
 
 New project.
 
-1. Checks that the directory is empty or only contains `.git`.
+1. Checks that the directory is empty or only contains `.git` and the files a fresh repository is created with (`README`, `LICENSE`, `COPYING`, `.gitignore`, `.gitattributes`); those are left untouched.
 2. Launches the interactive wizard (§7.0) or consumes `--answers <file>`.
 3. Generates the plan + tree preview.
 4. After approval, writes the framework, a draft `SPEC.md` (gaps = questions) and `TASKS.md`.
