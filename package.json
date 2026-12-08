@@ -1,6 +1,6 @@
 {
   "name": "@liwen-ai/forja",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Installs and maintains a governed agentic development framework (specs, least-privilege subagents, quality gates, evidence) for Claude Code, OpenCode and Codex.",
   "type": "module",
   "bin": {
