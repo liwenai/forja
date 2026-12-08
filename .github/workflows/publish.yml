@@ -1,9 +1,10 @@
 name: publish
 
-# Publishes to npm when a version tag is pushed (e.g. `git tag v0.2.0 && git push liwenai v0.2.0`).
+# Stages a release on npm when a version tag is pushed (e.g. `git tag v0.2.0 && git push liwenai v0.2.0`).
 # Uses npm trusted publishing (OIDC): no npm token is stored in GitHub, and provenance is generated automatically.
+# The version is staged, not public: a maintainer approves it with 2FA on npmjs.com (or `npm stage approve <id>`).
 # Setup on npmjs.com: @liwen-ai/forja → Settings → Trusted publishing → GitHub Actions:
-#   user: liwenai · repository: forja · workflow: publish.yml · allowed actions: npm publish
+#   user: liwenai · repository: forja · workflow: publish.yml · "Allow npm publish" left unchecked
 
 on:
   push:
@@ -35,4 +36,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm publish
+      - run: npm stage publish
